@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EuroHealth AI Helpdesk — Operational Log Schema",
+  "description": "Defines the structure of every log entry produced by the RAG pipeline. Used by AI-DA for monitoring queries and building dashboards.",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "query_id",
+    "query",
+    "response_length",
+    "latency_ms",
+    "policy_triggered",
+    "policy_action",
+    "user_role"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp"
+    },
+    "query_id": {
+      "type": "string",
+      "description": "Unique query identifier (12-char hex)"
+    },
+    "query": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "User's original query text"
+    },
+    "response_length": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Character count of the response"
+    },
+    "sources": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Source documents used for the response"
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "End-to-end response time in milliseconds"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Model confidence score"
+    },
+    "policy_triggered": {
+      "type": "boolean",
+      "description": "Whether any governance policy was triggered"
+    },
+    "policy_rule_id": {
+      "type": ["string", "null"],
+      "description": "ID of triggered policy rule"
+    },
+    "policy_action": {
+      "type": "string",
+      "enum": ["allow", "block", "redirect", "redact", "escalate", "error"],
+      "description": "Action taken by the PEP"
+    },
+    "user_role": {
+      "type": "string",
+      "enum": ["employee", "manager", "admin", "system"],
+      "description": "Role of the querying user"
+    },
+    "language": {
+      "type": "string",
+      "enum": ["en", "de", "cz"],
+      "description": "Language of the query"
+    }
+  }
+}

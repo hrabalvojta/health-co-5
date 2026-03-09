@@ -1,0 +1,2 @@
+# AI-SEC Dependencies
+pytest==9.0.2

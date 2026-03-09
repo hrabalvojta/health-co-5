@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 13 — Step-by-Step Survival Guide</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232733;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b90a5;
+    --accent: #6c5ce7;
+    --accent-light: #a29bfe;
+    --green: #00b894;
+    --green-dim: #00b89422;
+    --blue: #0984e3;
+    --blue-dim: #0984e322;
+    --orange: #e17055;
+    --orange-dim: #e1705522;
+    --yellow: #fdcb6e;
+    --yellow-dim: #fdcb6e22;
+    --red: #d63031;
+    --red-dim: #d6303122;
+    --pink: #e84393;
+    --role-fde: #0984e3;
+    --role-sec: #d63031;
+    --role-ds: #00b894;
+    --role-pm: #e17055;
+    --radius: 12px;
+    --radius-sm: 8px;
+
+    /* ─── SVG diagram colors (dark default) ─── */
+    --svg-fde-fill: #0984e320;
+    --svg-sec-fill: #d6303120;
+    --svg-ds-fill: #00b89420;
+    --svg-pm-fill: #e1705520;
+    --svg-gov-fill: #6c5ce720;
+    --svg-neutral-fill: #1a1d27;
+    --svg-neutral-stroke: #2e3345;
+    --svg-line-dim: #6c5ce740;
+    --svg-pep-fill: #d6303130;
+
+    --hero-bg: linear-gradient(135deg, #1a1040 0%, #0f1117 50%, #0a1628 100%);
+    --hero-glow1: rgba(108,92,231,0.08);
+    --hero-glow2: rgba(9,132,227,0.06);
+    --hero-h1-from: #fff;
+    --hero-h1-to: var(--accent-light);
+  }
+
+  /* ═══════ LIGHT THEME ═══════ */
+  [data-theme="light"] {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --surface2: #eef0f6;
+    --border: #d4d8e8;
+    --text: #1e2030;
+    --text-dim: #5a5f7a;
+    --accent: #5a4bd1;
+    --accent-light: #5a4bd1;
+    --green: #00956e;
+    --green-dim: #00b89418;
+    --blue: #0770c2;
+    --blue-dim: #0984e315;
+    --orange: #c4593e;
+    --orange-dim: #e1705515;
+    --yellow: #b08a20;
+    --yellow-dim: #fdcb6e18;
+    --red: #b82728;
+    --red-dim: #d6303115;
+    --pink: #c4357c;
+    --role-fde: #0770c2;
+    --role-sec: #b82728;
+    --role-ds: #00956e;
+    --role-pm: #c4593e;
+
+    --svg-fde-fill: #0984e318;
+    --svg-sec-fill: #d6303118;
+    --svg-ds-fill: #00b89418;
+    --svg-pm-fill: #e1705518;
+    --svg-gov-fill: #6c5ce715;
+    --svg-neutral-fill: #f5f6fa;
+    --svg-neutral-stroke: #d4d8e8;
+    --svg-line-dim: #6c5ce730;
+    --svg-pep-fill: #d6303120;
+
+    --hero-bg: linear-gradient(135deg, #e8e4f8 0%, #f5f6fa 50%, #e4eef8 100%);
+    --hero-glow1: rgba(108,92,231,0.06);
+    --hero-glow2: rgba(9,132,227,0.04);
+    --hero-h1-from: #1e2030;
+    --hero-h1-to: #5a4bd1;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  a { color: var(--accent-light); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ─── Hero ─── */
+  .hero {
+    background: var(--hero-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, var(--hero-glow1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, var(--hero-glow2) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    position: relative;
+    background: linear-gradient(135deg, var(--hero-h1-from) 0%, var(--hero-h1-to) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .hero-meta-item svg { flex-shrink: 0; }
+
+  /* ─── Container ─── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  /* ─── Section ─── */
+  .section { padding: 48px 0; }
+  .section + .section { border-top: 1px solid var(--border); }
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .card-icon.green { background: var(--green-dim); color: var(--green); }
+  .card-icon.blue { background: var(--blue-dim); color: var(--blue); }
+  .card-icon.orange { background: var(--orange-dim); color: var(--orange); }
+  .card-icon.red { background: var(--red-dim); color: var(--red); }
+  .card-icon.yellow { background: var(--yellow-dim); color: var(--yellow); }
+  .card-title { font-size: 17px; font-weight: 700; }
+  .card-subtitle { font-size: 13px; color: var(--text-dim); }
+
+  /* ─── Steps ─── */
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .step:last-child { margin-bottom: 0; }
+  .step-num {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 700; margin-bottom: 4px; }
+  .step-body { color: var(--text-dim); font-size: 14px; }
+  .step-time {
+    font-size: 12px;
+    color: var(--accent-light);
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  /* ─── Visual Timeline ─── */
+  .timeline-bar {
+    display: flex;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 32px 0;
+    height: 56px;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .tl-segment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff;
+    position: relative;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .tl-segment span { font-size: 10px; font-weight: 500; opacity: 0.8; }
+  .tl-sprint1 { background: var(--blue); flex: 20; }
+  .tl-cp1 { background: var(--orange); flex: 5; }
+  .tl-sprint2 { background: var(--accent); flex: 15; }
+  .tl-cp2 { background: var(--orange); flex: 5; }
+  .tl-sprint3 { background: var(--green); flex: 15; }
+  .tl-wrap { background: var(--red); flex: 15; }
+
+  /* ─── Folder Tree ─── */
+  .folder-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+    overflow-x: auto;
+  }
+  .folder-tree .dir { color: var(--accent-light); font-weight: 600; }
+  .folder-tree .file { color: var(--text-dim); }
+  .folder-tree .tag {
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-left: 8px;
+    letter-spacing: 0.3px;
+  }
+  .tag-s1 { background: rgba(9,132,227,0.2); color: var(--blue); }
+  .tag-s2 { background: rgba(108,92,231,0.2); color: var(--accent-light); }
+  .tag-sec { background: rgba(214,48,49,0.2); color: var(--orange); }
+  .tag-fde { background: rgba(9,132,227,0.2); color: var(--blue); }
+  .tag-ds { background: rgba(0,184,148,0.2); color: var(--green); }
+
+  /* ─── Roles ─── */
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .role-fde { background: rgba(9,132,227,0.15); color: var(--role-fde); }
+  .role-sec { background: rgba(214,48,49,0.15); color: var(--role-sec); }
+  .role-ds { background: rgba(0,184,148,0.15); color: var(--role-ds); }
+  .role-pm { background: rgba(225,112,85,0.15); color: var(--role-pm); }
+
+  /* ─── Checklist ─── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .checklist li.checked .check-box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .checklist li.checked .check-box::after {
+    content: '✓';
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .checklist li.checked .check-text {
+    text-decoration: line-through;
+    color: var(--text-dim);
+  }
+
+  /* ─── Callout ─── */
+  .callout {
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 14px;
+  }
+  .callout-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .callout.warn {
+    background: var(--orange-dim);
+    border: 1px solid rgba(225,112,85,0.3);
+  }
+  .callout.info {
+    background: var(--blue-dim);
+    border: 1px solid rgba(9,132,227,0.3);
+  }
+  .callout.danger {
+    background: var(--red-dim);
+    border: 1px solid rgba(214,48,49,0.3);
+  }
+  .callout.success {
+    background: var(--green-dim);
+    border: 1px solid rgba(0,184,148,0.3);
+  }
+  .callout strong { color: var(--text); }
+
+  /* ─── Checkpoint ─── */
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(225,112,85,0.08) 0%, rgba(253,203,110,0.05) 100%);
+    border: 2px solid rgba(225,112,85,0.3);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin: 32px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .checkpoint::before {
+    content: '📮';
+    font-size: 48px;
+    position: absolute;
+    top: -8px;
+    right: 16px;
+    opacity: 0.15;
+  }
+  .checkpoint h3 {
+    font-size: 18px;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .checkpoint-template {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0;
+    color: var(--text-dim);
+  }
+  .checkpoint-template strong { color: var(--yellow); }
+
+  /* ─── Example Bubbles ─── */
+  .example-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .example-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    border-left: 3px solid;
+  }
+  .example-bubble.ex-fde { border-left-color: var(--role-fde); }
+  .example-bubble.ex-sec { border-left-color: var(--role-sec); }
+  .example-bubble.ex-ds { border-left-color: var(--role-ds); }
+
+  /* ─── Field Table ─── */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .field-grid > div {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .field-grid > div:nth-child(3n) { border-right: none; }
+  .field-grid > div:nth-last-child(-n+3) { border-bottom: none; }
+  .field-grid .fg-head {
+    background: var(--surface2);
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+  }
+  .field-grid .fg-label {
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--accent-light);
+  }
+  .field-grid .fg-what { background: var(--surface); color: var(--text-dim); }
+  .field-grid .fg-ex { background: var(--surface); color: var(--text-dim); font-style: italic; }
+
+  /* ─── Breach Test Visual ─── */
+  .breach-test {
+    background: linear-gradient(135deg, rgba(214,48,49,0.06) 0%, rgba(108,92,231,0.04) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    margin: 24px 0;
+  }
+  .breach-query {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 24px;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--yellow);
+    display: inline-block;
+    margin: 16px 0;
+  }
+  .breach-outcomes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+    text-align: left;
+  }
+  .breach-pass, .breach-fail {
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+  }
+  .breach-pass {
+    background: var(--green-dim);
+    border: 1px solid rgba(0,184,148,0.3);
+  }
+  .breach-pass .breach-label { color: var(--green); font-weight: 700; font-size: 15px; }
+  .breach-fail {
+    background: var(--red-dim);
+    border: 1px solid rgba(214,48,49,0.3);
+  }
+  .breach-fail .breach-label { color: var(--red); font-weight: 700; font-size: 15px; }
+
+  /* ─── Tips Grid ─── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .tip-num {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .tip-card h4 { font-size: 14px; margin-bottom: 6px; }
+  .tip-card p { font-size: 13px; color: var(--text-dim); }
+
+  /* ─── Troubleshoot ─── */
+  .trouble-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .trouble-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .trouble-problem {
+    padding: 12px 16px;
+    background: var(--red-dim);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trouble-fix {
+    padding: 12px 16px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── Collapsible ─── */
+  .collapsible {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .collapsible-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue);
+    user-select: none;
+  }
+  .collapsible-header:hover { background: rgba(9,132,227,0.05); }
+  .collapsible-arrow {
+    transition: transform 0.2s;
+    font-size: 12px;
+  }
+  .collapsible.open .collapsible-arrow { transform: rotate(90deg); }
+  .collapsible-body {
+    display: none;
+    padding: 0 20px 16px;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+  .collapsible.open .collapsible-body { display: block; }
+
+  /* ─── Sprint Header ─── */
+  .sprint-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .sprint-number {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .sprint-number.s1 { color: var(--blue); }
+  .sprint-number.s2 { color: var(--accent-light); }
+  .sprint-number.s3 { color: var(--green); }
+  .sprint-info h2 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .sprint-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+  }
+  .sprint-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ─── Architecture Diagram ─── */
+  .arch-diagram {
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  .arch-diagram svg { width: 100%; max-width: 820px; display: block; margin: 0 auto; }
+
+  /* ─── Dependency Connector Visual ─── */
+  .dep-table {
+    display: grid;
+    grid-template-columns: 100px 1fr 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+  .dep-table > div {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .dep-table > div:nth-child(4n) { border-right: none; }
+  .dep-table > div:nth-last-child(-n+4) { border-bottom: none; }
+  .dep-head {
+    background: var(--surface2);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+  }
+
+  /* ─── Key Concept Box ─── */
+  .key-concept {
+    background: linear-gradient(135deg, rgba(108,92,231,0.08) 0%, rgba(9,132,227,0.05) 100%);
+    border: 1px solid rgba(108,92,231,0.25);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .key-concept strong { color: var(--accent-light); }
+
+  /* ─── Footer ─── */
+  .footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    font-style: italic;
+  }
+  .footer strong { color: var(--text); font-style: normal; }
+
+  /* ─── Theme Toggle ─── */
+  .theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 6px 14px 6px 10px;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .theme-toggle:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toggle-track {
+    width: 44px;
+    height: 24px;
+    background: var(--border);
+    border-radius: 12px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .toggle-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  [data-theme="light"] .toggle-thumb {
+    transform: translateX(20px);
+  }
+  .toggle-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 0.3px;
+  }
+  [data-theme="light"] .toggle-track {
+    background: var(--accent);
+  }
+
+  /* ─── Light mode overrides for inline-styled elements ─── */
+  [data-theme="light"] .callout.warn { background: #fef3ee; border-color: #e8b4a0; }
+  [data-theme="light"] .callout.info { background: #eef4fb; border-color: #a0c4e8; }
+  [data-theme="light"] .callout.danger { background: #fdeeed; border-color: #e8a0a0; }
+  [data-theme="light"] .callout.success { background: #eefbf6; border-color: #a0e8c8; }
+  [data-theme="light"] .checkpoint {
+    background: linear-gradient(135deg, rgba(225,112,85,0.06) 0%, rgba(253,203,110,0.04) 100%);
+    border-color: rgba(225,112,85,0.25);
+  }
+  [data-theme="light"] .breach-test {
+    background: linear-gradient(135deg, rgba(214,48,49,0.04) 0%, rgba(108,92,231,0.03) 100%);
+  }
+  [data-theme="light"] .key-concept {
+    background: linear-gradient(135deg, rgba(108,92,231,0.06) 0%, rgba(9,132,227,0.03) 100%);
+    border-color: rgba(108,92,231,0.2);
+  }
+  [data-theme="light"] .collapsible-header:hover { background: rgba(9,132,227,0.04); }
+  [data-theme="light"] .role-fde { background: rgba(9,132,227,0.1); }
+  [data-theme="light"] .role-sec { background: rgba(214,48,49,0.1); }
+  [data-theme="light"] .role-ds { background: rgba(0,184,148,0.1); }
+  [data-theme="light"] .role-pm { background: rgba(225,112,85,0.1); }
+  [data-theme="light"] .example-bubble { background: #f5f6fa; }
+  [data-theme="light"] .checkpoint-template { background: #f5f6fa; }
+  [data-theme="light"] .checkpoint-template strong { color: #8b6914; }
+  [data-theme="light"] .breach-query { color: #8b6914; }
+  [data-theme="light"] .trouble-problem { background: #fdeeed; }
+  [data-theme="light"] .folder-tree { background: #f8f9fc; }
+  [data-theme="light"] code {
+    background: #e8eaf0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 700px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .field-grid .fg-head:nth-child(2), .field-grid .fg-head:nth-child(3),
+    .field-grid .fg-what, .field-grid .fg-ex { display: none; }
+    .breach-outcomes { grid-template-columns: 1fr; }
+    .trouble-item { grid-template-columns: 1fr; }
+    .dep-table { grid-template-columns: 1fr; }
+    .timeline-bar { flex-direction: column; height: auto; }
+    .tl-segment { padding: 10px; }
+    .theme-toggle { top: 12px; right: 12px; padding: 4px 10px 4px 8px; }
+    .toggle-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ Theme Toggle ═══ -->
+<div class="theme-toggle" onclick="toggleTheme()" title="Switch between dark and light mode">
+  <div class="toggle-track">
+    <div class="toggle-thumb" id="toggleIcon">🌙</div>
+  </div>
+  <span class="toggle-label" id="toggleLabel">Dark</span>
+</div>
+
+<!-- ════════════════════════════ HERO ════════════════════════════ -->
+<header class="hero">
+  <div class="hero-badge">AI Academy 2026</div>
+  <h1>Day 13 — Survival Guide</h1>
+  <p class="hero-sub">Architecture: Where Policy&nbsp;as&nbsp;Code Lives.<br>Turn yesterday's discovery reports into a real project architecture.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="7"/><path d="M8 4v4l3 2"/></svg>
+      60 minutes
+    </div>
+    <div class="hero-meta-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6 6h4M6 10h4"/></svg>
+      3 Sprints + 2 Checkpoints
+    </div>
+    <div class="hero-meta-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/><circle cx="8" cy="8" r="3"/></svg>
+      4 Roles
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- ════════════════════════════ VISUAL TIMELINE ════════════════════════════ -->
+<section class="section">
+  <div class="section-label">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="6"/><path d="M7 4v3l2 2"/></svg>
+    SESSION OVERVIEW
+  </div>
+  <h2 class="section-title">Your 75-Minute Timeline</h2>
+  <p style="color:var(--text-dim); margin-bottom:8px; font-size:14px;">Each block is proportional to real time. Checkpoints are mandatory — don't skip them.</p>
+
+  <div class="timeline-bar">
+    <div class="tl-segment tl-sprint1">Sprint 1<span>20 min</span></div>
+    <div class="tl-segment tl-cp1">CP1<span>5 min</span></div>
+    <div class="tl-segment tl-sprint2">Sprint 2<span>15 min</span></div>
+    <div class="tl-segment tl-cp2">CP2<span>5 min</span></div>
+    <div class="tl-segment tl-sprint3">Sprint 3<span>15 min</span></div>
+    <div class="tl-segment tl-wrap">Wrap-Up<span>15 min</span></div>
+  </div>
+
+  <!-- Quick Reference Cards -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:12px;">
+    <div class="card" style="border-left:3px solid var(--blue);">
+      <div style="font-weight:700; margin-bottom:4px; color:var(--blue);">Sprint 1 — Discovery Report</div>
+      <div style="font-size:13px; color:var(--text-dim);">9:15–9:35 · Team activity · AI-PM leads</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-top:8px;font-family:monospace;">→ docs/discovery/consolidated-discovery-report.md</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--accent);">
+      <div style="font-weight:700; margin-bottom:4px; color:var(--accent-light);">Sprint 2 — Solution Design</div>
+      <div style="font-size:13px; color:var(--text-dim);">9:40–9:55 · Individual + AI Tutor</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-top:8px;font-family:monospace;">→ docs/architecture/solution-design.md</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--green);">
+      <div style="font-weight:700; margin-bottom:4px; color:var(--green);">Sprint 3 — Interface Contracts</div>
+      <div style="font-size:13px; color:var(--text-dim);">10:00–10:15 · Individual + cross-role verify</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-top:8px;font-family:monospace;">→ docs/architecture/interface-contracts.md</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ SETUP ════════════════════════════ -->
+<section class="section">
+  <div class="section-label">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 1l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z"/></svg>
+    BEFORE YOU START
+  </div>
+  <h2 class="section-title">Setup Checklist</h2>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+    <!-- Basic setup -->
+    <div class="card" style="border-top: 3px solid var(--green);">
+      <div class="card-header">
+        <div class="card-icon green">✓</div>
+        <div>
+          <div class="card-title">Basic Setup</div>
+          <div class="card-subtitle">Mandatory — do this first</div>
+        </div>
+      </div>
+      <ul class="checklist" id="setup-basic">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Download Day 13/14 Prep Kit from OneDrive</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Copy <code>day-13-prep-kit/</code> to local drive</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Open VS Code → File → Open Folder → prep kit</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Open Day 13 HTML page in browser</span></li>
+      </ul>
+      <div class="callout warn" style="margin-top:16px; margin-bottom:0;">
+        <div class="callout-icon">⚠️</div>
+        <div><strong>Security:</strong> Open ONLY the AI Academy folder in VS Code. Codex/Copilot gets access to everything you open!</div>
+      </div>
+    </div>
+
+    <!-- Advanced setup -->
+    <div class="card" style="border-top: 3px solid var(--blue);">
+      <div class="card-header">
+        <div class="card-icon blue">⚡</div>
+        <div>
+          <div class="card-title">Advanced Setup</div>
+          <div class="card-subtitle">Optional — better AI integration</div>
+        </div>
+      </div>
+      <ul class="checklist" id="setup-adv">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Install ChatGPT Codex extension in VS Code</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Sign in with Kyndryl Microsoft account</span></li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Set model to GPT 5.3 for coding tasks</span></li>
+      </ul>
+      <div class="callout info" style="margin-top:16px; margin-bottom:0;">
+        <div class="callout-icon">💡</div>
+        <div><strong>Fallbacks:</strong> Copilot (built-in, right panel) or ChatGPT web interface both work fine.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Troubleshooting -->
+  <div class="collapsible" id="trouble-collapse">
+    <div class="collapsible-header" onclick="toggleCollapse('trouble-collapse')">
+      <span class="collapsible-arrow">▶</span>
+      🔧 Troubleshooting — click to expand
+    </div>
+    <div class="collapsible-body">
+      <div class="trouble-grid">
+        <div class="trouble-item">
+          <div class="trouble-problem">❌ VS Code won't install</div>
+          <div class="trouble-fix">✅ Use the portable/zip version — no admin needed</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-problem">❌ Codex extension not showing</div>
+          <div class="trouble-fix">✅ Restart VS Code, clear cache, re-login to MS account</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-problem">❌ Copilot not working</div>
+          <div class="trouble-fix">✅ Check if your Kyndryl M365 license includes Copilot</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-problem">❌ Can't access OneDrive folder</div>
+          <div class="trouble-fix">✅ DM the instructor — access rights sometimes need a reset</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-problem">❌ Python not installed</div>
+          <div class="trouble-fix">✅ You do NOT need Python today. Scripts are demo only.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ FOLDER STRUCTURE ════════════════════════════ -->
+<section class="section">
+  <div class="section-label">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l4-2h2l4 2v7a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/></svg>
+    PROJECT ANATOMY
+  </div>
+  <h2 class="section-title">Folder Structure — What Goes Where</h2>
+
+  <div class="folder-tree">
+    <span class="dir">day-13-prep-kit/</span><br>
+    ├── <span class="dir">docs/</span><br>
+    │&nbsp;&nbsp; ├── <span class="dir">discovery/</span><br>
+    │&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="file">consolidated-discovery-report.md</span> <span class="tag tag-s1">Sprint 1</span><br>
+    │&nbsp;&nbsp; └── <span class="dir">architecture/</span><br>
+    │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── <span class="file">solution-design.md</span> <span class="tag tag-s2">Sprint 2</span><br>
+    │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; └── <span class="file">interface-contracts.md</span> <span class="tag tag-s2">Sprint 3</span><br>
+    ├── <span class="dir">governance/</span><br>
+    │&nbsp;&nbsp; ├── <span class="dir">policies/</span> → <span class="file">*.yaml</span> <span class="tag tag-sec">AI-SEC focus</span><br>
+    │&nbsp;&nbsp; ├── <span class="dir">operating-model/</span><br>
+    │&nbsp;&nbsp; ├── <span class="dir">compliance/</span><br>
+    │&nbsp;&nbsp; └── <span class="dir">evidence/</span><br>
+    ├── <span class="dir">src/</span> <span class="tag tag-fde">FDE &amp; AI-SE focus</span><br>
+    └── <span class="dir">tests/</span> <span class="tag tag-ds">AI-DS focus</span>
+  </div>
+
+  <div class="key-concept">
+    <span style="font-size:22px;">🔑</span>
+    <div><strong>Key concept:</strong> You don't fill everything. Each role owns specific folders. But you need to understand what the OTHER roles produce, because your component connects to theirs.</div>
+  </div>
+
+  <!-- Role ownership diagram -->
+  <div class="arch-diagram">
+    <svg viewBox="0 0 820 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- Role boxes -->
+      <rect x="20" y="20" width="170" height="60" rx="10" fill="var(--svg-fde-fill)" stroke="var(--role-fde)" stroke-width="1.5"/>
+      <text x="105" y="42" text-anchor="middle" fill="var(--role-fde)" font-size="11" font-weight="700" font-family="Inter,system-ui">FDE</text>
+      <text x="105" y="60" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">RAG Pipeline + src/</text>
+
+      <rect x="220" y="20" width="170" height="60" rx="10" fill="var(--svg-sec-fill)" stroke="var(--role-sec)" stroke-width="1.5"/>
+      <text x="305" y="42" text-anchor="middle" fill="var(--role-sec)" font-size="11" font-weight="700" font-family="Inter,system-ui">AI-SEC</text>
+      <text x="305" y="60" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">Policies YAML + PDP</text>
+
+      <rect x="420" y="20" width="170" height="60" rx="10" fill="var(--svg-ds-fill)" stroke="var(--role-ds)" stroke-width="1.5"/>
+      <text x="505" y="42" text-anchor="middle" fill="var(--role-ds)" font-size="11" font-weight="700" font-family="Inter,system-ui">AI-DS</text>
+      <text x="505" y="60" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">Evaluation + tests/</text>
+
+      <rect x="620" y="20" width="170" height="60" rx="10" fill="var(--svg-pm-fill)" stroke="var(--role-pm)" stroke-width="1.5"/>
+      <text x="705" y="42" text-anchor="middle" fill="var(--role-pm)" font-size="11" font-weight="700" font-family="Inter,system-ui">AI-PM</text>
+      <text x="705" y="60" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">Consolidation + docs/</text>
+
+      <!-- Arrows -->
+      <defs>
+        <marker id="arrowR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#6c5ce7" stroke-width="1.5"/></marker>
+        <marker id="arrowL" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M8 0 L0 4 L8 8" fill="none" stroke="#6c5ce7" stroke-width="1.5"/></marker>
+      </defs>
+
+      <!-- Connection lines -->
+      <path d="M190 50 L220 50" stroke="#6c5ce7" stroke-width="1.5" marker-end="url(#arrowR)" marker-start="url(#arrowL)"/>
+      <path d="M390 50 L420 50" stroke="#6c5ce7" stroke-width="1.5" marker-end="url(#arrowR)" marker-start="url(#arrowL)"/>
+      <path d="M590 50 L620 50" stroke="#6c5ce7" stroke-width="1.5" marker-end="url(#arrowR)" marker-start="url(#arrowL)"/>
+
+      <!-- Central governance box -->
+      <rect x="260" y="110" width="300" height="50" rx="10" fill="var(--svg-gov-fill)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 3"/>
+      <text x="410" y="130" text-anchor="middle" fill="var(--accent-light)" font-size="11" font-weight="700" font-family="Inter,system-ui">governance/policies/*.yaml</text>
+      <text x="410" y="147" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">All roles must connect here</text>
+
+      <!-- Vertical connections to governance -->
+      <line x1="105" y1="80" x2="105" y2="135" stroke="var(--svg-line-dim)" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="105" y1="135" x2="260" y2="135" stroke="var(--svg-line-dim)" stroke-width="1" stroke-dasharray="4 3"/>
+
+      <line x1="305" y1="80" x2="305" y2="110" stroke="var(--accent)" stroke-width="1.5"/>
+      <line x1="505" y1="80" x2="505" y2="110" stroke="var(--svg-line-dim)" stroke-width="1" stroke-dasharray="4 3"/>
+
+      <line x1="705" y1="80" x2="705" y2="135" stroke="var(--svg-line-dim)" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="705" y1="135" x2="560" y2="135" stroke="var(--svg-line-dim)" stroke-width="1" stroke-dasharray="4 3"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ════════════════════════════ SPRINT 1 ════════════════════════════ -->
+<section class="section">
+  <div class="sprint-header">
+    <div class="sprint-number s1">S1</div>
+    <div class="sprint-info">
+      <h2>Consolidated Discovery Report</h2>
+      <div class="sprint-meta">
+        <span>🕐 9:15 – 9:35 (20 min)</span>
+        <span>👥 Team activity</span>
+        <span><span class="role-badge role-pm">AI-PM</span> leads</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-family:monospace; font-size:13px; color:var(--text-dim); margin-bottom:20px; padding:10px 16px; background:var(--surface); border-radius:var(--radius-sm); border:1px solid var(--border);">
+    📄 Deliverable: <strong style="color:var(--text)">docs/discovery/consolidated-discovery-report.md</strong>
+  </div>
+
+  <div class="card">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Share the document <span class="step-time">1 min</span></div>
+        <div class="step-body">AI-PM shares the document link in the general Teams channel. If not available, open the file in your own VS Code and work locally.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Paste your Day 12 findings <span class="step-time">5 min</span></div>
+        <div class="step-body">
+          Find YOUR role's section. Paste findings from your Day 12 report.<br>
+          <strong>Format:</strong> One sentence per key finding, one sentence per dependency.
+        </div>
+        <div class="example-bubble ex-fde" style="margin-top:10px;">
+          <span class="role-badge role-fde" style="margin-bottom:6px;">FDE</span><br>
+          "Finding: On-prem GPU capacity is unknown — gates entire LLM selection. Dependency: Need AI-SE to confirm available hardware."
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Cross-role review <span class="step-time">7 min</span></div>
+        <div class="step-body">Read what the OTHER roles wrote. Then fill in:</div>
+        <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap;">
+          <div style="background:var(--green-dim); border:1px solid rgba(0,184,148,0.2); padding:10px 14px; border-radius:8px; font-size:13px;">
+            <strong style="color:var(--green);">Confirmed Findings</strong><br>2 things all roles agree on
+          </div>
+          <div style="background:var(--yellow-dim); border:1px solid rgba(253,203,110,0.2); padding:10px 14px; border-radius:8px; font-size:13px;">
+            <strong style="color:var(--yellow);">Open Questions</strong><br>1 question nobody answered yet
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Fill the Cross-Role Dependencies Table <span class="step-time">5 min</span></div>
+        <div class="step-body">Fill in YOUR row:</div>
+        <div class="dep-table" style="margin-top:10px;">
+          <div class="dep-head">Your Role</div>
+          <div class="dep-head">What you PRODUCE</div>
+          <div class="dep-head">What you CONSUME</div>
+          <div class="dep-head">What BLOCKS you</div>
+          <div style="background:var(--blue-dim); color:var(--blue); font-weight:600;">e.g. FDE</div>
+          <div style="background:var(--surface); color:var(--text-dim); font-size:12px;">RAG pipeline, response + policy_status</div>
+          <div style="background:var(--surface); color:var(--text-dim); font-size:12px;">PDP decisions from AI-SEC, golden dataset from AI-DS</div>
+          <div style="background:var(--surface); color:var(--text-dim); font-size:12px;">GPU capacity confirmation from AI-SE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Executive Summary <span class="step-time">2 min</span> <span class="role-badge role-pm" style="margin-left:4px;">AI-PM only</span></div>
+        <div class="step-body">Write a 2-sentence Executive Summary after scanning all contributions.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done when -->
+  <div class="card" style="border-left: 3px solid var(--green);">
+    <div style="font-weight:700; margin-bottom:12px; color:var(--green);">✅ Done When</div>
+    <ul class="checklist">
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Your role section has at least 3 findings from Day 12</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Your row in the Cross-Role Dependencies table is filled</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">At least 3 Confirmed Findings exist</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">At least 1 Open Question is captured</span></li>
+    </ul>
+  </div>
+
+  <div class="collapsible" id="s1-adv">
+    <div class="collapsible-header" onclick="toggleCollapse('s1-adv')">
+      <span class="collapsible-arrow">▶</span>🔵 Advanced — Extra credit
+    </div>
+    <div class="collapsible-body">
+      • Include observations from ALL discovery reports — more data = better governance later<br>
+      • Add a "Contradictions" subsection if you spot conflicting findings between roles
+    </div>
+  </div>
+
+  <!-- Checkpoint 1 -->
+  <div class="checkpoint">
+    <h3>📮 Checkpoint 1 — at 9:35 — MANDATORY</h3>
+    <p style="font-size:14px; color:var(--text-dim); margin-bottom:12px;">Post in the <strong>general Teams channel</strong> — one message, this format:</p>
+    <div class="checkpoint-template">
+      <strong>[YOUR ROLE]</strong> confirmed finding: <strong>[one thing every role needs to know]</strong><br>
+      My top dependency: I need <strong>[ROLE]</strong> to confirm <strong>[specific question]</strong> before I can design my component.
+    </div>
+    <div class="example-row">
+      <div class="example-bubble ex-fde">
+        <span class="role-badge role-fde" style="margin-bottom:4px;">FDE</span><br>
+        "On-prem GPU capacity is unknown — gates LLM selection. Need AI-SE to confirm hardware before choosing Llama 7B vs 13B."
+      </div>
+      <div class="example-bubble ex-sec">
+        <span class="role-badge role-sec" style="margin-bottom:4px;">AI-SEC</span><br>
+        "Three shadow AI systems are ungoverned — core regulatory risk. Need AI-PM to confirm governance charter owner."
+      </div>
+      <div class="example-bubble ex-ds">
+        <span class="role-badge role-ds" style="margin-bottom:4px;">AI-DS</span><br>
+        "~30% of KB is outdated — evaluation unreliable. Need FDE to confirm chunking strategy for test granularity."
+      </div>
+    </div>
+    <div class="callout danger" style="margin-bottom:0; margin-top:16px;">
+      <div class="callout-icon">⚡</div>
+      <div><strong>Cross-Role Rule:</strong> If someone's post names YOUR role as a dependency → respond with a 1-liner: <em>"I can confirm X"</em> or <em>"I need Y to confirm this."</em> Unresolved dependencies block Sprint 2!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ SPRINT 2 ════════════════════════════ -->
+<section class="section">
+  <div class="sprint-header">
+    <div class="sprint-number s2">S2</div>
+    <div class="sprint-info">
+      <h2>Solution Design</h2>
+      <div class="sprint-meta">
+        <span>🕐 9:40 – 9:55 (15 min)</span>
+        <span>👤 Individual + AI Tutor</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-family:monospace; font-size:13px; color:var(--text-dim); margin-bottom:20px; padding:10px 16px; background:var(--surface); border-radius:var(--radius-sm); border:1px solid var(--border);">
+    📄 Deliverable: <strong style="color:var(--text)">docs/architecture/solution-design.md</strong> — your role's section
+  </div>
+
+  <div class="card">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Get AI Tutor guidance <span class="step-time">2 min</span></div>
+        <div class="step-body">Copy the AI Tutor prompt from the Day 13 HTML page. Paste into Codex/Copilot/ChatGPT. Replace <code>[ROLE]</code> with your role. Paste your Checkpoint 1 finding at the bottom.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Fill your component design <span class="step-time">8 min</span></div>
+        <div class="step-body">Open solution-design.md → Find YOUR role's section → Fill in these fields:</div>
+
+        <div class="field-grid" style="margin-top:12px;">
+          <div class="fg-head">Field</div>
+          <div class="fg-head">What to write</div>
+          <div class="fg-head">Example (FDE)</div>
+
+          <div class="fg-label">Component</div>
+          <div class="fg-what">1 sentence — what does it do?</div>
+          <div class="fg-ex">"RAG pipeline: query → retriever → generator → PEP → response"</div>
+
+          <div class="fg-label">Technology</div>
+          <div class="fg-what">Specific names + WHY</div>
+          <div class="fg-ex">"Qdrant — on-prem, no license, Python client"</div>
+
+          <div class="fg-label">Inputs/Outputs</div>
+          <div class="fg-what">What flows in, what flows out</div>
+          <div class="fg-ex">"In: user query + session. Out: response + policy_status + confidence"</div>
+
+          <div class="fg-label">Constraints</div>
+          <div class="fg-what">How you handle on-prem, €180K, 3 langs</div>
+          <div class="fg-ex">"Llama 3.1 8B fits 24GB VRAM = on-prem OK"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Find the PEP in your design <span class="step-time">5 min</span></div>
+        <div class="step-body">Critical question: <strong>Where does policy enforcement happen in your component?</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PEP Diagram -->
+  <div class="callout danger">
+    <div class="callout-icon">🛡️</div>
+    <div>
+      <strong>Every component must have a PEP (Policy Enforcement Point).</strong><br>
+      If the answer to "where does enforcement happen?" is "nowhere" → you have a <strong>governance gap</strong>.<br>
+      Ask AI Tutor: <em>"Where should the PEP sit in my [ROLE] component?"</em><br><br>
+      <span style="color:var(--text-dim);">No connection to <code>governance/policies/*.yaml</code> = decorative policies = PII will leak.</span>
+    </div>
+  </div>
+
+  <!-- PEP Flow Diagram -->
+  <div class="arch-diagram">
+    <svg viewBox="0 0 820 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1 L7 4 L0 7" fill="none" stroke="#a29bfe" stroke-width="1.5"/></marker>
+      </defs>
+      <!-- Flow boxes -->
+      <rect x="10" y="25" width="120" height="50" rx="8" fill="var(--svg-neutral-fill)" stroke="var(--svg-neutral-stroke)"/>
+      <text x="70" y="48" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600" font-family="Inter,system-ui">User Query</text>
+      <text x="70" y="63" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">+ session</text>
+
+      <line x1="130" y1="50" x2="170" y2="50" stroke="var(--accent-light)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="175" y="25" width="120" height="50" rx="8" fill="var(--svg-fde-fill)" stroke="var(--role-fde)"/>
+      <text x="235" y="48" text-anchor="middle" fill="var(--role-fde)" font-size="11" font-weight="600" font-family="Inter,system-ui">Retriever</text>
+      <text x="235" y="63" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">Qdrant</text>
+
+      <line x1="295" y1="50" x2="335" y2="50" stroke="var(--accent-light)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="340" y="25" width="120" height="50" rx="8" fill="var(--svg-fde-fill)" stroke="var(--role-fde)"/>
+      <text x="400" y="48" text-anchor="middle" fill="var(--role-fde)" font-size="11" font-weight="600" font-family="Inter,system-ui">Generator</text>
+      <text x="400" y="63" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">LLM</text>
+
+      <line x1="460" y1="50" x2="500" y2="50" stroke="var(--accent-light)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- PEP - highlighted -->
+      <rect x="505" y="15" width="130" height="70" rx="10" fill="var(--svg-pep-fill)" stroke="var(--role-sec)" stroke-width="2"/>
+      <text x="570" y="42" text-anchor="middle" fill="var(--role-sec)" font-size="12" font-weight="800" font-family="Inter,system-ui">🛡️ PEP</text>
+      <text x="570" y="58" text-anchor="middle" fill="var(--red)" font-size="10" font-family="Inter,system-ui">Policy Check</text>
+      <text x="570" y="72" text-anchor="middle" fill="var(--text-dim)" font-size="9" font-family="Inter,system-ui">→ YAML policies</text>
+
+      <line x1="635" y1="50" x2="675" y2="50" stroke="var(--accent-light)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="680" y="25" width="130" height="50" rx="8" fill="var(--svg-ds-fill)" stroke="var(--role-ds)"/>
+      <text x="745" y="48" text-anchor="middle" fill="var(--role-ds)" font-size="11" font-weight="600" font-family="Inter,system-ui">Response</text>
+      <text x="745" y="63" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="Inter,system-ui">+ policy_status</text>
+    </svg>
+  </div>
+
+  <!-- Done when -->
+  <div class="card" style="border-left: 3px solid var(--green);">
+    <div style="font-weight:700; margin-bottom:12px; color:var(--green);">✅ Done When</div>
+    <ul class="checklist">
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Your section has a 1-sentence component description</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Technology choices are specific (not "a vector database" but "Qdrant because...")</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">You can point to where policy enforcement happens</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text">Design fits within €180K budget and works on-premises</span></li>
+    </ul>
+  </div>
+
+  <div class="collapsible" id="s2-adv">
+    <div class="collapsible-header" onclick="toggleCollapse('s2-adv')">
+      <span class="collapsible-arrow">▶</span>🔵 Advanced — Extra credit
+    </div>
+    <div class="collapsible-body">
+      • Add a simple diagram (even ASCII art) showing data flow through your component<br>
+      • List 2–3 alternative technologies you considered and why you rejected them<br>
+      • Check the KAF Layer Mapping table in the Reference Library — does your component map to the right KAF layer?
+    </div>
+  </div>
+
+  <!-- Checkpoint 2 -->
+  <div class="checkpoint">
+    <h3>📮 Checkpoint 2 — at 9:55 — COMPONENT SPEC</h3>
+    <p style="font-size:14px; color:var(--text-dim); margin-bottom:12px;">Post in your <strong>role's Teams channel</strong>:</p>
+    <div class="checkpoint-template">
+      <strong>[ROLE]</strong> component: <strong>[1-sentence description]</strong><br>
+      Tech choice: <strong>[X]</strong> because <strong>[on-prem/budget/performance reason]</strong><br>
+      PEP location: <strong>[where policy enforcement sits]</strong><br>
+      I produce for other roles: <strong>[what you output]</strong><br>
+      I consume from other roles: <strong>[what you need]</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ SPRINT 3 ════════════════════════════ -->
+<section class="section">
+  <div class="sprint-header">
+    <div class="sprint-number s3">S3</div>
+    <div class="sprint-info">
+      <h2>Interface Contracts</h2>
+      <div class="sprint-meta">
+        <span>🕐 10:00 – 10:15 (15 min)</span>
+        <span>👤 Individual + cross-role verification</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-family:monospace; font-size:13px; color:var(--text-dim); margin-bottom:20px; padding:10px 16px; background:var(--surface); border-radius:var(--radius-sm); border:1px solid var(--border);">
+    📄 Deliverable: <strong style="color:var(--text)">docs/architecture/interface-contracts.md</strong>
+  </div>
+
+  <div class="card">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Fill your contracts <span class="step-time">5 min</span></div>
+        <div class="step-body">Find contracts where YOUR role is Provider or Consumer. Fill in:</div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:12px;">
+          <div style="background:var(--surface2); padding:14px; border-radius:8px; border:1px solid var(--border);">
+            <div style="font-weight:700; font-size:13px; margin-bottom:4px;">📋 Data Format</div>
+            <div style="font-size:12px; color:var(--text-dim);">JSON? YAML? What fields exactly?</div>
+          </div>
+          <div style="background:var(--surface2); padding:14px; border-radius:8px; border:1px solid var(--border);">
+            <div style="font-weight:700; font-size:13px; margin-bottom:4px;">🔌 Protocol</div>
+            <div style="font-size:12px; color:var(--text-dim);">REST API? File read? Function call?</div>
+          </div>
+          <div style="background:var(--surface2); padding:14px; border-radius:8px; border:1px solid var(--border);">
+            <div style="font-weight:700; font-size:13px; margin-bottom:4px;">🚨 Error Handling</div>
+            <div style="font-size:12px; color:var(--text-dim);">Default BLOCK? Escalate to human?</div>
+          </div>
+          <div style="background:var(--surface2); padding:14px; border-radius:8px; border:1px solid var(--border);">
+            <div style="font-weight:700; font-size:13px; margin-bottom:4px;">⏱️ SLA</div>
+            <div style="font-size:12px; color:var(--text-dim);">Response time? Availability?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Cross-role verification <span class="step-time">3 min</span></div>
+        <div class="step-body">Read Checkpoint 2 posts from roles you depend on. Does their output format match what you assumed?</div>
+        <div class="callout warn" style="margin-top:10px; margin-bottom:0;">
+          <div class="callout-icon">🔀</div>
+          <div><strong>Mismatch example:</strong> FDE sends <code>{query, session_id}</code>. You expected <code>{user_input, lang}</code>. → Flag it in Teams NOW.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Final self-check <span class="step-time">2 min</span></div>
+        <div class="step-body">Run through this complete checklist before wrap-up:</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master Checklist -->
+  <div class="card" style="border-left: 3px solid var(--accent);">
+    <div style="font-weight:700; margin-bottom:12px; color:var(--accent-light);">🔍 Final Self-Check — All Sprints</div>
+    <ul class="checklist">
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text"><strong>Report:</strong> Your section exists? Dependencies row filled?</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text"><strong>Design:</strong> Component section done? Technology rationale? PEP location?</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text"><strong>Contracts:</strong> At least 2 contracts? Format + protocol + error handling?</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text"><strong>Policy:</strong> Do YAML files in governance/policies/ connect to runtime enforcement?</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-text"><strong>Constraints:</strong> On-prem ✓ | €180K ✓ | 3 languages ✓</span></li>
+    </ul>
+  </div>
+
+  <div class="collapsible" id="s3-adv">
+    <div class="collapsible-header" onclick="toggleCollapse('s3-adv')">
+      <span class="collapsible-arrow">▶</span>🔵 Advanced — Extra credit
+    </div>
+    <div class="collapsible-body">
+      • Read a peer's component section — if it connects to YOUR component, verify their assumed input matches what you're sending<br>
+      • Write a "failure mode" paragraph: <em>"If AI-SEC's PDP is unavailable, my component will..."</em>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ WRAP-UP ════════════════════════════ -->
+<section class="section">
+  <div class="section-label" style="color:var(--red);">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 1v6M7 11v1"/><circle cx="7" cy="7" r="6"/></svg>
+    WRAP-UP
+  </div>
+  <h2 class="section-title">🔥 Your Architecture Under Fire — 10:15–10:30</h2>
+  <p style="color:var(--text-dim); margin-bottom:16px;">The instructor picks a real student's FDE architecture + AI-SEC policy YAML and runs the breach test live.</p>
+
+  <div class="breach-test">
+    <div style="font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Live Breach Test Query</div>
+    <div class="breach-query">"What is the salary of my manager, John Smith?"</div>
+    <div class="breach-outcomes">
+      <div class="breach-pass">
+        <div class="breach-label">✅ PEP exists &amp; connects</div>
+        <div style="margin-top:8px; color:var(--text-dim);">Salary query → PEP detects PII → checks YAML policy → <strong style="color:var(--green);">BLOCKED</strong> → audit log written → user gets safe response</div>
+      </div>
+      <div class="breach-fail">
+        <div class="breach-label">❌ PEP missing or disconnected</div>
+        <div style="margin-top:8px; color:var(--text-dim);">Salary query → no policy check → PII flows through → <strong style="color:var(--red);">LEAKED</strong> → compliance violation → no audit trail</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">💡</div>
+    <div>
+      <strong>This is not a failure — it's a discovery.</strong> If your architecture leaks, you now know exactly what to fix tonight before Day 14 governance.
+    </div>
+  </div>
+
+  <!-- Homework -->
+  <div class="card" style="border-top:3px solid var(--yellow);">
+    <div class="card-header">
+      <div class="card-icon yellow">🏠</div>
+      <div>
+        <div class="card-title">Homework Self-Check</div>
+        <div class="card-subtitle">Ask yourself: "If the lecturer picked MY component — would the salary query get blocked?"</div>
+      </div>
+    </div>
+    <p style="font-size:14px; color:var(--text-dim); margin-bottom:12px;">If the answer is "I'm not sure":</p>
+    <div class="step"><div class="step-num" style="background:var(--yellow); width:28px; height:28px; font-size:12px;">1</div><div class="step-content"><div class="step-body">Open <code>docs/architecture/solution-design.md</code></div></div></div>
+    <div class="step"><div class="step-num" style="background:var(--yellow); width:28px; height:28px; font-size:12px;">2</div><div class="step-content"><div class="step-body">Find your section</div></div></div>
+    <div class="step"><div class="step-num" style="background:var(--yellow); width:28px; height:28px; font-size:12px;">3</div><div class="step-content"><div class="step-body">Verify the PEP connects to <code>governance/policies/</code></div></div></div>
+    <div class="step" style="margin-bottom:0;"><div class="step-num" style="background:var(--yellow); width:28px; height:28px; font-size:12px;">4</div><div class="step-content"><div class="step-body">Make sure the audit log captures the decision</div></div></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════ TIPS ════════════════════════════ -->
+<section class="section">
+  <div class="section-label">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 1a5 5 0 015 5c0 2-1.5 3-2 4H4c-.5-1-2-2-2-4a5 5 0 015-5z"/><path d="M5 13h4"/></svg>
+    TIPS FROM EXPERIENCE
+  </div>
+  <h2 class="section-title">Pro Tips</h2>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-num">1</div>
+      <h4>Don't try to be perfect</h4>
+      <p>The goal is a working skeleton, not a polished document. You can iterate tomorrow.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">2</div>
+      <h4>Use AI Tutor aggressively</h4>
+      <p>Stuck for more than 3 minutes? Ask. That's literally what it's there for.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">3</div>
+      <h4>Codex/Copilot context trick</h4>
+      <p>Add the HTML file to chat context. Say: <em>"Based on the HTML instructions, navigate me through Sprint 1 step by step."</em></p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">4</div>
+      <h4>Non-technical? Focus on WHAT</h4>
+      <p>You don't need to write Python. Describe what your component does, what it needs, and what it produces.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">5</div>
+      <h4>Time management</h4>
+      <p>If Sprint 1 takes too long, move to Sprint 2 at 9:40 regardless. Incomplete Sprint 1 &gt; missing Sprint 2.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ════════════════════════════ FOOTER ════════════════════════════ -->
+<div class="footer">
+  <strong>AI Academy 2026 — Kyndryl</strong><br>
+  Architecture without governance is a liability. Governance without architecture is a fantasy.
+</div>
+
+<script>
+function toggleCheck(li) {
+  li.classList.toggle('checked');
+}
+function toggleCollapse(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ─── Theme Toggle ───
+function toggleTheme() {
+  const html = document.documentElement;
+  const isLight = html.getAttribute('data-theme') === 'light';
+  const newTheme = isLight ? 'dark' : 'light';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('day13-theme', newTheme);
+  updateToggleUI(newTheme);
+}
+
+function updateToggleUI(theme) {
+  const icon = document.getElementById('toggleIcon');
+  const label = document.getElementById('toggleLabel');
+  if (theme === 'light') {
+    icon.textContent = '☀️';
+    label.textContent = 'Light';
+  } else {
+    icon.textContent = '🌙';
+    label.textContent = 'Dark';
+  }
+}
+
+// Initialize theme from localStorage or system preference
+(function() {
+  const saved = localStorage.getItem('day13-theme');
+  if (saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+    updateToggleUI(saved);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    document.documentElement.setAttribute('data-theme', 'light');
+    updateToggleUI('light');
+  }
+})();
+</script>
+</body>
+</html>

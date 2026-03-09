@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 16 — Before vs After</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --kyndryl: #C5001F;
+  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --sans: 'DM Sans', -apple-system, sans-serif;
+}
+
+/* ── LIGHT THEME (default) ── */
+[data-theme="light"] {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #eaecf2;
+  --surface-3: #dde1e9;
+  --border: #c8cdd8;
+  --border-subtle: #e0e4ec;
+  --text: #141820;
+  --text-dim: #4e5768;
+  --text-muted: #8891a4;
+  --kyndryl-glow: rgba(197, 0, 31, 0.10);
+  --kyndryl-soft: rgba(197, 0, 31, 0.04);
+  --new-file: #16a34a;
+  --new-glow: rgba(22, 163, 74, 0.10);
+  --folder: #2563eb;
+  --folder-dim: rgba(37, 99, 235, 0.06);
+  --yaml: #b45309;
+  --json: #c2410c;
+  --python: #6366f1;
+  --html: #db2777;
+  --md: #64748b;
+  --sql: #0d9488;
+  --h1-from: #141820;
+  --h1-to: #4e5768;
+  --grid-opacity: 0.15;
+}
+
+/* ── DARK THEME ── */
+[data-theme="dark"] {
+  --bg: #0a0c10;
+  --surface: #12151c;
+  --surface-2: #1a1e28;
+  --surface-3: #222837;
+  --border: #2a3040;
+  --border-subtle: #1e2330;
+  --text: #e8ecf4;
+  --text-dim: #7a8399;
+  --text-muted: #4a5568;
+  --kyndryl-glow: rgba(197, 0, 31, 0.15);
+  --kyndryl-soft: rgba(197, 0, 31, 0.08);
+  --new-file: #22c55e;
+  --new-glow: rgba(34, 197, 94, 0.12);
+  --folder: #60a5fa;
+  --folder-dim: rgba(96, 165, 250, 0.08);
+  --yaml: #facc15;
+  --json: #f97316;
+  --python: #818cf8;
+  --html: #f472b6;
+  --md: #94a3b8;
+  --sql: #2dd4bf;
+  --h1-from: #fff;
+  --h1-to: #94a3b8;
+  --grid-opacity: 0.3;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: var(--grid-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+.header {
+  position: relative;
+  z-index: 1;
+  padding: 2rem 3rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(197,0,31,0.06) 0%, transparent 100%);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  background: var(--kyndryl);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #fff;
+  letter-spacing: -0.03em;
+}
+
+.brand-text {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brand-text strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-top: 2px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.date-badge {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+}
+
+/* ── THEME TOGGLE ── */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  padding: 0.3rem;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-2);
+}
+
+.toggle-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  position: relative;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.toggle-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--text-dim);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s;
+}
+
+[data-theme="dark"] .toggle-track {
+  background: var(--kyndryl);
+  border-color: var(--kyndryl);
+}
+
+[data-theme="dark"] .toggle-thumb {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+.title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+h1 {
+  font-family: var(--sans);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--h1-from) 0%, var(--h1-to) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+h1 span {
+  -webkit-text-fill-color: var(--kyndryl);
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stat {
+  flex: 1;
+  padding: 1rem 2rem;
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stat:last-child { border-right: none; }
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.stat-icon.before { background: var(--surface-2); color: var(--text-dim); }
+.stat-icon.after { background: var(--kyndryl-glow); color: var(--kyndryl); }
+.stat-icon.new { background: var(--new-glow); color: var(--new-file); }
+.stat-icon.roles { background: var(--folder-dim); color: var(--folder); }
+
+.stat-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stat-value {
+  font-family: var(--sans);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 1px;
+}
+
+.stat.highlight .stat-value { color: var(--new-file); }
+
+/* ── COMPARISON GRID ── */
+.comparison {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 220px);
+}
+
+.panel {
+  padding: 1.5rem 2rem 3rem;
+  overflow-y: auto;
+}
+
+.panel-before {
+  border-right: 1px solid var(--border);
+}
+
+.panel-after {
+  background: var(--kyndryl-soft);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 3px;
+}
+
+.tag-before {
+  background: var(--surface-2);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.tag-after {
+  background: var(--kyndryl);
+  color: #fff;
+}
+
+.panel-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.panel-count strong {
+  color: var(--text-dim);
+}
+
+/* ── FILE TREE ── */
+.tree {
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.tree ul {
+  list-style: none;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--border-subtle);
+  margin-left: 0.5rem;
+}
+
+.tree li {
+  position: relative;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 4px;
+  cursor: default;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.tree-item:hover {
+  background: var(--surface-2);
+}
+
+.tree-item.folder {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tree-item.folder:hover {
+  background: var(--folder-dim);
+}
+
+.tree-item.new-file {
+  background: var(--new-glow);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.tree-item.new-file:hover {
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.tree-item.new-folder {
+  background: rgba(34, 197, 94, 0.06);
+  border-left: 2px solid var(--new-file);
+  padding-left: calc(0.5rem - 2px);
+}
+
+/* Icons */
+.icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
+.icon-folder { background: rgba(96,165,250,0.15); color: var(--folder); }
+.icon-folder::before { content: '\25BC'; font-size: 0.5rem; }
+.icon-folder.collapsed::before { content: '\25B6'; }
+.icon-py { background: rgba(129,140,248,0.15); color: var(--python); }
+.icon-py::after { content: 'py'; }
+.icon-yaml { background: rgba(250,204,21,0.12); color: var(--yaml); }
+.icon-yaml::after { content: 'ym'; }
+.icon-json { background: rgba(249,115,22,0.12); color: var(--json); }
+.icon-json::after { content: '{}'; }
+.icon-md { background: rgba(148,163,184,0.12); color: var(--md); }
+.icon-md::after { content: 'md'; }
+.icon-html { background: rgba(244,114,182,0.12); color: var(--html); }
+.icon-html::after { content: '<>'; }
+.icon-css { background: rgba(96,165,250,0.12); color: var(--folder); }
+.icon-css::after { content: 'cs'; }
+.icon-js { background: rgba(250,204,21,0.15); color: var(--yaml); }
+.icon-js::after { content: 'js'; }
+.icon-sql { background: rgba(45,212,191,0.12); color: var(--sql); }
+.icon-sql::after { content: 'sq'; }
+.icon-docker { background: rgba(96,165,250,0.12); color: var(--folder); }
+.icon-docker::after { content: 'dk'; }
+.icon-txt { background: rgba(148,163,184,0.08); color: var(--text-muted); }
+.icon-txt::after { content: 'tx'; }
+.icon-env { background: rgba(250,204,21,0.08); color: var(--yaml); }
+.icon-env::after { content: '.e'; }
+.icon-git { background: rgba(249,115,22,0.08); color: var(--json); }
+.icon-git::after { content: 'gi'; }
+
+.file-name { color: var(--text); }
+.file-name.dim { color: var(--text-dim); }
+
+.file-badge {
+  font-size: 0.55rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-left: 0.25rem;
+}
+
+.badge-new {
+  background: var(--new-file);
+  color: #000;
+}
+
+.badge-role {
+  color: var(--kyndryl);
+  border: 1px solid rgba(197,0,31,0.3);
+}
+
+/* Folder count */
+.folder-count {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-left: auto;
+  padding: 0.1rem 0.35rem;
+  background: var(--surface);
+  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+}
+
+/* Collapsed children */
+.tree ul.collapsed {
+  display: none;
+}
+
+/* ── CENTER DIVIDER ── */
+.comparison::before {
+  content: 'VS';
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--kyndryl);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  z-index: 2;
+  letter-spacing: 0.08em;
+}
+
+/* ── LEGEND ── */
+.legend {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2rem;
+  padding: 0.75rem 2rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+/* ── LIGHT MODE ICON ADJUSTMENTS ── */
+[data-theme="light"] .icon-folder { background: rgba(37,99,235,0.10); }
+[data-theme="light"] .icon-py { background: rgba(99,102,241,0.10); }
+[data-theme="light"] .icon-yaml { background: rgba(180,83,9,0.10); }
+[data-theme="light"] .icon-json { background: rgba(194,65,12,0.10); }
+[data-theme="light"] .icon-md { background: rgba(100,116,139,0.10); }
+[data-theme="light"] .icon-html { background: rgba(219,39,119,0.10); }
+[data-theme="light"] .icon-css { background: rgba(37,99,235,0.10); }
+[data-theme="light"] .icon-js { background: rgba(180,83,9,0.10); }
+[data-theme="light"] .icon-sql { background: rgba(13,148,136,0.10); }
+[data-theme="light"] .icon-docker { background: rgba(37,99,235,0.10); }
+[data-theme="light"] .icon-env { background: rgba(180,83,9,0.08); }
+[data-theme="light"] .icon-git { background: rgba(194,65,12,0.08); }
+[data-theme="light"] .icon-txt { background: rgba(100,116,139,0.08); }
+
+[data-theme="light"] .tree-item.new-file {
+  background: rgba(22, 163, 74, 0.08);
+  border-color: rgba(22, 163, 74, 0.25);
+}
+
+[data-theme="light"] .tree-item.new-file:hover {
+  background: rgba(22, 163, 74, 0.14);
+}
+
+[data-theme="light"] .tree-item.new-folder {
+  background: rgba(22, 163, 74, 0.05);
+  border-left-color: var(--new-file);
+}
+
+[data-theme="light"] .badge-new {
+  background: var(--new-file);
+  color: #fff;
+}
+
+[data-theme="light"] .header {
+  background: linear-gradient(180deg, rgba(197,0,31,0.03) 0%, transparent 100%);
+}
+
+[data-theme="light"] .stat-icon.before { background: var(--surface-2); }
+
+[data-theme="light"] .folder-count {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+/* ── ANIMATION ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tree > li {
+  animation: slideIn 0.3s ease both;
+}
+
+.tree > li:nth-child(1) { animation-delay: 0.05s; }
+.tree > li:nth-child(2) { animation-delay: 0.08s; }
+.tree > li:nth-child(3) { animation-delay: 0.11s; }
+.tree > li:nth-child(4) { animation-delay: 0.14s; }
+.tree > li:nth-child(5) { animation-delay: 0.17s; }
+.tree > li:nth-child(6) { animation-delay: 0.20s; }
+.tree > li:nth-child(7) { animation-delay: 0.23s; }
+.tree > li:nth-child(8) { animation-delay: 0.26s; }
+.tree > li:nth-child(9) { animation-delay: 0.29s; }
+.tree > li:nth-child(10) { animation-delay: 0.32s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1200px) {
+  .comparison { grid-template-columns: 1fr; }
+  .panel-before { border-right: none; border-bottom: 1px solid var(--border); }
+  .comparison::before { top: auto; }
+  .stats-bar { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div class="brand-text">
+        AI Academy 2026
+        <strong>EuroHealth AI Helpdesk</strong>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+        <span class="toggle-icon" id="theme-icon">&#9788;</span>
+        <div class="toggle-track">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+      <div class="date-badge">Day 16 &middot; 2026-03-02 &middot; Build Phase</div>
+    </div>
+  </div>
+  <div class="title-row">
+    <h1>Project Structure <span>&mdash;</span> Before vs After</h1>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-icon before">&#128193;</div>
+    <div>
+      <div class="stat-label">Before Day 16</div>
+      <div class="stat-value">15</div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon after">&#128193;</div>
+    <div>
+      <div class="stat-label">After Day 16</div>
+      <div class="stat-value">45</div>
+    </div>
+  </div>
+  <div class="stat highlight">
+    <div class="stat-icon new">+</div>
+    <div>
+      <div class="stat-label">New Files</div>
+      <div class="stat-value">30</div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon roles">&#9881;</div>
+    <div>
+      <div class="stat-label">Roles Built</div>
+      <div class="stat-value">7 / 7</div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARISON -->
+<div class="comparison">
+
+  <!-- ── BEFORE PANEL ── -->
+  <div class="panel panel-before">
+    <div class="panel-header">
+      <span class="panel-tag tag-before">Before Day 16</span>
+      <span class="panel-count"><strong>15</strong> files &middot; Planning only &middot; No code</span>
+    </div>
+    <ul class="tree" id="tree-before">
+      <li>
+        <div class="tree-item folder" onclick="toggle(this)">
+          <span class="icon icon-folder"></span>
+          <span class="file-name">eurohealth-helpdesk/</span>
+          <span class="folder-count">15 files</span>
+        </div>
+        <ul>
+          <li><div class="tree-item"><span class="icon icon-git"></span><span class="file-name">.gitignore</span></div></li>
+          <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">README.md</span></div></li>
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">docs/</span>
+              <span class="folder-count">3</span>
+            </div>
+            <ul>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span>
+                  <span class="file-name">discovery/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">consolidated-discovery-report.md</span></div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span>
+                  <span class="file-name">architecture/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">solution-design.md</span></div></li>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">interface-contracts.md</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">governance/</span>
+              <span class="folder-count">6</span>
+            </div>
+            <ul>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span>
+                  <span class="file-name">compliance/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">eu-ai-act-classification.md</span></div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span>
+                  <span class="file-name">policies/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-yaml"></span><span class="file-name">pii-protection.yaml</span></div></li>
+                  <li><div class="tree-item"><span class="icon icon-yaml"></span><span class="file-name">scope-limitation.yaml</span></div></li>
+                  <li><div class="tree-item"><span class="icon icon-yaml"></span><span class="file-name">escalation-rules.yaml</span></div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span>
+                  <span class="file-name">operating-model/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">governance-charter.md</span></div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span>
+                  <span class="file-name">evidence/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-json"></span><span class="file-name">audit-log-schema.json</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">monitoring/</span>
+              <span class="folder-count">1</span>
+            </div>
+            <ul>
+              <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">dashboard-spec.md</span></div></li>
+            </ul>
+          </li>
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name dim">src/</span>
+              <span class="folder-count" style="color:var(--text-muted);font-style:italic;">empty</span>
+            </div>
+            <ul class="collapsed"></ul>
+          </li>
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name dim">tests/</span>
+              <span class="folder-count" style="color:var(--text-muted);font-style:italic;">empty</span>
+            </div>
+            <ul class="collapsed"></ul>
+          </li>
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name dim">data/confluence/</span>
+              <span class="folder-count" style="color:var(--text-muted);font-style:italic;">empty</span>
+            </div>
+            <ul class="collapsed"></ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ── AFTER PANEL ── -->
+  <div class="panel panel-after">
+    <div class="panel-header">
+      <span class="panel-tag tag-after">After Day 16</span>
+      <span class="panel-count"><strong>45</strong> files &middot; 30 new &middot; All roles built</span>
+    </div>
+    <ul class="tree" id="tree-after">
+      <li>
+        <div class="tree-item folder" onclick="toggle(this)">
+          <span class="icon icon-folder"></span>
+          <span class="file-name">eurohealth-helpdesk/</span>
+          <span class="folder-count">45 files</span>
+        </div>
+        <ul>
+          <!-- Existing files (same as before) -->
+          <li><div class="tree-item"><span class="icon icon-git"></span><span class="file-name">.gitignore</span></div></li>
+          <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">README.md</span></div></li>
+
+          <!-- docs/ (unchanged) -->
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">docs/</span>
+              <span class="folder-count">3</span>
+            </div>
+            <ul>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span><span class="file-name">discovery/</span>
+                </div>
+                <ul><li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">consolidated-discovery-report.md</span></div></li></ul>
+              </li>
+              <li>
+                <div class="tree-item folder" onclick="toggle(this)">
+                  <span class="icon icon-folder"></span><span class="file-name">architecture/</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">solution-design.md</span></div></li>
+                  <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">interface-contracts.md</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- governance/ (unchanged) -->
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">governance/</span>
+              <span class="folder-count">6</span>
+            </div>
+            <ul>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">compliance/</span></div>
+                <ul><li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">eu-ai-act-classification.md</span></div></li></ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">policies/</span></div>
+                <ul>
+                  <li><div class="tree-item"><span class="icon icon-yaml"></span><span class="file-name">pii-protection.yaml</span></div></li>
+                  <li><div class="tree-item"><span class="icon icon-yaml"></span><span class="file-name">scope-limitation.yaml</span></div></li>
+                  <li><div class="tree-item"><span class="icon icon-yaml"></span><span class="file-name">escalation-rules.yaml</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">operating-model/</span></div>
+                <ul><li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">governance-charter.md</span></div></li></ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">evidence/</span></div>
+                <ul><li><div class="tree-item"><span class="icon icon-json"></span><span class="file-name">audit-log-schema.json</span></div></li></ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-fde/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-fde/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">FDE</span>
+              <span class="folder-count">8</span>
+            </div>
+            <ul>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">src/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">pipeline.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">policy.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">logger.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">docs/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">vpn-policy.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">password-reset.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">software-installation.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">config/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-env"></span><span class="file-name">.env.example</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item new-file"><span class="icon icon-txt"></span><span class="file-name">requirements.txt</span><span class="file-badge badge-new">NEW</span></div></li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-ai-se/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-ai-se/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">AI-SE</span>
+              <span class="folder-count">7</span>
+            </div>
+            <ul>
+              <li><div class="tree-item new-file"><span class="icon icon-docker"></span><span class="file-name">Dockerfile</span><span class="file-badge badge-new">NEW</span></div></li>
+              <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">README.md</span><span class="file-badge badge-new">NEW</span></div></li>
+              <li><div class="tree-item new-file"><span class="icon icon-txt"></span><span class="file-name">requirements.txt</span><span class="file-badge badge-new">NEW</span></div></li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">.github/workflows/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-yaml"></span><span class="file-name">ci.yml</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">src/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">__init__.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">tests/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">test_smoke.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">config/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-env"></span><span class="file-name">.env.example</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-ai-ds/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-ai-ds/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">AI-DS</span>
+              <span class="folder-count">4</span>
+            </div>
+            <ul>
+              <li><div class="tree-item new-file"><span class="icon icon-txt"></span><span class="file-name">requirements.txt</span><span class="file-badge badge-new">NEW</span></div></li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">eval/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-json"></span><span class="file-name">golden_dataset.json</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">eval_script.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">README.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-ai-da/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-ai-da/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">AI-DA</span>
+              <span class="folder-count">3</span>
+            </div>
+            <ul>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">monitoring/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-json"></span><span class="file-name">log_schema.json</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">dashboard_mock.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-sql"></span><span class="file-name">first_query.sql</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-ai-pm/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-ai-pm/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">AI-PM</span>
+              <span class="folder-count">4</span>
+            </div>
+            <ul>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">project/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">sprint_board.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">standup_template.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">stakeholder_update.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-md"></span><span class="file-name">scope_tracker.md</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-ai-fe/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-ai-fe/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">AI-FE</span>
+              <span class="folder-count">3</span>
+            </div>
+            <ul>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">ui/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-html"></span><span class="file-name">index.html</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-css"></span><span class="file-name">style.css</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-js"></span><span class="file-name">app.js</span><span class="file-badge badge-new">NEW</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ★ NEW: eurohealth-ai-sec/ -->
+          <li>
+            <div class="tree-item folder new-folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">eurohealth-ai-sec/</span>
+              <span class="file-badge badge-new">NEW</span>
+              <span class="file-badge badge-role">AI-SEC</span>
+              <span class="folder-count">5</span>
+            </div>
+            <ul>
+              <li><div class="tree-item new-file"><span class="icon icon-txt"></span><span class="file-name">requirements.txt</span><span class="file-badge badge-new">NEW</span></div></li>
+              <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">security/</span></div>
+                <ul>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">validator.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">pii_detector.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                  <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">policies/</span></div>
+                    <ul>
+                      <li><div class="tree-item new-file"><span class="icon icon-json"></span><span class="file-name">block_salary.json</span><span class="file-badge badge-new">NEW</span></div></li>
+                    </ul>
+                  </li>
+                  <li><div class="tree-item folder" onclick="toggle(this)"><span class="icon icon-folder"></span><span class="file-name">tests/</span></div>
+                    <ul>
+                      <li><div class="tree-item new-file"><span class="icon icon-py"></span><span class="file-name">test_validator.py</span><span class="file-badge badge-new">NEW</span></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Unchanged placeholders -->
+          <li>
+            <div class="tree-item folder" onclick="toggle(this)">
+              <span class="icon icon-folder"></span>
+              <span class="file-name">monitoring/</span>
+              <span class="folder-count">1</span>
+            </div>
+            <ul>
+              <li><div class="tree-item"><span class="icon icon-md"></span><span class="file-name">dashboard-spec.md</span></div></li>
+            </ul>
+          </li>
+          <li><div class="tree-item"><span class="icon icon-folder" style="opacity:0.4"></span><span class="file-name dim">src/</span></div></li>
+          <li><div class="tree-item"><span class="icon icon-folder" style="opacity:0.4"></span><span class="file-name dim">tests/</span></div></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--new-file);"></div>
+    <span>New file (Day 16)</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--text-dim);"></div>
+    <span>Existing (Week 4)</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--python);"></div>
+    <span>.py Python</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--yaml);"></div>
+    <span>.yaml Policy</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--json);"></div>
+    <span>.json Schema</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--html);"></div>
+    <span>.html UI</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--sql);"></div>
+    <span>.sql Query</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:var(--md);"></div>
+    <span>.md Docs</span>
+  </div>
+</div>
+
+<script>
+function toggle(el) {
+  const ul = el.parentElement.querySelector(':scope > ul');
+  if (!ul) return;
+  const icon = el.querySelector('.icon-folder');
+  ul.classList.toggle('collapsed');
+  if (icon) icon.classList.toggle('collapsed');
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const icon = document.getElementById('theme-icon');
+  if (html.getAttribute('data-theme') === 'light') {
+    html.setAttribute('data-theme', 'dark');
+    icon.innerHTML = '&#9790;';
+  } else {
+    html.setAttribute('data-theme', 'light');
+    icon.innerHTML = '&#9788;';
+  }
+}
+</script>
+</body>
+</html>

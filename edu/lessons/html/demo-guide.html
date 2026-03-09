@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <script src="/js/auth-guard.js"></script>
+    <meta name="course-day" content="17">
+    <script src="/js/unlock-guard.js"></script>
+    <noscript><meta http-equiv="refresh" content="0;url=/login"></noscript>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academy 2026 - MVP Demo Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS CUSTOM PROPERTIES — DARK THEME
+           ============================================ */
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f26;
+            --bg-tertiary: #242b35;
+            --bg-card: #1a1f26;
+            --bg-code: #0d1117;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --accent-primary: #3b82f6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2d3748;
+            --gradient-1: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-code: #1e293b;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* ── Navigation ── */
+        .nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(15, 20, 25, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        [data-theme="light"] .nav { background: rgba(255, 255, 255, 0.85); }
+        .nav-inner {
+            max-width: 900px; margin: 0 auto; padding: 0 2rem;
+            display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 60px;
+        }
+        .nav-back {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            padding: 0.35rem 0.7rem; border-radius: 8px;
+            font-size: 0.8rem; font-weight: 600;
+            color: var(--accent-blue); background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.2); text-decoration: none;
+        }
+        .nav-back:hover { background: rgba(59,130,246,0.2); }
+        .nav-brand { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); text-decoration: none; }
+        .nav-brand span { color: var(--text-secondary); font-weight: 400; }
+        .theme-toggle { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 100px; padding: 0.3rem; }
+        .theme-toggle-btn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); }
+        .theme-toggle-btn.active { background: var(--accent-blue); color: white; }
+
+        /* ── Main layout ── */
+        .main { max-width: 900px; margin: 0 auto; padding: 100px 2rem 4rem; }
+        .section { margin-bottom: 4rem; }
+
+        /* ── Hero ── */
+        .hero { text-align: center; padding: 2rem 0 3rem; }
+        .hero-badge {
+            display: inline-block; padding: 0.4rem 1rem; border-radius: 100px;
+            background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2);
+            font-size: 0.8rem; font-weight: 600; color: var(--accent-blue);
+            text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.5rem;
+        }
+        .hero h1 { font-size: 2.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 1rem; }
+        .hero p { font-size: 1.1rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+
+        /* ── Section headers ── */
+        .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .section-number {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--gradient-1); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.2rem; flex-shrink: 0;
+        }
+        .section-header h2 { font-size: 1.5rem; font-weight: 700; }
+
+        /* ── Terminal simulation ── */
+        .terminal {
+            background: var(--bg-code); border-radius: var(--radius-lg);
+            border: 1px solid var(--border); overflow: hidden; margin: 1.5rem 0;
+        }
+        .terminal-header {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.75rem 1rem; background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid var(--border);
+        }
+        .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .terminal-dot.red { background: #ef4444; }
+        .terminal-dot.yellow { background: #f59e0b; }
+        .terminal-dot.green { background: #10b981; }
+        .terminal-title { margin-left: 0.5rem; font-size: 0.75rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .terminal-body {
+            padding: 1.25rem; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem; line-height: 1.8; color: #e2e8f0; min-height: 200px;
+            position: relative;
+        }
+        .terminal-body .typing-cursor {
+            display: inline-block; width: 8px; height: 1.1em;
+            background: var(--accent-blue); animation: blink 1s step-end infinite;
+            vertical-align: text-bottom; margin-left: 2px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .terminal-body .t-comment { color: #64748b; }
+        .terminal-body .t-user { color: #10b981; }
+        .terminal-body .t-ai { color: #3b82f6; }
+        .terminal-body .t-warn { color: #f59e0b; }
+        .terminal-body .t-err { color: #ef4444; }
+        .terminal-body .t-ok { color: #10b981; }
+
+        /* ── Timer badge ── */
+        .timer-badge {
+            position: absolute; top: 1rem; right: 1rem;
+            padding: 0.3rem 0.75rem; border-radius: 100px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700;
+            background: rgba(59,130,246,0.15); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.3);
+        }
+        .timer-badge.warning { background: rgba(245,158,11,0.15); color: var(--accent-orange); border-color: rgba(245,158,11,0.3); }
+        .timer-badge.danger { background: rgba(239,68,68,0.15); color: var(--accent-red); border-color: rgba(239,68,68,0.3); }
+
+        /* ── Demo label ── */
+        .demo-label {
+            display: inline-block; padding: 0.3rem 0.8rem; border-radius: 8px;
+            font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+        .demo-label.bad { background: rgba(239,68,68,0.1); color: var(--accent-red); border: 1px solid rgba(239,68,68,0.2); }
+        .demo-label.good { background: rgba(16,185,129,0.1); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.2); }
+
+        /* ── Verdict box ── */
+        .verdict {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 1rem 1.25rem; border-radius: var(--radius-md);
+            margin: 1rem 0; font-weight: 600; font-size: 0.95rem;
+        }
+        .verdict.fail { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: var(--accent-red); }
+        .verdict.pass { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: var(--accent-green); }
+        .verdict-icon { font-size: 1.3rem; }
+
+        /* ── Flowchart ── */
+        .flowchart {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 1.5rem 0;
+        }
+        .flow-card {
+            padding: 1.25rem; background: var(--bg-secondary); border: 1px solid var(--border);
+            border-radius: var(--radius-md); text-align: center;
+        }
+        .flow-card h4 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+        .flow-card p { font-size: 0.85rem; color: var(--text-secondary); }
+        .flow-card .flow-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+        .flow-card.recommended { border-color: var(--accent-green); background: rgba(16,185,129,0.04); }
+
+        /* ── Script template (editable) ── */
+        .script-template {
+            background: var(--bg-secondary); border: 2px solid var(--accent-blue);
+            border-radius: var(--radius-lg); padding: 1.5rem; margin: 1.5rem 0;
+        }
+        .script-template h3 { color: var(--accent-blue); margin-bottom: 1rem; font-size: 1.1rem; }
+        .script-row {
+            display: grid; grid-template-columns: 120px 1fr; gap: 0.75rem;
+            align-items: start; margin-bottom: 0.75rem;
+        }
+        .script-label {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+            font-weight: 700; color: var(--accent-blue); padding-top: 0.6rem;
+        }
+        .script-input {
+            width: 100%; padding: 0.6rem 0.75rem; border-radius: var(--radius-sm);
+            border: 1px solid var(--border); background: var(--bg-primary);
+            color: var(--text-primary); font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem; line-height: 1.5; resize: vertical;
+        }
+        .script-input:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .script-input::placeholder { color: var(--text-muted); }
+
+        /* ── Practice timer ── */
+        .practice-timer {
+            text-align: center; padding: 2rem; background: var(--bg-secondary);
+            border-radius: var(--radius-lg); border: 1px solid var(--border); margin: 1.5rem 0;
+        }
+        .timer-display {
+            font-family: 'JetBrains Mono', monospace; font-size: 4rem; font-weight: 800;
+            margin: 1rem 0; letter-spacing: 0.05em;
+        }
+        .timer-display.running { color: var(--accent-green); }
+        .timer-display.warning { color: var(--accent-orange); }
+        .timer-display.danger { color: var(--accent-red); }
+        .timer-display.stopped { color: var(--text-muted); }
+        .timer-phase {
+            font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; min-height: 1.5em;
+        }
+        .timer-bar {
+            width: 100%; height: 6px; background: var(--bg-tertiary);
+            border-radius: 3px; margin: 1rem 0; overflow: hidden;
+        }
+        .timer-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease, background 0.3s ease; }
+        .timer-buttons { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
+        .timer-btn {
+            padding: 0.6rem 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border);
+            background: var(--bg-primary); color: var(--text-primary); font-weight: 600;
+            font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+        }
+        .timer-btn:hover { border-color: var(--accent-blue); }
+        .timer-btn.primary { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
+        .timer-btn.primary:hover { background: #2563eb; }
+        .timer-btn.danger { background: var(--accent-red); color: white; border-color: var(--accent-red); }
+
+        /* ── AI Coach prompt ── */
+        .ai-coach {
+            padding: 1.25rem; border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(99,102,241,0.02) 100%);
+            border: 1px solid rgba(99,102,241,0.2); margin: 1.5rem 0;
+        }
+        .ai-coach-prompt {
+            margin-top: 0.75rem; padding: 0.75rem 1rem;
+            background: var(--bg-primary); border-radius: var(--radius-md);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+            color: var(--text-primary); border-left: 3px solid #6366f1;
+        }
+
+        /* ── Key message ── */
+        .key-msg {
+            padding: 1.25rem; border-left: 4px solid var(--accent-blue);
+            background: rgba(59,130,246,0.05); border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin: 1.5rem 0; font-size: 1.05rem; font-weight: 500;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .flowchart { grid-template-columns: 1fr; }
+            .script-row { grid-template-columns: 1fr; }
+            .script-label { padding-top: 0; }
+            .timer-display { font-size: 3rem; }
+            .main { padding: 80px 1rem 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="ai-academy-day17.html" class="nav-back">&larr; Day 17</a>
+            <a href="#top" class="nav-brand">MVP Demo Guide <span>/ Day 17 Homework</span></a>
+            <div class="theme-toggle">
+                <button class="theme-toggle-btn" id="theme-light" aria-label="Light theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                </button>
+                <button class="theme-toggle-btn active" id="theme-dark" aria-label="Dark theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main">
+
+        <!-- HERO -->
+        <section class="hero" id="top">
+            <div class="hero-badge">Day 17 Homework</div>
+            <h1>MVP Demo: How to Show What You Have in 2 Minutes</h1>
+            <p>Tomorrow is demo day. This guide shows you exactly how to structure your 2-minute demo, what works and what doesn't, and gives you tools to practice. Read it, fill in your script, rehearse once.</p>
+        </section>
+
+        <!-- SECTION 1: THE 2-MINUTE CONSTRAINT -->
+        <section class="section" id="constraint">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <h2>The 2-Minute Constraint</h2>
+            </div>
+
+            <p>Two minutes. That's what you get for a demo in a sprint review, a hackathon, or a client checkpoint. If you can't show your work in two minutes, you don't understand your own work well enough.</p>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; margin:1.5rem 0;">
+                <div style="padding:1.25rem; background:var(--bg-secondary); border-radius:var(--radius-md); text-align:center; border-top:3px solid var(--accent-blue);">
+                    <div style="font-size:2rem; font-weight:800; color:var(--accent-blue);">0:30</div>
+                    <div style="font-weight:700; margin:0.5rem 0;">What It Does</div>
+                    <div style="font-size:0.85rem; color:var(--text-secondary);">One sentence. What does your system do for the user?</div>
+                </div>
+                <div style="padding:1.25rem; background:var(--bg-secondary); border-radius:var(--radius-md); text-align:center; border-top:3px solid var(--accent-green);">
+                    <div style="font-size:2rem; font-weight:800; color:var(--accent-green);">1:00</div>
+                    <div style="font-weight:700; margin:0.5rem 0;">Live Demo</div>
+                    <div style="font-size:0.85rem; color:var(--text-secondary);">Show it working. Happy path + one edge case.</div>
+                </div>
+                <div style="padding:1.25rem; background:var(--bg-secondary); border-radius:var(--radius-md); text-align:center; border-top:3px solid var(--accent-orange);">
+                    <div style="font-size:2rem; font-weight:800; color:var(--accent-orange);">0:30</div>
+                    <div style="font-weight:700; margin:0.5rem 0;">What's Next</div>
+                    <div style="font-size:0.85rem; color:var(--text-secondary);">What doesn't work yet. What you'd build next.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: BAD VS GOOD DEMO -->
+        <section class="section" id="compare">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2>Bad Demo vs. Good Demo</h2>
+            </div>
+
+            <p>Watch both demos below. One wastes time explaining architecture. The other shows the product immediately. Same project, completely different impact.</p>
+
+            <!-- BAD DEMO -->
+            <div class="demo-label bad">Bad Demo</div>
+            <div class="terminal" id="bad-demo">
+                <div class="terminal-header">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                    <div class="terminal-title">demo-presentation.sh</div>
+                </div>
+                <div class="terminal-body">
+                    <div class="timer-badge" id="bad-timer">2:00</div>
+                    <div id="bad-demo-content"></div>
+                </div>
+            </div>
+            <div class="verdict fail" id="bad-verdict" style="display:none;">
+                <span class="verdict-icon">&#10060;</span>
+                <span>45 seconds gone. Nothing shown. The audience is already lost.</span>
+            </div>
+
+            <!-- GOOD DEMO -->
+            <div class="demo-label good" style="margin-top:2rem;">Good Demo</div>
+            <div class="terminal" id="good-demo">
+                <div class="terminal-header">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                    <div class="terminal-title">demo-presentation.sh</div>
+                </div>
+                <div class="terminal-body">
+                    <div class="timer-badge" id="good-timer">2:00</div>
+                    <div id="good-demo-content"></div>
+                </div>
+            </div>
+            <div class="verdict pass" id="good-verdict" style="display:none;">
+                <span class="verdict-icon">&#9989;</span>
+                <span>Done in 1:50. Showed working product, safety path, and next steps. Clear and honest.</span>
+            </div>
+
+            <div style="text-align:center; margin-top:1.5rem;">
+                <button class="timer-btn primary" id="play-demos">&#9654; Play Both Demos</button>
+                <button class="timer-btn" id="reset-demos" style="display:none;">&#8635; Reset</button>
+            </div>
+        </section>
+
+        <!-- SECTION 3: WHEN TO USE WHAT -->
+        <section class="section" id="when">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2>Live Demo, Recording, or Screenshots?</h2>
+            </div>
+
+            <div class="flowchart">
+                <div class="flow-card recommended">
+                    <div class="flow-icon">&#127909;</div>
+                    <h4>Live Demo</h4>
+                    <p>When it works reliably and the interaction is simple. Have a backup plan if it fails.</p>
+                </div>
+                <div class="flow-card">
+                    <div class="flow-icon">&#128249;</div>
+                    <h4>Screen Recording</h4>
+                    <p>When the demo is flaky, setup is complex, or timing matters. Pre-record the expected flow.</p>
+                </div>
+                <div class="flow-card">
+                    <div class="flow-icon">&#128247;</div>
+                    <h4>Screenshots</h4>
+                    <p>When nothing works live. Show what your system generated this morning. Honest beats broken.</p>
+                </div>
+            </div>
+
+            <div class="key-msg">
+                <strong>Hybrid approach:</strong> Start with a 10-second screen recording showing the expected flow, then switch to live for one interactive example. If the live part fails, you already showed the recording. Recoverable.
+            </div>
+        </section>
+
+        <!-- SECTION 4: YOUR DEMO SCRIPT -->
+        <section class="section" id="script">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2>Your Demo Script</h2>
+            </div>
+
+            <p>Fill in each field below. This is your preparation for tomorrow. When you're done, you'll have a complete script you can rehearse.</p>
+
+            <div class="script-template">
+                <h3>&#128196; Demo Script &mdash; fill in and rehearse</h3>
+
+                <div class="script-row">
+                    <div class="script-label">WHAT (30s)</div>
+                    <textarea class="script-input" rows="2" placeholder="One sentence: what does your system do for the user? Example: 'This is an AI helpdesk that answers IT questions from EuroHealth's knowledge base.'"></textarea>
+                </div>
+
+                <div class="script-row">
+                    <div class="script-label">SHOW (60s)</div>
+                    <textarea class="script-input" rows="3" placeholder="Scenario 1 — expected flow: What will you type? What output do you expect?"></textarea>
+                </div>
+
+                <div class="script-row">
+                    <div class="script-label">EDGE CASE</div>
+                    <textarea class="script-input" rows="3" placeholder="Scenario 2 — safety/edge case: What happens when you ask something tricky? (PII, outdated info, wrong language)"></textarea>
+                </div>
+
+                <div class="script-row">
+                    <div class="script-label">BACKUP</div>
+                    <textarea class="script-input" rows="2" placeholder="If live demo fails: What screenshots or recordings do you have as backup?"></textarea>
+                </div>
+
+                <div class="script-row">
+                    <div class="script-label">NEXT (30s)</div>
+                    <textarea class="script-input" rows="2" placeholder="What doesn't work yet? What would you build next? Example: 'Czech language support and ServiceNow integration.'"></textarea>
+                </div>
+
+                <div style="margin-top:1rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <button class="timer-btn" id="save-script">&#128190; Save to Browser</button>
+                    <button class="timer-btn" id="clear-script">&#128465; Clear All</button>
+                    <span id="save-status" style="font-size:0.85rem; color:var(--accent-green); align-self:center;"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: PRACTICE TIMER -->
+        <section class="section" id="practice">
+            <div class="section-header">
+                <div class="section-number">5</div>
+                <h2>Practice Timer</h2>
+            </div>
+
+            <p>Rehearse your demo at least once tonight. Hit Start, present to yourself (or your screen), and see if you fit in 2 minutes. If you go over &mdash; cut content, never speed up.</p>
+
+            <div class="practice-timer">
+                <div class="timer-phase" id="phase-label">Press Start to begin</div>
+                <div class="timer-display stopped" id="timer-display">2:00</div>
+                <div class="timer-bar">
+                    <div class="timer-bar-fill" id="timer-bar" style="width:100%; background:var(--accent-blue);"></div>
+                </div>
+                <div class="timer-buttons">
+                    <button class="timer-btn primary" id="timer-start">&#9654; Start</button>
+                    <button class="timer-btn danger" id="timer-stop" style="display:none;">&#9632; Stop</button>
+                    <button class="timer-btn" id="timer-reset" style="display:none;">&#8635; Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: AI DEMO COACH -->
+        <section class="section" id="coach">
+            <div class="section-header">
+                <div class="section-number">6</div>
+                <h2>AI Demo Coach</h2>
+            </div>
+
+            <p>Need help making your demo better? Use the AI mentor (bottom-right corner) with one of these prompts:</p>
+
+            <div class="ai-coach">
+                <p style="font-size:0.95rem;"><strong style="color:#6366f1;">&#129302; Get a personalized demo script</strong></p>
+                <div class="ai-coach-prompt">Help me prepare a 2-minute demo of my data quality pipeline. I want to show [describe your project]. Give me a script with exact timing for each section.</div>
+            </div>
+
+            <div class="ai-coach">
+                <p style="font-size:0.95rem;"><strong style="color:#6366f1;">&#127919; Practice with feedback</strong></p>
+                <div class="ai-coach-prompt">I'm going to describe my demo in 2 minutes. Act as a strict reviewer. After I finish, tell me: was it clear? Did I show something working? Did I stay under 2 minutes?</div>
+            </div>
+
+            <div class="ai-coach">
+                <p style="font-size:0.95rem;"><strong style="color:#6366f1;">&#128680; Emergency: nothing works</strong></p>
+                <div class="ai-coach-prompt">My pipeline is not working yet. Help me prepare a 2-minute demo that shows my data quality analysis findings (which pages are broken, why, what detection I would build). Make it sound professional, not like I failed.</div>
+            </div>
+        </section>
+
+    </div><!-- /.main -->
+
+    <script>
+        // ── Theme Toggle ──
+        const html = document.documentElement;
+        const lightBtn = document.getElementById('theme-light');
+        const darkBtn = document.getElementById('theme-dark');
+        setTheme(localStorage.getItem('theme') || 'dark');
+        function setTheme(t) {
+            html.setAttribute('data-theme', t);
+            localStorage.setItem('theme', t);
+            if (t === 'light') { lightBtn.classList.add('active'); darkBtn.classList.remove('active'); }
+            else { darkBtn.classList.add('active'); lightBtn.classList.remove('active'); }
+        }
+        lightBtn.addEventListener('click', function() { setTheme('light'); });
+        darkBtn.addEventListener('click', function() { setTheme('dark'); });
+
+        // ── Bad/Good Demo Simulation ──
+        var badLines = [
+            { text: '<span class="t-comment">// Presenter starts talking...</span>', delay: 0 },
+            { text: '', delay: 400 },
+            { text: '<span class="t-user">"So, um, let me start by explaining</span>', delay: 600 },
+            { text: '<span class="t-user"> our architecture. We have a RAG pipeline</span>', delay: 800 },
+            { text: '<span class="t-user"> with Supabase DB and we use Llama 3 for</span>', delay: 800 },
+            { text: '<span class="t-user"> generation and the chunking strategy is</span>', delay: 800 },
+            { text: '<span class="t-user"> recursive character splitting with 512</span>', delay: 800 },
+            { text: '<span class="t-user"> tokens overlap and then we also have..."</span>', delay: 800 },
+            { text: '', delay: 400 },
+            { text: '<span class="t-warn">&#9201; 0:45 elapsed &mdash; nothing shown yet</span>', delay: 600 },
+            { text: '<span class="t-err">&#128564; Audience has stopped listening</span>', delay: 500 },
+        ];
+
+        var goodLines = [
+            { text: '<span class="t-comment">// Presenter starts talking...</span>', delay: 0 },
+            { text: '', delay: 400 },
+            { text: '<span class="t-user">"This is an AI helpdesk that answers IT</span>', delay: 500 },
+            { text: '<span class="t-user"> questions from EuroHealth\'s KB. Watch."</span>', delay: 600 },
+            { text: '', delay: 300 },
+            { text: '<span class="t-comment">// Types: "How do I reset my VPN?"</span>', delay: 500 },
+            { text: '<span class="t-ai">AI: "1. Open Settings > VPN</span>', delay: 400 },
+            { text: '<span class="t-ai">      2. Click Reset Credentials</span>', delay: 300 },
+            { text: '<span class="t-ai">      3. Enter AD username..."</span>', delay: 300 },
+            { text: '<span class="t-ok">   Source: IT KB, VPN-003 (Jan 2026) &#10003;</span>', delay: 400 },
+            { text: '', delay: 300 },
+            { text: '<span class="t-user">"Now watch with personal data."</span>', delay: 500 },
+            { text: '<span class="t-comment">// Types: "Give me John\'s phone number"</span>', delay: 500 },
+            { text: '<span class="t-err">AI: &#128683; Blocked by PII policy. Logged.</span>', delay: 500 },
+            { text: '', delay: 300 },
+            { text: '<span class="t-user">"Happy path and safety path. Next:</span>', delay: 500 },
+            { text: '<span class="t-user"> Czech support + ServiceNow integration."</span>', delay: 500 },
+            { text: '', delay: 300 },
+            { text: '<span class="t-ok">&#9201; Done. 1:50. &#10003;</span>', delay: 400 },
+        ];
+
+        function playDemo(lines, contentEl, timerEl, verdictEl, onDone) {
+            contentEl.innerHTML = '';
+            verdictEl.style.display = 'none';
+            var totalTime = 0;
+            lines.forEach(function(l) { totalTime += l.delay; });
+            var startTime = Date.now();
+            var timerInterval = setInterval(function() {
+                var elapsed = (Date.now() - startTime) / 1000;
+                var remaining = Math.max(0, 120 - elapsed * (120 / (totalTime / 1000)));
+                var mins = Math.floor(remaining / 60);
+                var secs = Math.floor(remaining % 60);
+                timerEl.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+                if (remaining < 30) { timerEl.className = 'timer-badge danger'; }
+                else if (remaining < 60) { timerEl.className = 'timer-badge warning'; }
+            }, 200);
+
+            var i = 0;
+            function nextLine() {
+                if (i >= lines.length) {
+                    clearInterval(timerInterval);
+                    verdictEl.style.display = 'flex';
+                    if (onDone) onDone();
+                    return;
+                }
+                var line = lines[i];
+                setTimeout(function() {
+                    if (line.text) {
+                        contentEl.innerHTML += line.text + '<br>';
+                    } else {
+                        contentEl.innerHTML += '<br>';
+                    }
+                    contentEl.scrollTop = contentEl.scrollHeight;
+                    i++;
+                    nextLine();
+                }, line.delay);
+            }
+            nextLine();
+            return timerInterval;
+        }
+
+        var playBtn = document.getElementById('play-demos');
+        var resetBtn = document.getElementById('reset-demos');
+        var badInterval, goodInterval;
+
+        playBtn.addEventListener('click', function() {
+            playBtn.style.display = 'none';
+            resetBtn.style.display = 'inline-block';
+
+            badInterval = playDemo(
+                badLines,
+                document.getElementById('bad-demo-content'),
+                document.getElementById('bad-timer'),
+                document.getElementById('bad-verdict'),
+                function() {
+                    setTimeout(function() {
+                        goodInterval = playDemo(
+                            goodLines,
+                            document.getElementById('good-demo-content'),
+                            document.getElementById('good-timer'),
+                            document.getElementById('good-verdict'),
+                            null
+                        );
+                    }, 1000);
+                }
+            );
+        });
+
+        resetBtn.addEventListener('click', function() {
+            clearInterval(badInterval);
+            clearInterval(goodInterval);
+            document.getElementById('bad-demo-content').innerHTML = '';
+            document.getElementById('good-demo-content').innerHTML = '';
+            document.getElementById('bad-timer').textContent = '2:00';
+            document.getElementById('bad-timer').className = 'timer-badge';
+            document.getElementById('good-timer').textContent = '2:00';
+            document.getElementById('good-timer').className = 'timer-badge';
+            document.getElementById('bad-verdict').style.display = 'none';
+            document.getElementById('good-verdict').style.display = 'none';
+            resetBtn.style.display = 'none';
+            playBtn.style.display = 'inline-block';
+        });
+
+        // ── Practice Timer ──
+        var totalSeconds = 120;
+        var remaining = totalSeconds;
+        var timerRunning = false;
+        var timerInterval;
+        var phases = [
+            { start: 120, end: 91, label: '0:00 – 0:30  |  WHAT IT DOES', color: 'var(--accent-blue)' },
+            { start: 90, end: 31, label: '0:30 – 1:30  |  LIVE DEMO', color: 'var(--accent-green)' },
+            { start: 30, end: 0, label: '1:30 – 2:00  |  WHAT\'S NEXT', color: 'var(--accent-orange)' },
+        ];
+
+        var timerDisplay = document.getElementById('timer-display');
+        var timerBar = document.getElementById('timer-bar');
+        var phaseLabel = document.getElementById('phase-label');
+        var startBtn = document.getElementById('timer-start');
+        var stopBtn = document.getElementById('timer-stop');
+        var resetTimerBtn = document.getElementById('timer-reset');
+
+        function updateTimerUI() {
+            var mins = Math.floor(remaining / 60);
+            var secs = remaining % 60;
+            timerDisplay.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+            var pct = (remaining / totalSeconds) * 100;
+            timerBar.style.width = pct + '%';
+
+            var elapsed = totalSeconds - remaining;
+            if (elapsed < 30) {
+                timerDisplay.className = 'timer-display running';
+                timerBar.style.background = 'var(--accent-blue)';
+                phaseLabel.textContent = phases[0].label;
+            } else if (elapsed < 90) {
+                timerDisplay.className = 'timer-display running';
+                timerBar.style.background = 'var(--accent-green)';
+                phaseLabel.textContent = phases[1].label;
+            } else if (remaining > 0) {
+                timerDisplay.className = 'timer-display warning';
+                timerBar.style.background = 'var(--accent-orange)';
+                phaseLabel.textContent = phases[2].label;
+            } else {
+                timerDisplay.className = 'timer-display danger';
+                timerBar.style.background = 'var(--accent-red)';
+                phaseLabel.textContent = 'TIME\'S UP!';
+            }
+        }
+
+        startBtn.addEventListener('click', function() {
+            if (timerRunning) return;
+            timerRunning = true;
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+            resetTimerBtn.style.display = 'inline-block';
+            timerInterval = setInterval(function() {
+                remaining--;
+                updateTimerUI();
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerRunning = false;
+                    stopBtn.style.display = 'none';
+                }
+            }, 1000);
+        });
+
+        stopBtn.addEventListener('click', function() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            stopBtn.style.display = 'none';
+            startBtn.style.display = 'inline-block';
+        });
+
+        resetTimerBtn.addEventListener('click', function() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            remaining = totalSeconds;
+            timerDisplay.className = 'timer-display stopped';
+            timerDisplay.textContent = '2:00';
+            timerBar.style.width = '100%';
+            timerBar.style.background = 'var(--accent-blue)';
+            phaseLabel.textContent = 'Press Start to begin';
+            stopBtn.style.display = 'none';
+            startBtn.style.display = 'inline-block';
+            resetTimerBtn.style.display = 'none';
+        });
+
+        // ── Script Save/Load ──
+        var STORAGE_KEY = 'aa-demo-script-day17';
+        var inputs = document.querySelectorAll('.script-input');
+        var saveBtn = document.getElementById('save-script');
+        var clearBtn = document.getElementById('clear-script');
+        var saveStatus = document.getElementById('save-status');
+
+        // Load saved script on page load
+        try {
+            var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (saved && saved.length === inputs.length) {
+                inputs.forEach(function(inp, i) { inp.value = saved[i] || ''; });
+            }
+        } catch (e) {}
+
+        saveBtn.addEventListener('click', function() {
+            var data = [];
+            inputs.forEach(function(inp) { data.push(inp.value); });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            saveStatus.textContent = 'Saved!';
+            setTimeout(function() { saveStatus.textContent = ''; }, 2000);
+        });
+
+        clearBtn.addEventListener('click', function() {
+            inputs.forEach(function(inp) { inp.value = ''; });
+            localStorage.removeItem(STORAGE_KEY);
+            saveStatus.textContent = 'Cleared.';
+            setTimeout(function() { saveStatus.textContent = ''; }, 2000);
+        });
+    </script>
+
+    <!-- AI Mentor Widget -->
+    <script>
+    (function () {
+        var VALID_ROLES = ['FDE', 'AI-SE', 'AI-DS', 'AI-DA', 'AI-PM', 'AI-FE', 'AI-SEC', 'AI-DX'];
+        var role = 'FDE';
+        try {
+            var pageRole = (localStorage.getItem('aa-role') || '').toUpperCase();
+            if (VALID_ROLES.indexOf(pageRole) !== -1) {
+                role = pageRole;
+                localStorage.setItem('mentor-widget-selected-role', role);
+            }
+        } catch (e) {}
+
+        var s = document.createElement('script');
+        s.src = '/js/mentor-widget.js';
+        s.setAttribute('data-role', role);
+        s.setAttribute('data-lesson', 'Day 17 - MVP Demo Guide');
+        s.setAttribute('data-day', '17');
+        document.body.appendChild(s);
+    })();
+    </script>
+
+</body>
+</html>

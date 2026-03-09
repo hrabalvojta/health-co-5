@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <script src="/js/auth-guard.js"></script>
+    <meta name="course-day" content="21">
+    <script src="/js/unlock-guard.js"></script>
+    <noscript><meta http-equiv="refresh" content="0;url=/login"></noscript>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Academy 2026 — Day 21: Deployment — From 'It Works on My Machine' to Production</title>
+<style>
+  /* ── Fonts ── */
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  /* ── CSS Custom Properties ── */
+  :root {
+    --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --gradient-1: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    --gradient-2: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    --gradient-3: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    --gradient-cyan: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.15);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.2);
+    --max-width: 960px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── Dark Theme ── */
+  [data-theme="dark"] {
+    --bg-primary: #0f1117;
+    --bg-secondary: #1a1d2e;
+    --bg-tertiary: #232640;
+    --bg-card: #1a1d2e;
+    --bg-code: #1e2030;
+    --text-primary: #e8eaf0;
+    --text-secondary: #a0a4b8;
+    --text-muted: #6b7084;
+    --border-color: #2d3154;
+    --border-hover: #3d4268;
+    --border: #2d3748;
+    --accent-blue: #60a5fa;
+    --accent-purple: #a78bfa;
+    --accent-cyan: #22d3ee;
+    --accent-green: #34d399;
+    --accent-yellow: #fbbf24;
+    --accent-red: #f87171;
+    --accent-orange: #fb923c;
+    --info-bg: rgba(34,211,238,0.08);
+    --info-border: rgba(34,211,238,0.3);
+    --warning-bg: rgba(251,191,36,0.08);
+    --warning-border: rgba(251,191,36,0.3);
+    --card-hover: #262a45;
+    --nav-bg: rgba(15,17,23,0.92);
+    --code-header-bg: #262a45;
+    --hero-gradient: radial-gradient(ellipse at top, rgba(59, 130, 246, 0.15) 0%, transparent 60%);
+  }
+
+  /* ── Light Theme ── */
+  [data-theme="light"] {
+    --bg-primary: #f8f9fc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #eef0f6;
+    --bg-card: #ffffff;
+    --bg-code: #f3f4f8;
+    --text-primary: #1a1d2e;
+    --text-secondary: #4a4e68;
+    --text-muted: #8889a0;
+    --border-color: #d8dbe8;
+    --border-hover: #b8bcd0;
+    --border: #e2e8f0;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-cyan: #0891b2;
+    --accent-green: #059669;
+    --accent-yellow: #d97706;
+    --accent-red: #dc2626;
+    --accent-orange: #ea580c;
+    --info-bg: rgba(8,145,178,0.06);
+    --info-border: rgba(8,145,178,0.25);
+    --warning-bg: rgba(217,119,6,0.06);
+    --warning-border: rgba(217,119,6,0.25);
+    --card-hover: #f0f2f8;
+    --nav-bg: rgba(248,249,252,0.92);
+    --code-header-bg: #e4e6ee;
+    --hero-gradient: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%);
+  }
+
+  /* ── Reset ── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ── Body ── */
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    transition: background var(--transition), color var(--transition);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Navigation ── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  nav .nav-brand {
+    font-weight: 700;
+    font-size: 0.92rem;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  nav .nav-links {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  nav .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  nav .nav-links a:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
+
+  /* ── Theme Toggle ── */
+  .theme-toggle { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 100px; padding: 0.3rem; margin-left: 8px; }
+  .in-iframe .theme-toggle { display: none !important; }
+  .theme-toggle-btn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); }
+  .theme-toggle-btn.active { background: var(--accent-cyan); color: white; }
+
+  /* ── Main ── */
+  main {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 80px 24px 60px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 72px 0 56px;
+  }
+  .hero-label {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+  .hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 640px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .time-box {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .time-box .time-slot {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all var(--transition);
+  }
+  .time-box .time-slot strong {
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  /* ── Sections ── */
+  section {
+    margin-bottom: 56px;
+  }
+  section h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border-color);
+    color: var(--text-primary);
+    transition: border-color var(--transition);
+  }
+  section h2 .section-number {
+    color: var(--accent-cyan);
+    margin-right: 8px;
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+  }
+  section h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 28px 0 12px;
+    color: var(--text-primary);
+  }
+  p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    font-size: 0.98rem;
+  }
+
+  /* ── Blockquote (instructor speech) ── */
+  blockquote {
+    border-left: 3px solid var(--accent-cyan);
+    background: var(--info-bg);
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-style: italic;
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  /* ── Code Block ── */
+  .code-block {
+    background: var(--bg-code);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 20px 0;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .code-header {
+    background: var(--code-header-bg);
+    padding: 10px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all var(--transition);
+  }
+  .code-header .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .code-header .dot-red { background: #f87171; }
+  .code-header .dot-yellow { background: #fbbf24; }
+  .code-header .dot-green { background: #34d399; }
+  .code-header .code-title { margin-left: 8px; }
+  .code-body {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+  }
+  .code-body pre {
+    margin: 0;
+    white-space: pre;
+  }
+
+  /* ── Syntax highlighting ── */
+  .code-comment { color: var(--text-muted); font-style: italic; }
+  .code-keyword { color: var(--accent-purple); font-weight: 600; }
+  .code-string { color: var(--accent-green); }
+  .code-property { color: var(--accent-cyan); }
+  .code-value { color: var(--accent-orange); }
+  .code-tag { color: var(--accent-blue); }
+  .code-folder { color: var(--accent-yellow); }
+  .code-file { color: var(--text-secondary); }
+
+  /* ── Pipeline Flow ── */
+  .pipeline-flow {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+    transition: all var(--transition);
+  }
+  .pipeline-flow .flow-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-cyan);
+    margin-bottom: 20px;
+  }
+  .flow-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .flow-node {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    transition: all var(--transition);
+  }
+  .flow-arrow {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .flow-arrow-down {
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .flow-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* ── Pipeline Steps ── */
+  .pipeline-steps {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    margin: 24px 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .pipeline-step {
+    flex: 1;
+    min-width: 120px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: 16px 12px;
+    text-align: center;
+    position: relative;
+    transition: all var(--transition);
+  }
+  .pipeline-step:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .pipeline-step:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .pipeline-step + .pipeline-step { border-left: none; }
+  .pipeline-step .step-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .pipeline-step .step-detail {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .pipeline-step.step-highlight {
+    background: rgba(34,211,238,0.08);
+    border-color: var(--accent-cyan);
+    border-width: 2px;
+  }
+  .pipeline-step.step-highlight .step-label {
+    color: var(--accent-cyan);
+  }
+  .pipeline-step::after {
+    content: '\2192';
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 1rem;
+    z-index: 1;
+  }
+  .pipeline-step:last-child::after { content: none; }
+
+  /* ── Trend Cards ── */
+  .trend-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  .trend-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    position: relative;
+    transition: all var(--transition);
+    overflow: hidden;
+  }
+  .trend-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .trend-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .trend-card:nth-child(1)::before { background: var(--accent-blue); }
+  .trend-card:nth-child(2)::before { background: var(--accent-orange); }
+  .trend-card:nth-child(3)::before { background: var(--accent-purple); }
+  .trend-card:nth-child(4)::before { background: var(--accent-green); }
+  .trend-card .trend-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .trend-card:nth-child(1) .trend-number { background: var(--accent-blue); }
+  .trend-card:nth-child(2) .trend-number { background: var(--accent-orange); }
+  .trend-card:nth-child(3) .trend-number { background: var(--accent-purple); }
+  .trend-card:nth-child(4) .trend-number { background: var(--accent-green); }
+  .trend-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .trend-card p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  /* ── Model Grid (Operating Model) ── */
+  .model-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin: 2rem 0;
+  }
+  .model-grid--kaf {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (max-width: 800px) { .model-grid--kaf { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .model-grid--kaf { grid-template-columns: 1fr; } }
+  .model-grid--4col {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (max-width: 800px) { .model-grid--4col { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .model-grid--4col { grid-template-columns: 1fr; } }
+  .model-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    text-align: center;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .model-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .model-card .model-pct {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .model-card:nth-child(1) .model-pct { color: var(--accent-blue); }
+  .model-card:nth-child(2) .model-pct { color: var(--accent-green); }
+  .model-card:nth-child(3) .model-pct { color: var(--accent-purple); }
+  .model-card:nth-child(4) .model-pct { color: var(--accent-orange); }
+  .model-card .model-role {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+  }
+  .model-card .model-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .model-card .model-bar {
+    height: 4px;
+    border-radius: 2px;
+    margin-top: 1rem;
+    background: var(--bg-tertiary);
+    overflow: hidden;
+  }
+  .model-card .model-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+  .model-card:nth-child(1) .model-bar-fill { width: 10%; background: var(--accent-blue); }
+  .model-card:nth-child(2) .model-bar-fill { width: 70%; background: var(--accent-green); }
+  .model-card:nth-child(3) .model-bar-fill { width: 15%; background: var(--accent-purple); }
+  .model-card:nth-child(4) .model-bar-fill { width: 5%; background: var(--accent-orange); }
+
+  /* ── Reference Table ── */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    display: block;
+  }
+  .ref-table thead th {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 700;
+    padding: 12px 14px;
+    text-align: left;
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
+    font-size: 0.82rem;
+    transition: all var(--transition);
+  }
+  .ref-table tbody td {
+    padding: 11px 14px;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: top;
+    transition: all var(--transition);
+  }
+  .ref-table tbody tr:hover td {
+    background: var(--card-hover);
+  }
+  .ref-table .role-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .badge-fde { background: rgba(96,165,250,0.12); color: var(--accent-blue); }
+  .badge-se { background: rgba(251,146,60,0.12); color: var(--accent-orange); }
+  .badge-ds { background: rgba(52,211,153,0.12); color: var(--accent-green); }
+  .badge-da { background: rgba(251,191,36,0.12); color: var(--accent-yellow); }
+  .badge-pm { background: rgba(248,113,113,0.12); color: var(--accent-red); }
+  .badge-fe { background: rgba(167,139,250,0.12); color: var(--accent-purple); }
+  .badge-sec { background: rgba(34,211,238,0.12); color: var(--accent-cyan); }
+
+  /* ── Info & Warning & Danger Boxes ── */
+  .info-box, .warning-box {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 20px 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    transition: all var(--transition);
+  }
+  .info-box {
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    color: var(--text-primary);
+  }
+  .info-box .box-label {
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .warning-box {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    color: var(--text-primary);
+  }
+  .warning-box .box-label {
+    font-weight: 700;
+    color: var(--accent-yellow);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .danger-box {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-left: 4px solid var(--accent-red);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 20px 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+    transition: all var(--transition);
+  }
+  .danger-box .box-label {
+    font-weight: 700;
+    color: var(--accent-red);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  /* ── Deep Dive Collapsible ── */
+  .deep-dive {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    margin: 20px 0;
+    overflow: hidden;
+    transition: all var(--transition);
+  }
+  .deep-dive-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all var(--transition);
+  }
+  .deep-dive-toggle:hover { background: var(--card-hover); }
+  .deep-dive-toggle .toggle-icon {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    transition: transform var(--transition);
+  }
+  .deep-dive-toggle.active .toggle-icon { transform: rotate(180deg); }
+  .deep-dive-content {
+    display: none;
+    padding: 0 20px 18px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .deep-dive-content.show { display: block; }
+  .deep-dive-content ul {
+    margin: 8px 0;
+    padding-left: 20px;
+  }
+  .deep-dive-content li { margin-bottom: 6px; }
+
+  /* ── Key Message ── */
+  .key-message {
+    background: var(--bg-secondary);
+    border: 2px solid transparent;
+    border-image: var(--gradient-cyan) 1;
+    border-radius: 0;
+    padding: 28px 32px;
+    margin: 36px 0;
+    text-align: center;
+  }
+  .key-message p {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .key-message .attribution {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--accent-cyan);
+    margin-top: 8px;
+  }
+
+  /* ── Next Preview ── */
+  .next-preview {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 36px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: all var(--transition);
+  }
+  .next-preview .next-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .next-preview .next-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+  }
+  .next-preview .next-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .next-preview .next-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  /* ── Takeaway List ── */
+  .takeaway-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+  }
+  .takeaway-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .takeaway-list li:last-child {
+    border-bottom: none;
+  }
+  .takeaway-list .takeaway-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .takeaway-list .takeaway-text {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .takeaway-list .takeaway-text strong {
+    color: var(--text-primary);
+  }
+
+  /* ── Back to Top ── */
+  .back-to-top {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--gradient-1);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: all var(--transition);
+    z-index: 999;
+  }
+  .back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .back-to-top:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border-color);
+    margin-top: 60px;
+    transition: border-color var(--transition);
+  }
+  footer p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  footer a {
+    color: var(--accent-cyan);
+    text-decoration: none;
+  }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── Role Tags ── */
+  .role-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .role-tag-fde { background: rgba(96,165,250,0.12); color: var(--accent-blue); }
+  .role-tag-se { background: rgba(251,146,60,0.12); color: var(--accent-orange); }
+  .role-tag-ds { background: rgba(52,211,153,0.12); color: var(--accent-green); }
+  .role-tag-da { background: rgba(251,191,36,0.12); color: var(--accent-yellow); }
+  .role-tag-pm { background: rgba(248,113,113,0.12); color: var(--accent-red); }
+  .role-tag-fe { background: rgba(167,139,250,0.12); color: var(--accent-purple); }
+  .role-tag-sec { background: rgba(34,211,238,0.12); color: var(--accent-cyan); }
+
+        .exercise-block { background: var(--bg-card); border: 2px solid var(--accent-green); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; position: relative; overflow: hidden; }
+        .exercise-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-2); }
+        .exercise-block .exercise-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .exercise-block .exercise-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm); font-size: 1.2rem; }
+        .exercise-block .exercise-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-green); }
+        .exercise-block .exercise-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .exercise-block .exercise-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .exercise-block .exercise-meta span { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.35rem; }
+        .exercise-block .exercise-steps { list-style: none; padding: 0; counter-reset: exercise-step; }
+        .exercise-block .exercise-steps li { counter-increment: exercise-step; position: relative; padding: 0.75rem 0 0.75rem 2.5rem; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.6; }
+        .exercise-block .exercise-steps li:last-child { border-bottom: none; }
+        .exercise-block .exercise-steps li::before { content: counter(exercise-step); position: absolute; left: 0; top: 0.75rem; width: 24px; height: 24px; background: var(--accent-green); color: #fff; border-radius: 50%; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .checkpoint { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; position: relative; overflow: hidden; }
+        .checkpoint::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-1); }
+        .checkpoint .checkpoint-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .checkpoint .checkpoint-icon { font-size: 1.2rem; }
+        .checkpoint .checkpoint-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-blue); }
+        .checkpoint .checkpoint-question { font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 1rem; line-height: 1.5; }
+        .checkpoint .checkpoint-options { list-style: none; padding: 0; margin-bottom: 1rem; }
+        .checkpoint .checkpoint-options li { padding: 0.6rem 1rem; margin-bottom: 0.5rem; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; color: var(--text-secondary); }
+        .checkpoint .checkpoint-options li:hover { border-color: var(--accent-blue); }
+        .checkpoint details { margin-top: 1rem; }
+        .checkpoint details summary { font-size: 0.85rem; font-weight: 600; color: var(--accent-blue); cursor: pointer; padding: 0.5rem 0; }
+        .checkpoint details .checkpoint-answer { padding: 1rem; background: rgba(59, 130, 246, 0.08); border-radius: var(--radius-sm); margin-top: 0.5rem; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .analogy-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; }
+        .analogy-box .analogy-left, .analogy-box .analogy-right { text-align: center; padding: 1.5rem; border-radius: var(--radius-md); }
+        .analogy-box .analogy-left { background: var(--bg-secondary); border: 1px solid var(--border); }
+        .analogy-box .analogy-right { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); }
+        .analogy-box .analogy-emoji { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+        .analogy-box .analogy-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .analogy-box .analogy-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+        .analogy-box .analogy-connector { font-size: 0.85rem; font-weight: 800; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0; }
+        .before-after .before-panel, .before-after .after-panel { padding: 1.5rem; border-radius: var(--radius-md); }
+        .before-after .before-panel { background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .before-after .after-panel { background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .before-after .panel-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+        .before-after .before-panel .panel-label { color: var(--accent-red); }
+        .before-after .after-panel .panel-label { color: var(--accent-green); }
+        .before-after .panel-content { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .scenario-box { background: var(--bg-card); border: 2px solid var(--accent-orange); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; position: relative; overflow: hidden; }
+        .scenario-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-3); }
+        .scenario-box .scenario-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .scenario-box .scenario-icon { font-size: 1.3rem; }
+        .scenario-box .scenario-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-orange); }
+        .scenario-box .scenario-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .scenario-box .scenario-section { padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-sm); margin-bottom: 0.75rem; }
+        .scenario-box .scenario-section:last-child { margin-bottom: 0; }
+        .scenario-box .scenario-section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.35rem; }
+        .scenario-box .scenario-section p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .scenario-failures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 0.75rem; }
+        @media (max-width: 700px) { .scenario-failures { grid-template-columns: 1fr; } }
+        .scenario-failure { background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 1rem; border-left: 3px solid var(--accent-red); display: flex; flex-direction: column; gap: 0.4rem; }
+        .scenario-failure-icon { font-size: 1.4rem; }
+        .scenario-failure-title { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+        .scenario-failure-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; flex: 1; }
+        .scenario-failure-fix { font-size: 0.75rem; font-weight: 600; color: var(--accent-green); margin-top: 0.25rem; padding-top: 0.4rem; border-top: 1px solid var(--border); }
+        .step-guide { margin: 2rem 0; padding-left: 2rem; border-left: 3px solid var(--border); }
+        .step-guide .step-guide-item { position: relative; padding: 1rem 0 1.5rem 1.5rem; }
+        .step-guide .step-guide-item::before { content: ''; position: absolute; left: -2rem; top: 1.25rem; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-blue); border: 3px solid var(--bg-primary); transform: translateX(-50%); margin-left: -1.5px; }
+        .step-guide .step-guide-item.done::before { background: var(--accent-green); }
+        .step-guide .step-guide-item.active::before { background: var(--accent-blue); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); }
+        .step-guide .step-guide-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .step-guide .step-guide-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+        .quick-tip { display: flex; align-items: flex-start; gap: 0.75rem; background: rgba(139, 92, 246, 0.08); border-left: 4px solid var(--accent-purple); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin: 1.5rem 0; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .quick-tip .tip-icon { flex-shrink: 0; font-size: 1.1rem; margin-top: 1px; }
+        .quick-tip strong { color: var(--text-primary); }
+        .peer-activity { background: var(--bg-card); border: 2px dashed var(--accent-cyan); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; }
+        .peer-activity .peer-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .peer-activity .peer-icon { font-size: 1.3rem; }
+        .peer-activity .peer-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-cyan); }
+        .peer-activity .peer-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .peer-activity .peer-format { display: inline-block; padding: 0.2rem 0.6rem; background: rgba(6, 182, 212, 0.1); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; color: var(--accent-cyan); margin-bottom: 1rem; }
+        .peer-activity .peer-instructions { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; }
+        .concept-diagram { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; }
+        .concept-diagram .diagram-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 1.5rem; text-align: center; }
+        .concept-diagram .diagram-flow { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; max-width: 720px; margin: 0 auto; }
+        .concept-diagram .diagram-node { background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 0.75rem 1rem; text-align: center; min-width: 90px; flex: 0 0 auto; }
+        .concept-diagram .diagram-node.highlight { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.1); }
+        .concept-diagram .diagram-node .node-icon { font-size: 1.5rem; margin-bottom: 0.35rem; display: block; }
+        .concept-diagram .diagram-node .node-label { font-size: 0.8rem; font-weight: 700; color: var(--text-primary); }
+        .concept-diagram .diagram-node .node-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+        .concept-diagram .diagram-arrow { color: var(--text-muted); font-size: 1.2rem; flex-shrink: 0; }
+        .section-progress { display: flex; justify-content: center; gap: 0.5rem; margin: 1.5rem 0; flex-wrap: wrap; }
+        .section-progress .progress-dot { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-tertiary); border: 2px solid var(--border); transition: all 0.3s ease; cursor: default; }
+        .section-progress .progress-dot.active { background: var(--accent-blue); border-color: var(--accent-blue); }
+        .section-progress .progress-dot.completed { background: var(--accent-green); border-color: var(--accent-green); }
+        .section-progress .progress-dot .dot-tooltip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--bg-card); border: 1px solid var(--border); padding: 0.35rem 0.65rem; border-radius: var(--radius-sm); font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; box-shadow: var(--shadow-sm); }
+        .section-progress .progress-dot:hover .dot-tooltip { opacity: 1; }
+        .instructor-note { border: 2px dashed var(--accent-purple); border-radius: var(--radius-md); margin: 1.5rem 0; background: rgba(139, 92, 246, 0.05); }
+        .instructor-note summary { padding: 1rem 1.5rem; font-size: 0.85rem; font-weight: 600; color: var(--accent-purple); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+        .instructor-note summary::-webkit-details-marker { display: none; }
+        .instructor-note summary::before { content: '\01F393'; }
+        .instructor-note summary::after { content: '\25B8'; margin-left: auto; transition: transform 0.2s; }
+        .instructor-note[open] summary::after { transform: rotate(90deg); }
+        .instructor-note .instructor-content { padding: 0 1.5rem 1.5rem; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; }
+        body:not(.instructor-mode) .instructor-note { display: none; }
+        body.instructor-mode .instructor-note { display: block; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    main { padding: 72px 16px 40px; }
+    .hero { padding: 48px 0 36px; }
+    .hero h1 { font-size: 1.8rem; }
+    nav .nav-links { display: none; }
+    .trend-grid { grid-template-columns: 1fr; }
+    .model-grid { grid-template-columns: repeat(2, 1fr); }
+    .pipeline-steps { flex-direction: column; }
+    .pipeline-step::after { content: '\2193'; position: static; display: block; text-align: center; margin-top: 4px; }
+    .pipeline-step:first-child, .pipeline-step:last-child { border-radius: var(--radius-sm); }
+    .pipeline-step + .pipeline-step { border-left: 1px solid var(--border-color); margin-top: -1px; }
+    .flow-row { flex-direction: column; gap: 6px; }
+    .ref-table { font-size: 0.78rem; }
+    .analogy-box { grid-template-columns: 1fr; } .analogy-box .analogy-connector { padding: 0.5rem 0; } .before-after { grid-template-columns: 1fr; } .exercise-block { padding: 1.5rem; } .concept-diagram .diagram-flow { flex-direction: column; } .concept-diagram .diagram-arrow { transform: rotate(90deg); }
+  }
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 1.5rem; }
+    .time-box { flex-direction: column; align-items: center; }
+    .code-body { font-size: 0.75rem; padding: 14px; }
+    .model-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── iFrame Detection ── */
+  .in-iframe nav { position: sticky; }
+  .in-iframe .hero { padding-top: 48px; }
+  .in-iframe main { padding-top: 60px; }
+
+  /* ── Print Styles ── */
+  @media print {
+    nav, .back-to-top, .theme-toggle { display: none !important; }
+    body { background: #fff; color: #000; }
+    main { padding: 0; max-width: 100%; }
+    .code-block { border: 1px solid #ccc; }
+    .code-body { color: #000; }
+    .info-box, .warning-box, .danger-box { border: 1px solid #ccc; background: #f9f9f9; }
+    section { break-inside: avoid; }
+  }
+
+  /* ── Utility ── */
+  .mt-sm { margin-top: 8px; }
+  .mt-md { margin-top: 16px; }
+  .mt-lg { margin-top: 28px; }
+  .text-cyan { color: var(--accent-cyan); }
+  .text-purple { color: var(--accent-purple); }
+  .text-blue { color: var(--accent-blue); }
+  .mono { font-family: var(--font-mono); }
+  .dashboard-back { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--accent-blue, #3b82f6); background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); text-decoration: none; transition: all 0.2s; flex-shrink: 0; }
+  .dashboard-back:hover { background: rgba(59,130,246,0.2); }
+
+        /* ── Utility classes ─────────────────────────────────────── */
+        .clr-primary { color: var(--text-primary); }
+        .clr-secondary { color: var(--text-secondary); }
+        .clr-muted { color: var(--text-muted); }
+        .clr-green { color: var(--accent-green); }
+        .clr-red { color: var(--accent-red); }
+        .clr-blue { color: var(--accent-blue); }
+        .clr-purple { color: var(--accent-purple); }
+        .clr-orange { color: var(--accent-orange); }
+        .clr-cyan { color: var(--accent-cyan); }
+        .mt-0 { margin-top: 0; }
+        .mt-05 { margin-top: 0.5rem; }
+        .mt-075 { margin-top: 0.75rem; }
+        .mt-1 { margin-top: 1rem; }
+        .mt-15 { margin-top: 1.5rem; }
+        .mt-2 { margin-top: 2rem; }
+        .mb-0 { margin-bottom: 0; }
+        .mb-035 { margin-bottom: 0.35rem; }
+        .mb-05 { margin-bottom: 0.5rem; }
+        .mb-075 { margin-bottom: 0.75rem; }
+        .mb-1 { margin-bottom: 1rem; }
+        .mb-15 { margin-bottom: 1.5rem; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .flex-center { display: flex; align-items: center; }
+        .fs-085 { font-size: 0.85rem; }
+        .section-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .hero-subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1.05rem; }
+        .hero-subtitle-lg { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 500; }
+        .card-body-text { margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        .clr-primary-lg { color: var(--text-primary); font-size: 1.05rem; }
+        .resource-item { padding: .4rem 0; border-bottom: 1px dashed var(--border); color: var(--text-secondary); }
+        .py-03 { padding: 0.3rem 0; }
+        .bdr-green { border-color: var(--accent-green); }
+        .bdr-blue { border-color: var(--accent-blue); }
+        .bdr-purple { border-color: var(--accent-purple); }
+        .bt-green { border-top: 3px solid var(--accent-green); }
+        .bt-purple { border-top: 3px solid var(--accent-purple); }
+        .bg-orange { background: var(--accent-orange); }
+        .bg-green-subtle { background: rgba(16, 185, 129, 0.1); }
+
+        .link-blue { color: var(--accent-blue); text-decoration: none; }
+        .clr-danger { color: var(--accent-danger); }
+        .clr-green-bold { color: var(--accent-green); font-weight: 600; }
+        .clr-emerald { color: #10b981; }
+        .bt-blue { border-top: 3px solid var(--accent-blue); }
+        .bt-orange { border-top: 3px solid var(--accent-orange); }
+        .bg-red { background: var(--accent-red); }
+        .bg-blue { background: var(--accent-blue); }
+        .bg-purple { background: var(--accent-purple); }
+        .bg-green { background: var(--accent-green); }
+        .bg-gradient-2 { background: var(--gradient-2); }
+        .pl-15 { padding-left: 1.5rem; }
+        .list-secondary { padding-left: 1.25rem; color: var(--text-secondary); line-height: 2; }
+        .resource-intro { font-size: .82rem; color: var(--text-secondary); margin-bottom: .75rem; }
+        .card-meta { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+        .font-mono-sm { font-family: var(--font-mono); font-size: 0.85em; }
+        .pad-05-secondary { padding: 0.5rem; color: var(--text-secondary); }
+        .section-title { color: var(--text-primary); font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; }
+        .progress-bar-fill { width: 0; background: linear-gradient(90deg, #10b981, #06b6d4); }
+        .w-0 { width: 0%; }
+
+    
+        /* ── Auto-extracted inline styles ──────────────────── */
+        .is-480 { border-color: rgba(34,211,238,0.5); background: rgba(34,211,238,0.06); }
+        .m-0i { margin:0; }
+        .is-481 { padding-left: 1.2rem; line-height: 2; }
+        .mt-075i { margin-top:0.75rem; }
+        .is-482 { color:var(--accent-cyan);background:var(--bg-tertiary);padding:2px 6px;border-radius:4px;font-family:var(--font-mono);font-size:0.88em; }
+        .is-483 { padding-left: 1.2rem; margin-top: 0.75rem; line-height: 2; }
+        .is-484 { padding-left: 1.25rem; line-height: 2.2; }
+        .is-485 { margin-top:6px; }
+
+    
+
+        
+
+
+        /* -- Scroll Reveal Animations -- */
+        .reveal {
+            opacity: 0;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            will-change: opacity, transform;
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        .reveal-fade { opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal-scale { opacity: 0; transform: scale(0.9); transition: opacity 0.6s ease, transform 0.6s ease; }
+
+        .reveal-fade.is-visible,
+        .reveal-up.is-visible,
+        .reveal-left.is-visible,
+        .reveal-right.is-visible,
+        .reveal-scale.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* Stagger children in grids */
+        .reveal-stagger > * {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .reveal-stagger.is-visible > * { opacity: 1; transform: none; }
+        .reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 0s; }
+        .reveal-stagger.is-visible > *:nth-child(2) { transition-delay: 0.1s; }
+        .reveal-stagger.is-visible > *:nth-child(3) { transition-delay: 0.15s; }
+        .reveal-stagger.is-visible > *:nth-child(4) { transition-delay: 0.2s; }
+        .reveal-stagger.is-visible > *:nth-child(5) { transition-delay: 0.25s; }
+        .reveal-stagger.is-visible > *:nth-child(6) { transition-delay: 0.3s; }
+        .reveal-stagger.is-visible > *:nth-child(7) { transition-delay: 0.35s; }
+
+        /* -- Cinematic Visual Enhancements -- */
+
+        /* Gradient section headings */
+        section > h2 {
+            position: relative;
+            font-size: 2.2rem;
+            letter-spacing: -0.02em;
+        }
+        section > h2 .section-number {
+            position: absolute;
+            left: -0.1em;
+            top: -0.35em;
+            font-size: 4rem;
+            font-weight: 800;
+            opacity: 0.07;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        /* Gradient text for headings */
+        [data-theme="dark"] section > h2 {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        [data-theme="light"] section > h2 {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Blockquote upgrade */
+        blockquote {
+            font-size: 1.15rem;
+            border-image: linear-gradient(180deg, var(--accent-blue), var(--accent-purple)) 1;
+            border-left-width: 3px;
+            border-left-style: solid;
+        }
+
+        /* Stat numbers glow */
+        .scale-stat .ss-value {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: filter 0.3s ease;
+        }
+        .scale-stat:hover .ss-value {
+            filter: brightness(1.25);
+        }
+
+        /* Card glassmorphism (dark mode) */
+        [data-theme="dark"] .trend-card,
+        [data-theme="dark"] .model-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        [data-theme="dark"] .trend-card:hover,
+        [data-theme="dark"] .model-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(59,130,246,0.15);
+        }
+
+        /* Card light mode */
+        [data-theme="light"] .trend-card,
+        [data-theme="light"] .model-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        [data-theme="light"] .trend-card:hover,
+        [data-theme="light"] .model-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(59,130,246,0.12);
+        }
+
+        /* Before/After panel enhancements */
+        .before-panel {
+            border-top: 3px solid var(--accent-red);
+        }
+        .after-panel {
+            border-top: 3px solid var(--accent-green);
+        }
+
+        /* Key message upgrade */
+        .key-message {
+            border-left: 3px solid;
+            border-image: linear-gradient(180deg, var(--accent-blue), var(--accent-purple)) 1;
+        }
+        .key-message p {
+            font-size: 1.25rem;
+            font-style: italic;
+        }
+
+        /* Smooth collapsible */
+        .smooth-collapse {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 1rem;
+        }
+        .smooth-collapse.is-open {
+            padding: 0.75rem 1rem 1rem;
+        }
+        .smooth-collapse-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+        .smooth-collapse-toggle .chevron {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 0.7rem;
+            color: var(--accent-blue);
+        }
+        .smooth-collapse-toggle.is-open .chevron {
+            transform: rotate(90deg);
+        }
+
+        /* ── Role Filter Bar ─────────────────── */
+        .role-filter-bar {
+            position: sticky;
+            top: 56px;
+            z-index: 90;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 0.45rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .role-filter-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .role-btn {
+            padding: 0.18rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .role-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .role-btn.active { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
+        .role-hidden { display: none !important; }
+
+
+        /* ── CIO Review Prompt ─────────────────── */
+        .cio-prompt-box {
+            border: 2px solid var(--accent-purple, #8b5cf6);
+            border-radius: var(--radius-md, 12px);
+            background: rgba(139, 92, 246, 0.05);
+            padding: 1.25rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .cio-prompt-box h4 {
+            color: var(--accent-purple, #8b5cf6);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .cio-prompt-box blockquote {
+            border-left: 3px solid var(--accent-purple, #8b5cf6);
+            padding-left: 1rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.7;
+            margin: 0;
+        }
+        .cio-prompt-box .cio-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0.75rem 0 0;
+        }
+        .cio-prompt-box .cio-steps li {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.3rem 0;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+        .cio-prompt-box .cio-steps li::before {
+            content: attr(data-num);
+            color: var(--accent-purple, #8b5cf6);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            flex-shrink: 0;
+        }
+
+        /* Enterprise Scalability Stats */
+        .scale-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        @media (max-width: 700px) { .scale-stats { grid-template-columns: repeat(2, 1fr); } }
+        .scale-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .scale-stat .ss-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .scale-stat .ss-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Maturity Deploy Flow */
+        .maturity-deploy {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            margin: 1.5rem 0;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .md-stage {
+            flex: 1;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .md-stage:nth-child(1) { background: rgba(248, 113, 113, 0.08); border-right: 1px solid var(--border); }
+        .md-stage:nth-child(2) { background: rgba(251, 191, 36, 0.08); border-right: 1px solid var(--border); }
+        .md-stage:nth-child(3) { background: rgba(52, 211, 153, 0.08); }
+        .md-stage .md-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+        .md-stage:nth-child(1) .md-label { color: var(--accent-red); }
+        .md-stage:nth-child(2) .md-label { color: var(--accent-yellow); }
+        .md-stage:nth-child(3) .md-label { color: var(--accent-green); }
+        .md-stage .md-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+        }
+        .md-stage .md-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        @media (max-width: 700px) {
+            .maturity-deploy { flex-direction: column; }
+            .md-stage:nth-child(1), .md-stage:nth-child(2) { border-right: none; border-bottom: 1px solid var(--border); }
+            .scale-stats { grid-template-columns: 1fr 1fr; }
+        }
+
+</style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav>
+  <a href="/index.html" class="dashboard-back">&larr; Dashboard</a>
+  <span class="nav-brand">AI Academy 2026</span>
+  <div class="nav-links">
+    <a href="#runtime">Runtime</a>
+    <a href="#durable">Durable</a>
+    <a href="#model-routing">Routing</a>
+    <a href="#lifecycle">Lifecycle</a>
+    <a href="#gap">Gap</a>
+    <a href="#concepts">Concepts</a>
+    <a href="#kaf">KAF</a>
+    <a href="#deliverable">Deliverable</a>
+    <a href="#antipatterns">Anti-Patterns</a>
+    <a href="#model">Model</a>
+    <a href="#takeaways">Takeaways</a>
+  
+            </div>
+  <div class="theme-toggle">
+    <button class="theme-toggle-btn" id="theme-light" aria-label="Light theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <button class="theme-toggle-btn active" id="theme-dark" aria-label="Dark theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+    <!-- Role Filter Bar -->
+    <div class="role-filter-bar" id="role-filter" role="navigation" aria-label="Filter by role">
+        <span class="role-filter-label">My role:</span>
+        <button class="role-btn active" data-role="all">ALL</button>
+        <button class="role-btn" data-role="FDE">FDE</button>
+        <button class="role-btn" data-role="AI-SE">AI-SE</button>
+        <button class="role-btn" data-role="AI-DS">AI-DS</button>
+        <button class="role-btn" data-role="AI-DA">AI-DA</button>
+        <button class="role-btn" data-role="AI-PM">AI-PM</button>
+        <button class="role-btn" data-role="AI-FE">AI-FE</button>
+        <button class="role-btn" data-role="AI-SEC">AI-SEC</button>
+    </div>
+
+<!-- ── Main Content ── -->
+<main>
+
+  <!-- ── Hero ── -->
+  <div class="hero">
+    <div class="hero-label">AI Academy 2026 &bull; Day 21</div>
+
+    
+
+    <h1>Deployment &mdash; From &lsquo;It Works on&nbsp;My&nbsp;Machine&rsquo; to&nbsp;Production</h1>
+    <p class="hero-subtitle">Monday, March 9, 2026 &mdash; Week 6, Day 1. The lifecycle becomes real. Everything you designed, built, evaluated, and observed &mdash; today it ships.</p>
+    <div class="time-box">
+      <div class="time-slot"><strong>90 min</strong> &mdash; Total Session</div>
+      <div class="time-slot"><strong>15 min</strong> &mdash; Plenary Opening</div>
+      <div class="time-slot"><strong>60 min</strong> &mdash; Team Work</div>
+      <div class="time-slot"><strong>15 min</strong> &mdash; Wrap-Up</div>
+    </div>
+    <div class="section-progress mt-2">
+      <div class="progress-dot" data-section="runtime"><span class="dot-tooltip">Runtime</span></div>
+      <div class="progress-dot" data-section="durable"><span class="dot-tooltip">Durable</span></div>
+      <div class="progress-dot" data-section="model-routing"><span class="dot-tooltip">Routing</span></div>
+      <div class="progress-dot" data-section="lifecycle"><span class="dot-tooltip">Lifecycle</span></div>
+      <div class="progress-dot" data-section="gap"><span class="dot-tooltip">Gap</span></div>
+      <div class="progress-dot" data-section="concepts"><span class="dot-tooltip">Concepts</span></div>
+      <div class="progress-dot" data-section="kaf"><span class="dot-tooltip">KAF</span></div>
+      <div class="progress-dot" data-section="deliverable"><span class="dot-tooltip">Deliverable</span></div>
+      <div class="progress-dot" data-section="antipatterns"><span class="dot-tooltip">Anti-Patterns</span></div>
+      <div class="progress-dot" data-section="model"><span class="dot-tooltip">Model</span></div>
+      <div class="progress-dot" data-section="commercial"><span class="dot-tooltip">Commercial</span></div>
+      <div class="progress-dot" data-section="takeaways"><span class="dot-tooltip">Takeaways</span></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 1: Agent Runtime Engineering
+       ══════════════════════════════════════════════ -->
+  <section id="runtime">
+    <h2><span class="section-number">01</span> Agent Runtime Engineering</h2>
+
+    <p class="reveal-fade">Production agents live and die by the quality of their tool integrations. A tool that works in a notebook demo will fail in production &mdash; timeouts, malformed inputs, unexpected outputs, network partitions. Runtime engineering is the discipline of making tool execution <strong>reliable, validated, and recoverable</strong>.</p>
+
+    <blockquote class="reveal-fade">
+      "Your agent is only as reliable as its worst tool. In production, tools fail. Networks timeout. APIs return garbage. The question is not whether your tools will fail &mdash; it is whether your agent knows what to do when they do."
+    </blockquote>
+
+    <div class="analogy-box reveal-up">
+      <div class="analogy-left">
+        <span class="analogy-emoji">&#127859;</span>
+        <div class="analogy-title">Restaurant Kitchen</div>
+        <div class="analogy-desc">The chef follows recipes with precise measurements. When an ingredient is unavailable, there is a known substitution. Every dish has a maximum preparation time. If one station falls behind, the expediter reroutes &mdash; the kitchen never stops.</div>
+      </div>
+      <div class="analogy-connector">is like</div>
+      <div class="analogy-right">
+        <span class="analogy-emoji">&#9881;</span>
+        <div class="analogy-title">Agent Tool Pipeline</div>
+        <div class="analogy-desc">The schema defines the contract (recipe). Validation checks inputs (measurements). Timeouts cap each step (preparation time). Fallback tools activate when a primary tool fails (ingredient substitution). The pipeline never blocks forever.</div>
+      </div>
+    </div>
+
+    <h3 class="reveal-fade">Tool Schema Design</h3>
+
+    <p class="reveal-fade">Every tool your agent can call must have a <strong>schema contract</strong> &mdash; a precise JSON Schema definition that tells the LLM exactly what arguments the tool expects, what constraints apply, and what the tool returns. Without this contract, you are relying on the LLM to guess the right call format. In production, guessing is a bug.</p>
+
+    <div class="code-block reveal-up">
+      <div class="code-header">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="code-title">Tool Schema &mdash; search_knowledge_base (JSON)</span>
+      </div>
+      <div class="code-body"><pre>{
+  <span class="code-keyword">"name"</span>: "search_knowledge_base",
+  <span class="code-keyword">"description"</span>: "Search internal KB for documents matching a query. Returns top-k results with relevance scores.",
+  <span class="code-keyword">"parameters"</span>: {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string", "description": "Natural language search query", "minLength": 3 },
+      "top_k": { "type": "integer", "default": 5, "minimum": 1, "maximum": 20 },
+      "filters": {
+        "type": "object",
+        "properties": {
+          "department": { "type": "string", "enum": ["HR", "IT", "Finance", "Legal"] },
+          "date_after": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "required": ["query"]
+  },
+  <span class="code-keyword">"timeout_ms"</span>: 5000,
+  <span class="code-keyword">"retry"</span>: { "max_attempts": 3, "backoff": "exponential", "jitter": true },
+  <span class="code-keyword">"fallback"</span>: "return_empty_results"
+}</pre></div>
+    </div>
+
+    <p class="reveal-fade">Notice what this schema encodes: the <code class="font-mono-sm">query</code> field has a <code class="font-mono-sm">minLength</code> constraint (no single-character searches that overload the index). The <code class="font-mono-sm">top_k</code> field has a bounded range (no accidental request for 10,000 results). The <code class="font-mono-sm">department</code> filter uses an enum (only valid values accepted). The timeout, retry policy, and fallback behavior are all declared up front &mdash; not buried in application code.</p>
+
+    <h3 class="reveal-fade">Retry with Exponential Backoff</h3>
+
+    <p class="reveal-fade">When a tool call fails, blindly retrying immediately is worse than not retrying at all &mdash; you amplify load on an already struggling service. The correct pattern is <strong>exponential backoff with jitter</strong>: wait 1s, then 2s, then 4s, each with a random offset to prevent thundering herds.</p>
+
+    <div class="code-block reveal-up">
+      <div class="code-header">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="code-title">Retry with Backoff &mdash; Python</span>
+      </div>
+      <div class="code-body"><pre><span class="code-keyword">async def</span> call_tool_with_retry(tool, args, max_retries=3):
+    <span class="code-keyword">for</span> attempt <span class="code-keyword">in</span> range(max_retries):
+        <span class="code-keyword">try</span>:
+            result = <span class="code-keyword">await</span> asyncio.wait_for(
+                tool.execute(args),
+                timeout=tool.timeout_ms / 1000
+            )
+            validate_output(result, tool.output_schema)
+            <span class="code-keyword">return</span> result
+        <span class="code-keyword">except</span> TimeoutError:
+            <span class="code-keyword">if</span> attempt == max_retries - 1:
+                <span class="code-keyword">return</span> tool.fallback_result()
+            wait = (2 ** attempt) + random.uniform(0, 1)  <span class="code-comment"># Exponential + jitter</span>
+            <span class="code-keyword">await</span> asyncio.sleep(wait)
+        <span class="code-keyword">except</span> ValidationError <span class="code-keyword">as</span> e:
+            log.error(f"Tool {tool.name} returned invalid output: {e}")
+            <span class="code-keyword">return</span> tool.fallback_result()</pre></div>
+    </div>
+
+    <p class="reveal-fade">This function encodes three safety layers: (1) a per-tool timeout so no single call blocks forever, (2) output validation so the agent never reasons over garbage data, and (3) a fallback result so the pipeline continues even when a tool is completely down.</p>
+
+    <div class="model-grid model-grid--4col reveal-stagger">
+      <div class="model-card text-left">
+        <div class="section-icon">&#128220;</div>
+        <div class="model-role">Schema Contract</div>
+        <div class="model-desc card-body-text">Defines what a tool expects and returns. JSON Schema with types, constraints, descriptions. The LLM reads this to generate correct calls. Invalid schemas = invalid calls.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128737;</div>
+        <div class="model-role">Validation Gate</div>
+        <div class="model-desc card-body-text">Runtime type checking on both inputs (from LLM) and outputs (from tool). Catches malformed arguments before execution and garbage results before reasoning.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128260;</div>
+        <div class="model-role">Retry Engine</div>
+        <div class="model-desc card-body-text">Exponential backoff with jitter, max attempt limits, and circuit breaker patterns. Protects both the agent pipeline and the downstream service from overload.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128296;</div>
+        <div class="model-role">Compensation Handler</div>
+        <div class="model-desc card-body-text">When a tool fails permanently: rollback side effects, skip with a fallback result, or trigger a compensating action. The agent must never silently swallow errors.</div>
+      </div>
+    </div>
+
+    <div class="scenario-box reveal-up">
+      <div class="scenario-header">
+        <span class="scenario-icon">&#9888;</span>
+        <div>
+          <div class="scenario-label">Real-World Scenario</div>
+          <div class="scenario-title">The Knowledge Base That Went Dark</div>
+        </div>
+      </div>
+      <div class="scenario-section">
+        <div class="scenario-section-label">Situation</div>
+        <p>Peak load hits at 9 AM. The knowledge base vector store becomes overloaded. Response times spike from 200ms to 12 seconds, then the service starts returning 503 errors. <strong>200 employees are actively using the agent.</strong></p>
+      </div>
+      <div class="scenario-failures">
+        <div class="scenario-failure">
+          <div class="scenario-failure-icon">&#128683;</div>
+          <div class="scenario-failure-title">No timeout configured</div>
+          <div class="scenario-failure-desc">The agent calls the KB tool and waits indefinitely. The request hangs for 45 seconds before the connection resets. All 200 users see a frozen interface.</div>
+          <div class="scenario-failure-fix">Fix: 5-second timeout per tool call</div>
+        </div>
+        <div class="scenario-failure">
+          <div class="scenario-failure-icon">&#128260;</div>
+          <div class="scenario-failure-title">No retry logic</div>
+          <div class="scenario-failure-desc">The first 503 error is treated as a final answer. The agent responds with &ldquo;I don&rsquo;t have information about that&rdquo; to all 200 users. Trust destroyed in one morning.</div>
+          <div class="scenario-failure-fix">Fix: 3 retries with exponential backoff + jitter</div>
+        </div>
+        <div class="scenario-failure">
+          <div class="scenario-failure-icon">&#128165;</div>
+          <div class="scenario-failure-title">No fallback strategy</div>
+          <div class="scenario-failure-desc">After retries exhaust, the agent has no Plan B. It cannot serve cached results, redirect to a human, or even admit the KB is temporarily unavailable.</div>
+          <div class="scenario-failure-fix">Fix: fallback to cached index snapshot + degradation alert</div>
+        </div>
+      </div>
+      <div class="scenario-section">
+        <div class="scenario-section-label">With Runtime Engineering</div>
+        <p>5-second timeout &rarr; retry after 1.3s &rarr; 503 &rarr; retry after 2.7s &rarr; timeout &rarr; max retries exhausted &rarr; <strong>fallback activates:</strong> cached results from last successful snapshot. Agent responds with slightly stale but correct information. Ops team receives degradation alert. Users never notice.</p>
+      </div>
+    </div>
+
+    <div class="checkpoint reveal-up">
+      <div class="checkpoint-header">
+        <span class="checkpoint-icon">&#9989;</span>
+        <span class="checkpoint-label">Knowledge Check</span>
+      </div>
+      <div class="checkpoint-question">A tool returns valid JSON but with an unexpected field structure. What layer should catch this?</div>
+      <ul class="checkpoint-options">
+        <li>A) The LLM prompt</li>
+        <li>B) Output schema validation</li>
+        <li>C) The retry logic</li>
+        <li>D) The compensation handler</li>
+      </ul>
+      <details>
+        <summary>Reveal Answer</summary>
+        <div class="checkpoint-answer"><strong>B) Output schema validation.</strong> The LLM prompt cannot validate runtime responses. Retry logic handles transient failures (timeouts, 503s), not structural issues. The compensation handler deals with permanent failures. Output schema validation is the layer that compares the actual response structure against the expected schema and rejects malformed data before the agent reasons over it.</div>
+      </details>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Three runtime anti-patterns that kill production agents:</strong> (1) No timeout &mdash; a stuck tool blocks the entire pipeline forever. (2) Infinite retries &mdash; a failing API gets hammered, triggering rate limits and cascading failures. (3) Silent failures &mdash; the tool returns an error but the agent treats it as a valid response and reasons over garbage.</span>
+    </div>
+
+    <details class="instructor-note reveal-fade">
+      <summary>Instructor Note: Schema Walkthrough</summary>
+      <div class="instructor-content">
+        <p>Walk through the JSON schema example field by field. Ask students: what happens if we remove the <code class="font-mono-sm">minLength</code> constraint? (The LLM could send a single-character query like "a" that returns thousands of irrelevant results and burns through your vector DB credits.) What if we remove the timeout? (A network partition means the agent hangs forever, blocking all downstream steps.)</p>
+        <p>The point is that <strong>every field in this schema is a production safety net</strong>. Remove any one of them and you have a new failure mode. Have students identify which field prevents each failure scenario.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 2: Durable Orchestration
+       ══════════════════════════════════════════════ -->
+  <section id="durable">
+    <h2><span class="section-number">02</span> Durable Orchestration</h2>
+
+    <p class="reveal-fade">An agent that works once in a notebook is a demo. An agent that works a thousand times &mdash; across restarts, crashes, and deployment rollovers &mdash; is a production system. The difference is <strong>durability</strong>: the ability to persist state, resume from failure, and never duplicate side effects.</p>
+
+    <blockquote class="reveal-fade">
+      "A demo agent runs once and succeeds. A production agent runs a thousand times &mdash; and half of those runs will be interrupted by network failures, deployment restarts, or cloud spot instance reclamation. The difference between demo and production is one word: durability."
+    </blockquote>
+
+    <div class="analogy-box reveal-up">
+      <div class="analogy-left">
+        <span class="analogy-emoji">&#127974;</span>
+        <div class="analogy-title">Bank Transaction</div>
+        <div class="analogy-desc">Debit account A, credit account B. If the system crashes between these two steps, the bank does not lose your money &mdash; the transaction is atomic and recoverable. The ledger always balances.</div>
+      </div>
+      <div class="analogy-connector">is like</div>
+      <div class="analogy-right">
+        <span class="analogy-emoji">&#128640;</span>
+        <div class="analogy-title">Durable Agent Workflow</div>
+        <div class="analogy-desc">Step 1 retrieves docs, Step 2 calls LLM, Step 3 writes the result. If the system crashes at Step 2, the workflow resumes from the checkpoint &mdash; not from scratch. No duplicate retrievals, no duplicate writes.</div>
+      </div>
+    </div>
+
+    <h3 class="reveal-fade">State Machine for Agent Workflows</h3>
+
+    <p class="reveal-fade">Every durable agent workflow can be modeled as a state machine. Each step is a state. Each transition persists the result. If the process crashes, it reloads from the last persisted state and continues &mdash; no work is lost, no step is repeated.</p>
+
+    <div class="concept-diagram reveal-up">
+      <div class="diagram-title">Durable Workflow State Machine</div>
+      <div class="diagram-flow">
+        <div class="diagram-node">
+          <span class="node-icon">&#128196;</span>
+          <span class="node-label">Start</span>
+          <span class="node-desc">Load state</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128269;</span>
+          <span class="node-label">Retrieve</span>
+          <span class="node-desc">Fetch data</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#129504;</span>
+          <span class="node-label">Reason</span>
+          <span class="node-desc">LLM call</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#9889;</span>
+          <span class="node-label">Act</span>
+          <span class="node-desc">Side effect</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#9989;</span>
+          <span class="node-label">Verify</span>
+          <span class="node-desc">Check result</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node highlight">
+          <span class="node-icon">&#127937;</span>
+          <span class="node-label">Complete</span>
+          <span class="node-desc">Done</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="reveal-fade">Checkpoint-Resume Pattern</h3>
+
+    <p class="reveal-fade">The core implementation pattern for durability is simple: after every step, serialize the workflow state to a persistent store. On startup, check if a checkpoint exists and resume from it. This turns any multi-step agent into a crash-recoverable workflow.</p>
+
+    <div class="code-block reveal-up">
+      <div class="code-header">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="code-title">Checkpoint-Resume Pattern &mdash; Python</span>
+      </div>
+      <div class="code-body"><pre><span class="code-keyword">class</span> DurableAgentWorkflow:
+    <span class="code-keyword">def</span> __init__(self, workflow_id: str):
+        self.workflow_id = workflow_id
+        self.state = self.load_checkpoint() <span class="code-keyword">or</span> {"step": 0, "results": {}}
+
+    <span class="code-keyword">async def</span> run(self):
+        steps = [self.retrieve, self.reason, self.act, self.verify]
+
+        <span class="code-keyword">for</span> i, step <span class="code-keyword">in</span> enumerate(steps):
+            <span class="code-keyword">if</span> i &lt; self.state["step"]:
+                <span class="code-keyword">continue</span>  <span class="code-comment"># Already completed — skip</span>
+
+            result = <span class="code-keyword">await</span> step(self.state)
+            self.state["results"][step.__name__] = result
+            self.state["step"] = i + 1
+            self.save_checkpoint()  <span class="code-comment"># Persist after every step</span>
+
+        <span class="code-keyword">return</span> self.state["results"]
+
+    <span class="code-keyword">def</span> save_checkpoint(self):
+        store.put(f"workflow:{self.workflow_id}", json.dumps(self.state))
+
+    <span class="code-keyword">def</span> load_checkpoint(self):
+        data = store.get(f"workflow:{self.workflow_id}")
+        <span class="code-keyword">return</span> json.loads(data) <span class="code-keyword">if</span> data <span class="code-keyword">else</span> None</pre></div>
+    </div>
+
+    <p class="reveal-fade">The pattern has three critical properties: (1) <strong>Skip completed steps</strong> &mdash; if <code class="font-mono-sm">self.state["step"]</code> is already past a step, skip it. (2) <strong>Persist after every step</strong> &mdash; the checkpoint is always up to date. (3) <strong>Load on init</strong> &mdash; new instances automatically resume where the last one left off.</p>
+
+    <div class="before-after reveal-up">
+      <div class="before-panel">
+        <div class="panel-label">Demo Agent</div>
+        <div class="panel-content">
+          <ul>
+            <li>Runs entirely in memory</li>
+            <li>No state persistence between runs</li>
+            <li>Crash = start over from scratch</li>
+            <li>Duplicate side effects acceptable ("just re-run it")</li>
+            <li>Single execution assumed</li>
+          </ul>
+        </div>
+      </div>
+      <div class="after-panel">
+        <div class="panel-label">Production Agent</div>
+        <div class="panel-content">
+          <ul>
+            <li>State persisted after each step</li>
+            <li>Checkpoint stored in durable store (Redis, DB, S3)</li>
+            <li>Crash = resume from last checkpoint</li>
+            <li>Idempotent operations prevent duplicates</li>
+            <li>Thousands of concurrent executions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="key-message reveal-scale">
+      <p>"If your agent cannot answer the question <strong>'What happens when I restart it mid-execution?'</strong> &mdash; it is not production-ready."</p>
+    </div>
+
+    <div class="checkpoint reveal-up">
+      <div class="checkpoint-header">
+        <span class="checkpoint-icon">&#9989;</span>
+        <span class="checkpoint-label">Knowledge Check</span>
+      </div>
+      <div class="checkpoint-question">Your agent sends a confirmation email in Step 3, then crashes. When it resumes, it re-runs Step 3 and sends the email again. What concept is missing?</div>
+      <ul class="checkpoint-options">
+        <li>A) Retry logic</li>
+        <li>B) Idempotency</li>
+        <li>C) Schema validation</li>
+        <li>D) Model routing</li>
+      </ul>
+      <details>
+        <summary>Reveal Answer</summary>
+        <div class="checkpoint-answer"><strong>B) Idempotency.</strong> Retry logic handles transient failures during a single attempt. Schema validation checks data structure. Model routing selects which LLM to use. Idempotency is the property that ensures an operation produces the same result whether executed once or multiple times. The fix: generate a unique operation ID before sending the email. Before executing, check if that ID already exists in the audit log. If it does, skip the send.</div>
+      </details>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>The simplest idempotency pattern:</strong> Generate a unique operation ID before each side effect. Before executing, check if that ID already exists in your audit log. If it does, skip. Three lines of code prevent duplicate emails, duplicate database writes, and duplicate API calls.</span>
+    </div>
+
+    <details class="instructor-note reveal-fade">
+      <summary>Instructor Note: Making Durability Concrete</summary>
+      <div class="instructor-content">
+        <p>This is abstract for students who have never seen a production system crash. Make it concrete:</p>
+        <p>"Imagine your EuroHealth agent processes 200 tickets per hour. At 3 AM, Kubernetes restarts your pod for a rolling update. 12 tickets are mid-processing. Without checkpoints, those 12 tickets get processed twice &mdash; 12 duplicate responses to real employees. With checkpoints, each ticket resumes from exactly where it stopped."</p>
+        <p>Ask students: "What is the cost of a duplicate response in a healthcare context?" (Wrong medication instructions repeated, duplicate referrals created, billing records doubled.) The cost of not having durability is not just technical &mdash; it is business-critical.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 3: Model Routing & Cost-Aware Execution
+       ══════════════════════════════════════════════ -->
+  <section id="model-routing">
+    <h2><span class="section-number">03</span> Model Routing &amp; Cost-Aware Execution</h2>
+
+    <p class="reveal-fade">Not every query deserves your most expensive model. In production, <strong>smart routing</strong> is the difference between a sustainable system and a budget crisis. The goal: match query complexity to model capability, minimize cost, and maintain quality &mdash; automatically.</p>
+
+    <blockquote class="reveal-fade">
+      "Running every query through your most powerful model is like sending an ambulance to deliver a pizza. It works, but you will run out of ambulances &mdash; and money &mdash; very quickly. Smart routing is the difference between a $500/month agent and a $50,000/month agent."
+    </blockquote>
+
+    <div class="analogy-box reveal-up">
+      <div class="analogy-left">
+        <span class="analogy-emoji">&#127973;</span>
+        <div class="analogy-title">Hospital Triage</div>
+        <div class="analogy-desc">A nurse assesses severity at intake. Minor issues go to the general practitioner. Complex cases go to a specialist. Emergencies go to the surgeon. Resources are allocated by need, not by default &mdash; the ER does not perform surgery on a sprained ankle.</div>
+      </div>
+      <div class="analogy-connector">is like</div>
+      <div class="analogy-right">
+        <span class="analogy-emoji">&#128300;</span>
+        <div class="analogy-title">Model Router</div>
+        <div class="analogy-desc">A lightweight classifier assesses query complexity. Simple FAQs go to gpt-5-nano. Most reasoning tasks go to gpt-5-mini. Routine code generation goes to gpt-5.1-codex-mini. Only ambiguous, high-stakes, or repo-wide tasks escalate to gpt-5.4 or gpt-5.3-codex. Cost and latency are allocated by need, not by default.</div>
+      </div>
+    </div>
+
+    <h3 class="reveal-fade">Router Configuration</h3>
+
+    <p class="reveal-fade">A model router is configured declaratively. Each route defines the target model, timeout budget, cost ceiling, and use cases. The classifier &mdash; itself a cheap, fast model &mdash; reads the incoming query and selects the appropriate route.</p>
+
+    <div class="code-block reveal-up">
+      <div class="code-header">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="code-title">Model Router Configuration &mdash; YAML</span>
+      </div>
+      <div class="code-body"><pre><span class="code-keyword">model_router</span>:
+  <span class="code-keyword">classifier</span>:
+    model: gpt-5-nano
+    prompt: "Classify this query: [simple|reasoning|deep_reasoning|code|code_heavy]"
+
+  <span class="code-keyword">routes</span>:
+    <span class="code-keyword">simple</span>:
+      model: gpt-5-nano
+      timeout_ms: 2000
+      cost_ceiling: $0.001
+      use_cases: ["FAQ", "status check", "greeting"]
+
+    <span class="code-keyword">reasoning</span>:
+      model: gpt-5-mini
+      timeout_ms: 6000
+      cost_ceiling: $0.01
+      use_cases: ["analysis", "comparison", "recommendation"]
+
+    <span class="code-keyword">deep_reasoning</span>:
+      model: gpt-5.4
+      timeout_ms: 12000
+      cost_ceiling: $0.06
+      use_cases: ["high-stakes analysis", "ambiguous recommendation", "complex planning"]
+
+    <span class="code-keyword">code</span>:
+      model: gpt-5.1-codex-mini
+      timeout_ms: 10000
+      cost_ceiling: $0.03
+      use_cases: ["code generation", "debugging", "small refactor"]
+
+    <span class="code-keyword">code_heavy</span>:
+      model: gpt-5.3-codex
+      timeout_ms: 15000
+      cost_ceiling: $0.10
+      use_cases: ["multi-file refactor", "agentic coding", "repo-wide debugging"]
+
+  <span class="code-keyword">fallback</span>:
+    chain: ["gpt-5-mini", "gpt-5-nano"]
+    trigger: "primary_model_timeout OR error_rate &gt; 5%"
+
+  <span class="code-keyword">budget</span>:
+    daily_limit: $50
+    alert_threshold: 80%
+    circuit_breaker: 95%</pre></div>
+    </div>
+
+    <p class="reveal-fade">The router config encodes four production-critical decisions: (1) which model handles which query type, (2) how long each route is allowed to take, (3) how much each route is allowed to cost, and (4) what happens when the primary model is unavailable. The fallback chain ensures the agent never goes completely offline &mdash; it degrades gracefully to a cheaper model.</p>
+
+    <div class="concept-diagram reveal-up">
+      <div class="diagram-title">Model Routing Flow</div>
+      <div class="diagram-flow">
+        <div class="diagram-node">
+          <span class="node-icon">&#128172;</span>
+          <span class="node-label">Query</span>
+          <span class="node-desc">User input</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128269;</span>
+          <span class="node-label">Classifier</span>
+          <span class="node-desc">nano model</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128256;</span>
+          <span class="node-label">Route</span>
+          <span class="node-desc">Decision</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node highlight">
+          <span class="node-icon">&#129302;</span>
+          <span class="node-label">Model</span>
+          <span class="node-desc">Execute</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128172;</span>
+          <span class="node-label">Response</span>
+          <span class="node-desc">To user</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="trend-grid reveal-stagger">
+      <div class="trend-card">
+        <span class="trend-number">1</span>
+        <h3>Complexity-Based Routing</h3>
+        <p>Classify queries by cognitive complexity. Simple lookups and greetings go to the cheapest model. Well-defined reasoning goes to gpt-5-mini. Only ambiguous or high-stakes analysis escalates to gpt-5.4. The classifier itself is a one-shot prompt on the nano model &mdash; nearly free.</p>
+      </div>
+      <div class="trend-card">
+        <span class="trend-number">2</span>
+        <h3>Confidence Escalation</h3>
+        <p>Start with the cheapest model for every query. If the model's response confidence is below a threshold (measured by logprobs or self-assessment), automatically re-route to a more powerful model. You only pay for power when you need it.</p>
+      </div>
+      <div class="trend-card">
+        <span class="trend-number">3</span>
+        <h3>Cost-Ceiling Routing</h3>
+        <p>Set a maximum cost per query. If the estimated token count for a route exceeds the ceiling, downgrade to a cheaper model or truncate the context. Prevents runaway costs from unexpectedly long inputs.</p>
+      </div>
+      <div class="trend-card">
+        <span class="trend-number">4</span>
+        <h3>Latency-Budget Routing</h3>
+        <p>Allocate a total latency budget across the pipeline (e.g., 3 seconds end-to-end). If retrieval took 1.5 seconds, the LLM step only gets 1.5 seconds &mdash; route to a faster model. Real-time UX demands dictate model selection.</p>
+      </div>
+    </div>
+
+    <div class="scale-stats reveal-stagger">
+      <div class="scale-stat">
+        <div class="ss-value">$600/day</div>
+        <div class="ss-label">All-flagship routing (10K queries)</div>
+      </div>
+      <div class="scale-stat">
+        <div class="ss-value">$47/day</div>
+        <div class="ss-label">Smart routing (same 10K queries)</div>
+      </div>
+      <div class="scale-stat">
+        <div class="ss-value">92%</div>
+        <div class="ss-label">Cost savings with routing</div>
+      </div>
+      <div class="scale-stat">
+        <div class="ss-value">70%</div>
+        <div class="ss-label">Queries handled by cheapest model</div>
+      </div>
+    </div>
+
+    <p class="reveal-fade">Read those numbers: same 10,000 queries per day, same quality for end users, but <strong>92% cost reduction</strong>. The key insight is that most production traffic is simple &mdash; FAQs, status checks, greetings. Only a minority of queries require the full reasoning power of gpt-5.4 or the heaviest coding model. Smart routing exploits this distribution.</p>
+
+    <div class="checkpoint reveal-up">
+      <div class="checkpoint-header">
+        <span class="checkpoint-icon">&#9989;</span>
+        <span class="checkpoint-label">Knowledge Check</span>
+      </div>
+      <div class="checkpoint-question">Your agent handles 10,000 queries daily. 70% are simple FAQs, 25% need reasoning, 5% need code generation. Which routing strategy saves the most money without sacrificing quality?</div>
+      <ul class="checkpoint-options">
+        <li>A) Send everything to gpt-5.4</li>
+        <li>B) Complexity-based routing with small-to-large escalation</li>
+        <li>C) Random load balancing across models</li>
+        <li>D) Always use the cheapest model</li>
+      </ul>
+      <details>
+        <summary>Reveal Answer</summary>
+        <div class="checkpoint-answer"><strong>B) Complexity-based routing with small-to-large escalation.</strong> Option A wastes money on 70% of queries that a nano model handles perfectly. Option C has no intelligence &mdash; simple queries randomly hit expensive models. Option D sacrifices quality on the 30% that need reasoning or code generation. Complexity-based routing sends each query to the right model: 70% to nano ($0.001 each), 25% to gpt-5-mini ($0.01 each), 5% to a coding model such as gpt-5.1-codex-mini ($0.03 each), with only the hardest edge cases escalating to gpt-5.4 or gpt-5.3-codex.</div>
+      </details>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Start cheap, measure, then escalate:</strong> Begin with the cheapest model for everything. Measure quality per query category. Only escalate the categories where nano quality is insufficient. Most teams discover that 60-80% of their traffic works perfectly on the cheapest model &mdash; and they were paying 10x more than necessary.</span>
+    </div>
+
+    <details class="instructor-note reveal-fade">
+      <summary>Instructor Note: Cost Math Exercise</summary>
+      <div class="instructor-content">
+        <p>Show the cost math on screen. If students see $600 vs $47 per day for the same workload, model routing stops being theoretical and becomes urgent.</p>
+        <p>Ask them to calculate their EuroHealth project's monthly cost with and without routing:</p>
+        <ul>
+          <li>Estimate daily query volume (e.g., 2,000 queries)</li>
+          <li>Estimate query distribution (e.g., 60% simple, 30% reasoning, 10% code or high-stakes)</li>
+          <li>Calculate all-flagship cost: 2,000 &times; $0.06 = $120/day = $3,600/month</li>
+          <li>Calculate routed cost: (1,200 &times; $0.001) + (600 &times; $0.01) + (200 &times; $0.03) = $1.20 + $6 + $6 = $13.20/day = $396/month</li>
+          <li>Savings: ~89% before any selective gpt-5.4 escalations</li>
+        </ul>
+        <p>The exercise makes the concept tangible and creates urgency to implement routing in their own projects.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 4: Agent Lifecycle
+       ══════════════════════════════════════════════ -->
+  <section id="lifecycle">
+    <h2><span class="section-number">04</span> The Agent Lifecycle</h2>
+
+    <p class="reveal-fade">Five weeks of design, building, evaluating, and observing &mdash; and none of it matters until it runs somewhere other than your laptop. Today the lifecycle closes: you deploy.</p>
+
+    <blockquote class="reveal-fade">
+      "You have been through Design, Birth, Operate, Observe, and Correct. Today is the moment the lifecycle becomes real &mdash; you deploy."
+    </blockquote>
+
+    <div class="analogy-box reveal-up">
+      <div class="analogy-left">
+        <span class="analogy-emoji">&#127917;</span>
+        <div class="analogy-title">Dress Rehearsal in Theater</div>
+        <div class="analogy-desc">Actors perform the full show in costume before opening night. The set, the lights, the timing &mdash; everything runs exactly as it will for the real audience, so you catch problems before they matter.</div>
+      </div>
+      <div class="analogy-connector">is like</div>
+      <div class="analogy-right">
+        <span class="analogy-emoji">&#128640;</span>
+        <div class="analogy-title">Staging Environment</div>
+        <div class="analogy-desc">Deploy to an environment that mirrors production &mdash; same containers, same configs, same data shape &mdash; to catch issues before go-live. If the dress rehearsal goes badly, you fix it before the audience shows up.</div>
+      </div>
+    </div>
+
+    <p class="reveal-fade">Every agent moves through six lifecycle stages. You have lived through five. Today, the lifecycle closes: you push to production.</p>
+
+    <div class="concept-diagram reveal-up">
+      <div class="diagram-title">Agent Lifecycle Flow</div>
+      <div class="diagram-flow">
+        <div class="diagram-node">
+          <span class="node-icon">&#128208;</span>
+          <span class="node-label">Design</span>
+          <span class="node-desc">Week 4</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128118;</span>
+          <span class="node-label">Birth</span>
+          <span class="node-desc">Day 16</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#9881;</span>
+          <span class="node-label">Operate</span>
+          <span class="node-desc">Days 17-19</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128065;</span>
+          <span class="node-label">Observe</span>
+          <span class="node-desc">Days 19-20</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node">
+          <span class="node-icon">&#128295;</span>
+          <span class="node-label">Correct</span>
+          <span class="node-desc">Day 20</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node highlight">
+          <span class="node-icon">&#128640;</span>
+          <span class="node-label">Deploy</span>
+          <span class="node-desc">TODAY</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Week transition signal:</strong> Weeks 1-5 were about learning. Week 6 is about shipping. The operating model flips &mdash; less instruction, more coordination. If your team is still waiting for someone to tell you what to do, you are behind.</span>
+    </div>
+
+    <div class="info-box is-480 reveal-up">
+      <div class="box-label">Back-Reference: Day 13 Connection</div>
+      <p class="m-0i">Back in Day 13, you decided single-agent vs multi-agent. Today, that decision ships. The Agent Lifecycle applies to <strong>every agent</strong> regardless of architecture &mdash; and in a multi-agent system, <em>each agent</em> has its own lifecycle to coordinate.</p>
+    </div>
+
+    <details class="instructor-note reveal-fade">
+      <summary>Instructor Note: Lifecycle Framing</summary>
+      <div class="instructor-content">
+        <p>This is the first time students see the full lifecycle as a unified model. Walk through each stage and ask them to name what they did in that stage. The purpose is not to teach new material &mdash; it is to show them the <strong>pattern</strong> they have already lived through. When they see it as a cycle (not a waterfall), the concept of continuous production operation clicks.</p>
+        <ul>
+          <li>"Who remembers what you designed in Week 4?" (Architecture, policies, evaluation plan)</li>
+          <li>"What happened on Day 16?" (Agent initialization, binding to policy files)</li>
+          <li>"What did we observe on Days 19-20?" (Metrics, drift, failures)</li>
+          <li>"Today all of that ships. And tomorrow we break it."</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 5: The Deployment Gap
+       ══════════════════════════════════════════════ -->
+  <section id="gap">
+    <h2><span class="section-number">05</span> The Deployment Gap</h2>
+
+    <p class="reveal-fade"><strong>87% of ML models never reach production.</strong> The code works, the demo impresses &mdash; then it dies between laptop and server.</p>
+
+    <blockquote class="reveal-fade">
+      "The gap between 'it works on my machine' and 'it runs in production' is where most AI projects die. Today we close that gap &mdash; systematically."
+    </blockquote>
+
+    <div class="before-after">
+      <div class="before-panel reveal-left">
+        <div class="panel-label">Dev Environment</div>
+        <div class="panel-content">
+          <ul class="is-481">
+            <li>Works on your laptop</li>
+            <li>Single user (you)</li>
+            <li>Test data / sample data</li>
+            <li>No monitoring, no alerts</li>
+            <li>No rollback plan</li>
+            <li>"I'll just restart it"</li>
+          </ul>
+        </div>
+      </div>
+      <div class="after-panel reveal-right">
+        <div class="panel-label">Production Environment</div>
+        <div class="panel-content">
+          <ul class="is-481">
+            <li>Runs on a server you cannot SSH into</li>
+            <li>Multi-user, concurrent requests</li>
+            <li>Real data, GDPR compliance</li>
+            <li>Dashboards, alerting, SLAs</li>
+            <li>One-command rollback in 30 seconds</li>
+            <li>Automated health checks + auto-restart</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario-box reveal-up">
+      <div class="scenario-header">
+        <span class="scenario-icon">&#128293;</span>
+        <div>
+          <div class="scenario-label">Real-World Scenario</div>
+          <div class="scenario-title">The RAG Pipeline That Broke in Staging</div>
+        </div>
+      </div>
+      <div class="scenario-section">
+        <div class="scenario-section-label">Situation</div>
+        <p>Your EuroHealth RAG pipeline works perfectly on your laptop. You push to staging &mdash; container builds, CI passes, health check returns 200. You send your first query. <strong>It fails.</strong></p>
+      </div>
+      <div class="scenario-failures">
+        <div class="scenario-failure">
+          <div class="scenario-failure-icon">&#128683;</div>
+          <div class="scenario-failure-title">Model download blocked</div>
+          <div class="scenario-failure-desc">Staging server is behind a corporate firewall. Embedding model tries to download from Hugging Face &mdash; connection refused. On your laptop, it was cached.</div>
+          <div class="scenario-failure-fix">Fix: pre-baked model image</div>
+        </div>
+        <div class="scenario-failure">
+          <div class="scenario-failure-icon">&#128268;</div>
+          <div class="scenario-failure-title">Wrong DB connection string</div>
+          <div class="scenario-failure-desc">Your .env has <code class="font-mono-sm">DB_HOST=localhost</code>. In staging, the DB runs in a separate container: <code class="font-mono-sm">DB_HOST=postgres-staging</code>.</div>
+          <div class="scenario-failure-fix">Fix: environment-specific config</div>
+        </div>
+        <div class="scenario-failure">
+          <div class="scenario-failure-icon">&#9889;</div>
+          <div class="scenario-failure-title">No GPU available</div>
+          <div class="scenario-failure-desc">Your laptop has a GPU. Staging does not. Inference jumps from 200ms to 12s &mdash; exceeding the 5-second SLA.</div>
+          <div class="scenario-failure-fix">Fix: resource requirements in deploy spec</div>
+        </div>
+      </div>
+      <div class="scenario-section">
+        <div class="scenario-section-label">Discussion</div>
+        <p>How would you have caught each failure before go-live? What process or artifact would have prevented the surprise?</p>
+      </div>
+    </div>
+
+    <div class="checkpoint reveal-up">
+      <div class="checkpoint-header">
+        <span class="checkpoint-icon">&#9989;</span>
+        <span class="checkpoint-label">Knowledge Check</span>
+      </div>
+      <div class="checkpoint-question">Why is a staging environment critical for AI deployments specifically (beyond traditional software)?</div>
+      <ul class="checkpoint-options">
+        <li>A) AI models are written in Python, which is harder to deploy</li>
+        <li>B) AI systems have runtime dependencies (models, vector stores, GPUs) that behave differently across environments</li>
+        <li>C) AI projects cost more money</li>
+        <li>D) Staging is only needed for multi-agent systems</li>
+      </ul>
+      <details>
+        <summary>Reveal Answer</summary>
+        <div class="checkpoint-answer"><strong>B) AI systems have runtime dependencies (models, vector stores, GPUs) that behave differently across environments.</strong> Traditional software mostly depends on libraries and databases. AI systems also depend on model files (which may need to be downloaded), vector stores (which need index compatibility), GPU availability, and model inference timing. Each of these can behave differently between your laptop and a production server.</div>
+      </details>
+    </div>
+
+    <div class="key-message reveal-scale">
+      <p>"Every row in this table is work. Real work.<br>Today you close these gaps."</p>
+      <div class="attribution">Day 21 &mdash; The Deployment Gap</div>
+    </div>
+
+    <h3>Why Enterprise Deployment Is Harder</h3>
+    <p>The gap above exists for any software project. But for <strong>enterprise agentic AI</strong>, the gap is wider. Here's the scale of what CIOs are dealing with:</p>
+    <div class="scale-stats reveal-stagger">
+      <div class="scale-stat">
+        <div class="ss-value">$47B</div>
+        <div class="ss-label">Agentic AI market by 2030</div>
+      </div>
+      <div class="scale-stat">
+        <div class="ss-value">89%</div>
+        <div class="ss-label">CIOs plan agentic AI adoption</div>
+      </div>
+      <div class="scale-stat">
+        <div class="ss-value">87%</div>
+        <div class="ss-label">ML models never reach production</div>
+      </div>
+      <div class="scale-stat">
+        <div class="ss-value">66%</div>
+        <div class="ss-label">Enterprises struggle with AI governance</div>
+      </div>
+    </div>
+    <p>Read those numbers together: massive demand (89% of CIOs), massive market ($47B), but massive failure rate (87% never ship). The gap between "demo" and "production" is where most of that $47B gets wasted. Enterprise deployment requires capabilities that hobby projects never need:</p>
+    <div class="model-grid model-grid--4col reveal-stagger">
+      <div class="model-card text-left">
+        <div class="section-icon">&#128268;</div>
+        <div class="model-role">Integration</div>
+        <div class="model-desc card-body-text">Connect to ServiceNow, SAP, Epic &mdash; enterprise systems with their own auth, APIs, and SLAs.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128200;</div>
+        <div class="model-role">Scalability</div>
+        <div class="model-desc card-body-text">From 1 hospital to 12. From 500 docs to 4,000. Same container, same pipeline, no re-architecture.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128274;</div>
+        <div class="model-role">Data Sovereignty</div>
+        <div class="model-desc card-body-text">Patient data stays in-country. On-prem LLM when required. Your Dockerfile must enforce this.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128737;</div>
+        <div class="model-role">AI-Native Security</div>
+        <div class="model-desc card-body-text">Not bolted on after deployment &mdash; security baked into every layer from image build to runtime.</div>
+      </div>
+    </div>
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Connect the dots:</strong> Every capability above maps directly to a row in the deployment gap table. Integration = environment config. Scalability = containerization. Data sovereignty = secrets management. Security = CI/CD gates. Your deployment artifact today must account for all four.</span>
+    </div>
+
+    <details class="instructor-note">
+      <summary>Instructor Note: Making It Real</summary>
+      <div class="instructor-content">
+        <p>Walk through the table row by row. For each row, ask: "Who has done the left column? Who has done the right?" Most students will have only ever done the left side. That is the point &mdash; production readiness is a skill set most developers never learn in school. Today is the first time they practice it systematically.</p>
+        <ul>
+          <li>Ask a student to read each "left side" aloud. Then read the right side yourself.</li>
+          <li>The contrast should be visceral. "Manual start" vs "CI/CD pipeline" is not an upgrade &mdash; it is a paradigm shift.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 6: Key Deployment Concepts
+       ══════════════════════════════════════════════ -->
+  <section id="concepts">
+    <h2><span class="section-number">06</span> Key Deployment Concepts</h2>
+
+    <p class="reveal-fade">Eight concepts form the minimum vocabulary for production work. The first five come from established DevOps practice. The last three are specific to agentic AI &mdash; identified across NVIDIA&rsquo;s AI Factory architecture, the arXiv production-grade agentic AI guide (2512.08769), and Anthropic&rsquo;s &ldquo;Building Effective Agents&rdquo; framework. If any team member cannot define all eight, the deployment is at risk.</p>
+
+    <!-- ── Deployment Pipeline Flow Diagram ── -->
+    <div class="concept-diagram reveal-up">
+      <div class="diagram-title">Deployment Pipeline &mdash; How the 8 Concepts Connect</div>
+      <div class="diagram-flow">
+        <div class="diagram-node highlight" style="border-color: var(--accent-blue);">
+          <span class="node-icon">&#128230;</span>
+          <span class="node-label">1 Docker</span>
+          <span class="node-desc">Package</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node highlight" style="border-color: var(--accent-orange);">
+          <span class="node-icon">&#9881;</span>
+          <span class="node-label">2 CI/CD</span>
+          <span class="node-desc">Test &amp; Build</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node highlight" style="border-color: var(--accent-purple);">
+          <span class="node-icon">&#128260;</span>
+          <span class="node-label">3 Blue-Green</span>
+          <span class="node-desc">Deploy</span>
+        </div>
+        <span class="diagram-arrow">&#8594;</span>
+        <div class="diagram-node highlight" style="border-color: var(--accent-green);">
+          <span class="node-icon">&#128214;</span>
+          <span class="node-label">4 Runbook</span>
+          <span class="node-desc">Operate</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.75rem 0; flex-wrap: wrap;">
+        <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">cross-cutting:</span>
+        <div class="diagram-node" style="border-color: var(--accent-red); border-style: dashed; padding: 0.5rem 0.75rem;">
+          <span class="node-label" style="font-size: 0.75rem;">5 Secrets</span>
+        </div>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">&bull;</span>
+        <div class="diagram-node" style="border-color: var(--accent-cyan); border-style: dashed; padding: 0.5rem 0.75rem;">
+          <span class="node-label" style="font-size: 0.75rem;">6 Observability</span>
+        </div>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">&bull;</span>
+        <div class="diagram-node" style="border-color: var(--accent-red); border-style: dashed; padding: 0.5rem 0.75rem;">
+          <span class="node-label" style="font-size: 0.75rem;">7 Guardrails</span>
+        </div>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">&bull;</span>
+        <div class="diagram-node" style="border-color: var(--accent-yellow); border-style: dashed; padding: 0.5rem 0.75rem;">
+          <span class="node-label" style="font-size: 0.75rem;">8 Versioning</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GROUP A: DevOps Foundation (1-5) ── -->
+    <div style="margin: 2rem 0 1rem 0; padding: 0.6rem 1.2rem; border-radius: var(--radius-md, 8px); background: var(--accent-blue); display: inline-block;">
+      <span style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #fff;">Layer A &mdash; DevOps Foundation</span>
+    </div>
+
+    <div class="model-grid model-grid--4col reveal-stagger" style="margin-top: 0.5rem;">
+      <!-- Concept 1: Docker -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-blue); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">1</span>
+          <div class="model-role" style="margin: 0;">Docker Containerization</div>
+        </div>
+        <div class="model-desc card-body-text">Package your application, dependencies, and runtime into a single immutable image. The same image runs identically on any machine &mdash; the container <em>is</em> the machine.</div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-blue">Key artifact:</strong> <code class="font-mono-sm">Dockerfile</code> + <code class="font-mono-sm">docker-compose.yml</code></p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: Docker Official Docs; Twelve-Factor App (V); CNCF Cloud Native Trail Map</p>
+      </div>
+
+      <!-- Concept 2: CI/CD -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-orange); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">2</span>
+          <div class="model-role" style="margin: 0;">CI/CD Pipeline</div>
+        </div>
+        <div class="model-desc card-body-text">CI runs tests on every commit. CD pushes to production automatically when tests pass. No manual steps, no &ldquo;I forgot to run the tests.&rdquo; The pipeline is the gatekeeper.</div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-orange">Key artifact:</strong> <code class="font-mono-sm">.github/workflows/deploy.yml</code></p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: Martin Fowler &ldquo;CI&rdquo;; DORA State of DevOps; Google SRE Book Ch.&nbsp;8</p>
+      </div>
+
+      <!-- Concept 3: Blue-Green -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-purple); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">3</span>
+          <div class="model-role" style="margin: 0;">Blue-Green Deployment</div>
+        </div>
+        <div class="model-desc card-body-text">Two identical environments. &ldquo;Blue&rdquo; serves live traffic, &ldquo;Green&rdquo; gets the new version. Swap after verification. If something breaks, swap back in seconds &mdash; zero downtime.</div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-purple">Key concept:</strong> Zero-downtime deploy + instant rollback</p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: Martin Fowler &ldquo;BlueGreenDeployment&rdquo;; AWS Well-Architected; CNCF Strategies</p>
+      </div>
+
+      <!-- Concept 4: Runbook -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-green); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">4</span>
+          <div class="model-role" style="margin: 0;">Runbook</div>
+        </div>
+        <div class="model-desc card-body-text">A document anyone on ops can follow to deploy, monitor, diagnose, and recover &mdash; without the original developer. If only one person can operate it, you have a hostage situation, not a production system.</div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-green">Key artifact:</strong> <code class="font-mono-sm">RUNBOOK.md</code></p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: Google SRE Book Ch.&nbsp;14; PagerDuty Incident Response; ITIL Service Operation</p>
+      </div>
+    </div>
+
+    <!-- Concept 5: Secrets — full-width card (cross-cutting) -->
+    <div style="margin: 1rem 0 0 0; padding: 1.25rem 1.5rem; border-radius: var(--radius-md, 8px); background: var(--bg-card, #1a1d3a); border: 1px solid var(--border, #2d3748);" class="reveal-up">
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+        <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-red); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">5</span>
+        <span style="font-weight: 700; font-size: 1rem; color: var(--text-primary);">Environment Variables &amp; Secrets Management</span>
+        <span style="margin-left: auto; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 100px; background: var(--accent-red); color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">Cross-cutting</span>
+      </div>
+      <p style="margin: 0 0 0.5rem 0; font-size: 0.92rem; color: var(--text-secondary);">Separate config from code. API keys, database URLs, model names, and tool credentials belong in environment variables &mdash; <strong>never hardcoded</strong>. In agentic systems, a single leaked <code class="font-mono-sm">OPENAI_API_KEY</code> can drain thousands of dollars in minutes when an autonomous agent loops.</p>
+      <p style="margin: 0 0 0.75rem 0; font-size: 0.92rem; color: var(--text-secondary);"><strong>Golden rule:</strong> if a value changes between environments (dev / staging / prod) or is a secret, it goes into an environment variable.</p>
+      <div style="padding: 0.75rem 1rem; border-radius: 8px; background: var(--bg-secondary, #151730); border-left: 3px solid var(--danger, #f87171);">
+        <p style="margin: 0 0 0.35rem 0;"><strong style="color: var(--danger);">Never share secrets through open channels.</strong></p>
+        <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">No Slack, Teams, email, or chat. Use a secrets manager: <strong>1Password</strong>, <strong>Bitwarden</strong>, <strong>HashiCorp Vault</strong>, or cloud stores (Vercel Env Vars, AWS Secrets Manager, Azure Key Vault).</p>
+      </div>
+      <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-purple">Key artifacts:</strong> <code class="font-mono-sm">.env</code> (local, git-ignored) + <code class="font-mono-sm">.env.example</code> (committed template) + secrets vault</p>
+      <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: Twelve-Factor App (III: Config); OWASP Secrets Management Cheat Sheet; HashiCorp Vault Docs</p>
+    </div>
+
+    <!-- ── GROUP B: Agentic AI Layer (6-8) ── -->
+    <div style="margin: 2.5rem 0 1rem 0; padding: 0.6rem 1.2rem; border-radius: var(--radius-md, 8px); background: var(--accent-cyan); display: inline-block;">
+      <span style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #fff;">Layer B &mdash; Agentic AI Specifics</span>
+    </div>
+
+    <div class="model-grid reveal-stagger" style="margin-top: 0.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem;">
+      <!-- Concept 6: Observability -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-cyan); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">6</span>
+          <div class="model-role" style="margin: 0;">Observability &amp; Tracing</div>
+        </div>
+        <div class="model-desc card-body-text">In agentic AI, logs are not enough. You need <strong>distributed traces</strong> &mdash; every LLM call, tool invocation, and decision point with timing, tokens, and costs. Without traces, debugging is archaeology. With traces, it is surgery.</div>
+        <p style="margin: 0.5rem 0 0 0; font-size: 0.82rem; color: var(--text-secondary);">Dashboards: p95 latency, daily cost, drift alerts, error rates. Answer &ldquo;why was this slow?&rdquo; in &lt;60s.</p>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-cyan">Key artifacts:</strong> OpenTelemetry traces + cost dashboard + latency alerts</p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: NVIDIA AI Factory (Observability); arXiv 2512.08769; Anthropic &ldquo;Building Effective Agents&rdquo;</p>
+      </div>
+
+      <!-- Concept 7: Guardrails -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-red); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">7</span>
+          <div class="model-role" style="margin: 0;">Guardrails &amp; Safety Layer</div>
+        </div>
+        <div class="model-desc card-body-text">A chatbot gives wrong answers. An agent <strong>takes wrong actions</strong>. Every production agent needs an enforceable safety layer <em>before</em> actions execute: input validation, PII scrubbing, action gating, and topic rails.</div>
+        <p style="margin: 0.5rem 0 0 0; font-size: 0.82rem; color: var(--text-secondary);">Safety is an <strong>architectural layer</strong>, not an afterthought (NVIDIA, Anthropic, KAF).</p>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-red">Key artifacts:</strong> Guardrail config + PII scrubber + tool allowlist + rate limiter</p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: NVIDIA NeMo Guardrails; Anthropic; arXiv 2512.08769; KAF Policy-as-Code</p>
+      </div>
+
+      <!-- Concept 8: Prompt & Model Versioning -->
+      <div class="model-card text-left">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-yellow); color: #fff; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">8</span>
+          <div class="model-role" style="margin: 0;">Prompt &amp; Model Versioning</div>
+        </div>
+        <div class="model-desc card-body-text">You version code &mdash; but in agentic AI you also version <strong>prompts</strong> and <strong>model configs</strong>. A prompt change can alter behavior as dramatically as a code rewrite. If you can&rsquo;t roll back to last Tuesday&rsquo;s prompt, you can&rsquo;t roll back your agent.</div>
+        <p style="margin: 0.5rem 0 0 0; font-size: 0.82rem; color: var(--text-secondary);">Store prompts externally, tag every deployment with prompt + model version. Enables A/B testing &amp; audit trails.</p>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.82rem;"><strong class="clr-yellow">Key artifacts:</strong> Prompt registry + model config manifest + deployment tags</p>
+        <p style="margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">Source: arXiv 2512.08769 &sect;Practice #5; NVIDIA AI Factory; Deloitte Tech Trends 2026</p>
+      </div>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Mental model:</strong> <strong style="color: var(--accent-blue);">Layer A</strong> (1-5) is standard DevOps &mdash; you need it for any production system. <strong style="color: var(--accent-cyan);">Layer B</strong> (6-8) is agentic-specific &mdash; it addresses the unique challenges of deploying autonomous AI. If you only do A, you have a deployed <em>application</em>. If you do A+B, you have a deployed <strong>agent</strong>.</span>
+    </div>
+
+    <div class="checkpoint reveal-up">
+      <div class="checkpoint-header">
+        <span class="checkpoint-icon">&#9989;</span>
+        <span class="checkpoint-label">Knowledge Check</span>
+      </div>
+      <div class="checkpoint-question">A colleague asks you to send them the <code>OPENAI_API_KEY</code> for the staging environment via Slack. What is the correct response?</div>
+      <ul class="checkpoint-options">
+        <li>A) Send it in a Slack direct message &mdash; DMs are private enough</li>
+        <li>B) Send it, but delete the message afterwards</li>
+        <li>C) Refuse and share it through 1Password, Bitwarden, or another secrets vault instead</li>
+        <li>D) Hardcode it in the repository so they can pull it from git</li>
+      </ul>
+      <details>
+        <summary>Reveal Answer</summary>
+        <div class="checkpoint-answer"><strong>C) Refuse and share it through 1Password, Bitwarden, or another secrets vault instead.</strong> Chat messages (Slack, Teams, email) are logged, searchable, backed up, and can be accessed by admins or leaked in a breach. Deleting a message does not remove it from server-side logs. Hardcoding in git is even worse &mdash; secrets in git history are permanent. A secrets manager provides encrypted storage, access control, audit trails, and easy rotation. For agentic AI systems this is especially important: a leaked API key can be exploited by autonomous loops that generate massive costs in minutes.</div>
+      </details>
+    </div>
+
+    <div class="exercise-block reveal-up">
+      <div class="exercise-header">
+        <div class="exercise-icon">&#128736;</div>
+        <div>
+          <div class="exercise-label">Hands-On Exercise</div>
+          <div class="exercise-title">Write Your First Dockerfile</div>
+        </div>
+      </div>
+      <div class="exercise-meta">
+        <span>&#9202; 15 minutes</span>
+        <span>&#127919; Individual</span>
+        <span>&#128196; Artifact: Dockerfile</span>
+      </div>
+      <ol class="exercise-steps">
+        <li>Open your AI Tutor and paste: <em>"Help me write a Dockerfile for a Python FastAPI application that serves a RAG pipeline. Use a multi-stage build, pin Python to 3.11, copy requirements.txt first for caching, run as non-root user, and include a HEALTHCHECK instruction."</em></li>
+        <li>Review the generated Dockerfile line by line. For each line, explain to yourself (or a partner) <strong>why</strong> that instruction exists.</li>
+        <li>Identify which lines would need to change if you switched from FastAPI to Flask, and which lines are framework-independent.</li>
+        <li>Add a comment above each section explaining its purpose in plain language. A Dockerfile without comments is a maintenance liability.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 7: KAF Lens — What You Are Deploying
+       ══════════════════════════════════════════════ -->
+  <section id="kaf">
+    <h2><span class="section-number">07</span> KAF Lens &mdash; What You Are Deploying</h2>
+
+    <p class="reveal-fade">Kyndryl's Agentic AI Framework maps every solution to layers. Today, each of the seven roles deploys their layer &mdash; seven coordinated deployments that must come together.</p>
+
+    <div class="model-grid model-grid--kaf reveal-stagger">
+      <div class="model-card text-left">
+        <div class="section-icon">&#9881;</div>
+        <div class="model-role">FDE &mdash; Agentic Core</div>
+        <div class="model-desc card-body-text">Package RAG pipeline + agent orchestration. Pin model versions, freeze embeddings, validate vector store connectivity.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128230;</div>
+        <div class="model-role">AI-SE &mdash; Platform Layer</div>
+        <div class="model-desc card-body-text">Dockerfile, CI/CD pipeline, runbook, environment configuration, health check endpoints.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128202;</div>
+        <div class="model-role">AI-DS &mdash; Evaluation Harness</div>
+        <div class="model-desc card-body-text">Baseline numbers locked, golden dataset versioned, re-evaluation schedule documented, evaluation gate in CI/CD.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128200;</div>
+        <div class="model-role">AI-DA &mdash; Observability Layer</div>
+        <div class="model-desc card-body-text">Production dashboard live, alerting rules active, incident playbook written, policy violation tracking enabled.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128203;</div>
+        <div class="model-role">AI-PM &mdash; Delivery Backbone</div>
+        <div class="model-desc card-body-text">Deployment plan signed off, rollback procedure documented, go-live checklist complete, stakeholder comms sent.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#127912;</div>
+        <div class="model-role">AI-FE &mdash; Interaction Surface</div>
+        <div class="model-desc card-body-text">Production build optimized, error boundaries in place, trust indicators visible, accessibility validated.</div>
+      </div>
+      <div class="model-card text-left">
+        <div class="section-icon">&#128737;</div>
+        <div class="model-role">AI-SEC &mdash; Trust Layer</div>
+        <div class="model-desc card-body-text">Security scan passed, policy files verified against production config, audit logging confirmed, secrets rotation schedule set.</div>
+      </div>
+    </div>
+
+    <div class="warning-box reveal-up">
+      <div class="box-label">Coordination Is the Hard Part</div>
+      <p class="m-0i">The technical work is straightforward. The coordination is not. Every deployment artifact depends on at least two other roles.</p>
+      <ul class="list-secondary">
+        <li>Container deployed but dashboard not connected = flying blind</li>
+        <li>UI pushed but API endpoint changed = user errors</li>
+        <li>Map all dependencies <strong>before</strong> you start shipping</li>
+      </ul>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Coordination hack:</strong> Before you start building your artifact, spend 5 minutes writing down what you <em>need from</em> other roles and what other roles <em>need from you</em>. Post both lists in your team channel. This single action prevents 80% of deployment coordination failures.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 8: Today's Deliverable
+       ══════════════════════════════════════════════ -->
+  <section id="deliverable">
+    <h2><span class="section-number">08</span> Today's Deliverable</h2>
+
+    <p class="reveal-fade">The 60-minute clock starts now. Every role produces a concrete deployment artifact &mdash; not a plan, but the actual artifact. Copy this prompt, replace <code class="is-482">[ROLE]</code> with your role, and paste it into your AI Tutor.</p>
+
+    <div class="code-block reveal-up">
+      <div class="code-header">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="code-title">AI Tutor Prompt &mdash; Copy &amp; Paste</span>
+      </div>
+      <div class="code-body"><pre>I am deploying the EuroHealth AI helpdesk to production. My role
+is <span class="code-keyword">[ROLE]</span>. Today is Day 21 — Deployment Day. The system has been
+through Design (Week 4), Birth (Day 16), Operate (Days 17-19),
+Observe (Days 19-20), and Correct (Day 20 retro).
+
+Help me produce my deployment artifact:
+
+<span class="code-comment">Context:</span>
+- On-premises deployment (Docker-based)
+- Policy-as-Code enforcement via YAML rules
+- EU AI Act compliance required
+- 3 languages (EN/DE/CZ)
+- 2,000 Confluence pages as knowledge base
+- Budget: 180K EUR total
+
+<span class="code-comment">My deployment deliverable must include:</span>
+<span class="code-property">- FDE:</span> Packaged RAG pipeline, pinned model versions, vector store
+  connection config, agent orchestration ready for container
+<span class="code-property">- AI-SE:</span> Dockerfile, docker-compose.yml, CI/CD pipeline config,
+  health check endpoint, runbook draft, environment configs
+<span class="code-property">- AI-DS:</span> Locked baseline metrics, evaluation gate script for CI/CD,
+  golden dataset v1.0 tagged, re-eval cron schedule
+<span class="code-property">- AI-DA:</span> Production dashboard config, alerting rules (latency,
+  error rate, policy violations), incident response playbook
+<span class="code-property">- AI-PM:</span> Go-live checklist, rollback procedure, deployment plan
+  with timeline, stakeholder communication template
+<span class="code-property">- AI-FE:</span> Production build config, error boundary components,
+  trust indicators (AI disclosure, confidence), CDN setup
+<span class="code-property">- AI-SEC:</span> Container security scan results, policy file checksums,
+  audit log verification, secrets management config
+
+<span class="code-comment">Ensure my artifact has clear interfaces with at least 2 other
+roles. Show me the dependency map.</span></pre></div>
+    </div>
+
+    <h3>Role-Specific Deliverable Specs</h3>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>FDE &mdash; Agentic Core Deployment Package</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Freeze model versions:</strong> Pin the embedding model and LLM versions. No "latest" tags in production.</li>
+          <li><strong>Vector store config:</strong> Connection string via environment variable, not hardcoded. Index name, dimension, similarity metric documented.</li>
+          <li><strong>Agent config file:</strong> System prompt, tool definitions, policy engine endpoint &mdash; all externalized to config.</li>
+          <li><strong>Dependencies:</strong> AI-SE (container packaging), AI-SEC (policy engine endpoint), AI-DS (evaluation gate must pass before deploy).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>AI-SE &mdash; Platform Deployment Infrastructure</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Dockerfile:</strong> Multi-stage build, non-root user, health check instruction, minimal base image.</li>
+          <li><strong>CI/CD pipeline:</strong> lint &rarr; test &rarr; evaluate &rarr; build &rarr; scan &rarr; deploy. Evaluation gate calls AI-DS script.</li>
+          <li><strong>Runbook:</strong> Deploy procedure, rollback procedure, health check URLs, log locations, escalation contacts.</li>
+          <li><strong>Dependencies:</strong> FDE (application code), AI-SEC (security scan), AI-DA (log forwarding config).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>AI-DS &mdash; Evaluation Gate for CI/CD</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Baseline lock:</strong> Record current RAGAS scores (faithfulness, answer relevancy, context precision) as the v1.0 baseline.</li>
+          <li><strong>Gate script:</strong> A script that AI-SE's pipeline calls. Returns pass/fail. If scores drop below threshold, deployment is blocked.</li>
+          <li><strong>Re-eval schedule:</strong> Weekly automated re-evaluation against the golden dataset. Alert AI-DA if drift detected.</li>
+          <li><strong>Dependencies:</strong> AI-SE (pipeline integration), FDE (agent endpoint for eval), AI-DA (drift alerting).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>AI-DA &mdash; Production Observability Setup</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Dashboard:</strong> Response latency (p50/p95/p99), error rate, policy violation count, queries per minute, knowledge base freshness.</li>
+          <li><strong>Alerting rules:</strong> Latency p95 &gt; 5s, error rate &gt; 2%, policy violations &gt; 10/hr, zero queries for 30 min.</li>
+          <li><strong>Incident playbook:</strong> For each alert, document: who gets paged, first diagnostic step, escalation path, rollback criteria.</li>
+          <li><strong>Dependencies:</strong> AI-SE (log forwarding), FDE (structured logging format), AI-DS (evaluation drift alerts).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>AI-PM &mdash; Deployment Plan and Go-Live Checklist</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Go-live checklist:</strong> 15-20 items covering every role's readiness. No item unchecked = no deploy.</li>
+          <li><strong>Rollback procedure:</strong> Step-by-step. Who triggers it, what command runs, how long it takes, how to verify success.</li>
+          <li><strong>Deployment timeline:</strong> Hour-by-hour plan for go-live day. Include buffer time for unexpected issues.</li>
+          <li><strong>Dependencies:</strong> All roles (checklist items), AI-SE (deployment execution), AI-DA (monitoring confirmation).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>AI-FE &mdash; Production UI Build</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Production build:</strong> Minified, tree-shaken, environment variables for API endpoints (not hardcoded).</li>
+          <li><strong>Error boundaries:</strong> Graceful degradation when backend is unreachable. User sees helpful message, not a crash.</li>
+          <li><strong>Trust indicators:</strong> AI disclosure banner, confidence level display, source attribution &mdash; EU AI Act requirements.</li>
+          <li><strong>Dependencies:</strong> FDE (API contract), AI-SE (CDN/static hosting), AI-SEC (content security policy headers).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="deep-dive">
+      <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+        <span>AI-SEC &mdash; Security and Trust Verification</span>
+        <span class="toggle-icon">&#9660;</span>
+      </button>
+      <div class="deep-dive-content">
+        <ul>
+          <li><strong>Container scan:</strong> Run Trivy or equivalent. Zero critical CVEs. Document accepted medium/low findings with justification.</li>
+          <li><strong>Policy verification:</strong> Checksum all YAML policy files. Verify they match the tested versions. No unreviewed policy changes in production.</li>
+          <li><strong>Audit log test:</strong> Trigger known policy violations in staging. Confirm they appear in audit logs with correct timestamps and details.</li>
+          <li><strong>Dependencies:</strong> AI-SE (container image), FDE (policy engine integration), AI-DA (audit log pipeline).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exercise-block reveal-up">
+      <div class="exercise-header">
+        <div class="exercise-icon">&#128640;</div>
+        <div>
+          <div class="exercise-label">Team Exercise</div>
+          <div class="exercise-title">Build Your Deployment Artifact</div>
+        </div>
+      </div>
+      <div class="exercise-meta">
+        <span>&#9202; 45 minutes</span>
+        <span>&#127919; Team (role-specific)</span>
+        <span>&#128196; Artifact: Role deployment package</span>
+      </div>
+      <ol class="exercise-steps">
+        <li>Copy the AI Tutor prompt above and replace <code class="font-mono-sm">[ROLE]</code> with your specific role (FDE, AI-SE, AI-DS, AI-DA, AI-PM, AI-FE, or AI-SEC).</li>
+        <li>Work with your AI Tutor to produce your role's deployment artifact. Follow the role-specific specs in the collapsible sections above.</li>
+        <li>Identify your <strong>two most critical dependencies</strong> on other roles. Write down: what you need from them, what format you need it in, and when you need it by.</li>
+        <li>Post your dependency requirements in the team channel. If another role's output does not match your input expectations, resolve it <strong>now</strong> &mdash; not during deployment.</li>
+        <li>Validate your artifact against the anti-patterns in Section 06. If any apply, fix them before marking yourself as "ready."</li>
+      </ol>
+    </div>
+
+    <div class="peer-activity reveal-up">
+      <div class="peer-header">
+        <span class="peer-icon">&#128101;</span>
+        <div>
+          <div class="peer-label">Peer Activity</div>
+          <div class="peer-title">Cross-Role Deployment Review</div>
+        </div>
+      </div>
+      <span class="peer-format">Paired review &mdash; 15 minutes</span>
+      <div class="peer-instructions">
+        <p>Pair up with a team member in a <strong>different role</strong>. Exchange your deployment artifacts. Each person reviews the other's artifact and answers these three questions:</p>
+        <ol class="is-483">
+          <li><strong>Interface clarity:</strong> Can I understand exactly what this artifact expects from my role? Are the data formats, endpoints, and configuration keys explicitly documented?</li>
+          <li><strong>Anti-pattern scan:</strong> Does this artifact contain any of the 5 anti-patterns from Section 06? (Hardcoded paths, no health check, no rollback, single-person knowledge, secrets in image.)</li>
+          <li><strong>Operability test:</strong> If the person who wrote this artifact were on vacation, could I operate the system using only this document? What is missing?</li>
+        </ol>
+        <p class="mt-075">Write your feedback directly on the artifact. Be specific: "Line 14 has a hardcoded path" is useful. "Looks good" is not.</p>
+      </div>
+    </div>
+
+    <div class="quick-tip reveal-fade">
+      <span class="tip-icon">&#128161;</span>
+      <span><strong>Deployment readiness test:</strong> If you can answer "yes" to all three questions &mdash; (1) Is my artifact containerized or container-ready? (2) Do I have a documented rollback procedure? (3) Can someone other than me operate this? &mdash; then you are ready to ship. If any answer is "no," that is your next task.</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 9: Anti-Patterns
+       ══════════════════════════════════════════════ -->
+  <section id="antipatterns">
+    <h2><span class="section-number">09</span> Deployment Anti-Patterns</h2>
+
+    <p class="reveal-fade">Every production AI incident traces back to one of five root causes. Read them before you ship &mdash; tomorrow we intentionally trigger some during the incident drill.</p>
+
+    <div class="danger-box reveal-up">
+      <div class="box-label">5 Deployment Anti-Patterns &mdash; Do Not Ship With These</div>
+      <ol class="is-484">
+        <li><strong class="clr-red">Hardcoded paths.</strong> <code class="font-mono-sm">data_path = "/Users/jan/Desktop/eurohealth/data"</code> &mdash; works on Jan's laptop, crashes on every other machine. All paths must come from environment variables or config files.</li>
+        <li><strong class="clr-red">No health check.</strong> The container starts, but how does the orchestrator know it is actually ready to serve traffic? Without a <code class="font-mono-sm">/health</code> endpoint, the load balancer sends users to a container that is still loading the vector index. Result: timeouts and errors.</li>
+        <li><strong class="clr-red">No rollback plan.</strong> You deployed v2. It is broken. Now what? If the answer is "I'll fix it and redeploy," that is not a rollback plan &mdash; that is hope. A rollback plan means: one command, 30 seconds, back to the last known good version.</li>
+        <li><strong class="clr-red">"The developer is the runbook."</strong> Only one person knows how to deploy, monitor, or fix the system. When that person is on vacation, sick, or leaves the project &mdash; the system is unoperatable. If knowledge lives in someone's head instead of a document, it is not operational knowledge.</li>
+        <li><strong class="clr-red">Secrets in the image.</strong> API keys, database passwords, or tokens baked into the Docker image or committed to git. Anyone who pulls the image can extract them. Secrets go in a secrets manager (Vault, K8s secrets) &mdash; never in code, never in images.</li>
+      </ol>
+    </div>
+
+    <div class="exercise-block reveal-up">
+      <div class="exercise-header">
+        <div class="exercise-icon">&#128269;</div>
+        <div>
+          <div class="exercise-label">Self-Check Exercise</div>
+          <div class="exercise-title">Anti-Pattern Audit</div>
+        </div>
+      </div>
+      <div class="exercise-meta">
+        <span>&#9202; 10 minutes</span>
+        <span>&#127919; Individual then team</span>
+        <span>&#128196; Artifact: Risk log entry</span>
+      </div>
+      <ol class="exercise-steps">
+        <li>Open your deployment artifact from the earlier exercise. Read through the 5 anti-patterns above one more time.</li>
+        <li>For each anti-pattern, honestly assess: does your artifact have this risk? Write "YES," "PARTIAL," or "NO" next to each.</li>
+        <li>For every "YES" or "PARTIAL," write a one-sentence remediation plan. Example: "Hardcoded path on line 14 &mdash; will replace with environment variable <code class="font-mono-sm">DATA_PATH</code>."</li>
+        <li>Share your top risk with your team during wrap-up. If you claim zero risks, your team should challenge you &mdash; every first deployment has at least one.</li>
+      </ol>
+    </div>
+
+    <div class="checkpoint reveal-up">
+      <div class="checkpoint-header">
+        <span class="checkpoint-icon">&#9989;</span>
+        <span class="checkpoint-label">Knowledge Check</span>
+      </div>
+      <div class="checkpoint-question">A teammate says: "Our system is fine &mdash; the developer who built it always handles deployments and can fix any issue." Which anti-pattern does this represent?</div>
+      <ul class="checkpoint-options">
+        <li>A) Hardcoded paths</li>
+        <li>B) No health check</li>
+        <li>C) "The developer is the runbook" &mdash; single-person knowledge dependency</li>
+        <li>D) Secrets in the image</li>
+      </ul>
+      <details>
+        <summary>Reveal Answer</summary>
+        <div class="checkpoint-answer"><strong>C) "The developer is the runbook."</strong> If only one person can deploy, diagnose, and fix the system, then when that person is unavailable (vacation, sick, leaves the project), the system is unoperatable. Production knowledge must live in documents (runbooks, playbooks), not in someone's head. This is one of the most common and most dangerous anti-patterns in production systems.</div>
+      </details>
+    </div>
+
+    <details class="instructor-note">
+      <summary>Instructor Note: Anti-Pattern Check</summary>
+      <div class="instructor-content">
+        <p>During wrap-up, ask each team: "Read me your top anti-pattern risk." If they say "none," push back. Every first deployment has at least one. The point is not perfection &mdash; it is awareness. A team that knows their risks is safer than a team that claims to have none.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 10: Operating Model
+       ══════════════════════════════════════════════ -->
+  <section id="model">
+    <h2><span class="section-number">10</span> Operating Model</h2>
+
+    <p class="reveal-fade">Notice something different this week? The instructor talks for 15 minutes, not 45. That is intentional. In production week, the team that waits for instructions is the team that ships late. Here is how your time breaks down today.</p>
+
+    <div class="model-grid model-grid--4col reveal-stagger">
+      <div class="model-card">
+        <div class="model-pct">10%</div>
+        <div class="model-role">Lecturer sets direction</div>
+        <div class="model-desc">Plenary sessions</div>
+        <div class="model-bar"><div class="model-bar-fill"></div></div>
+      </div>
+      <div class="model-card">
+        <div class="model-pct">70%</div>
+        <div class="model-role">AI Tutor teaches</div>
+        <div class="model-desc">Individual + team work</div>
+        <div class="model-bar"><div class="model-bar-fill"></div></div>
+      </div>
+      <div class="model-card">
+        <div class="model-pct">15%</div>
+        <div class="model-role">Peers validate</div>
+        <div class="model-desc">Cross-role coordination</div>
+        <div class="model-bar"><div class="model-bar-fill"></div></div>
+      </div>
+      <div class="model-card">
+        <div class="model-pct">5%</div>
+        <div class="model-role">Mentor catches gaps</div>
+        <div class="model-desc">Chat + office hours</div>
+        <div class="model-bar"><div class="model-bar-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="warning-box reveal-up">
+      <div class="box-label">Team Coordination Is EXPECTED Now</div>
+      <p class="m-0i">Unlike earlier weeks where individual work was the primary mode, deployment requires <strong>active coordination</strong>. AI-SE cannot write the Dockerfile without knowing FDE's dependencies. AI-DA cannot configure alerts without knowing AI-SE's log format. AI-PM's go-live checklist needs input from every role. If your team is working in silence, something is wrong. Talk to each other. Share interfaces. Resolve conflicts now, not in production.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 11: Commercial Framing
+       ══════════════════════════════════════════════ -->
+  <section id="commercial">
+    <h2><span class="section-number">11</span> Commercial Framing</h2>
+
+    <p class="reveal-fade">A deployment is not a technical event &mdash; it is a commercial event. The Dockerfile you write today is not infrastructure. It is the foundation of a managed services contract that could generate recurring revenue for years.</p>
+
+    <div class="info-box reveal-up">
+      <div class="box-label">Consulting Context: Why Deployment Rigor = Revenue</div>
+      <p class="mb-075">In consulting, deployment is a <strong>commercial milestone</strong> &mdash; the moment billing shifts from "build" to "run." A smooth deployment builds trust: <em>"They shipped on time, it worked on day one."</em> That trust funds Phase 2.</p>
+      <p class="m-0i">Every item on the go-live checklist, every line in the runbook, every alert in the dashboard &mdash; these are the foundation of a <strong>managed services contract</strong> that generates recurring revenue. The Dockerfile you write today is a commercial asset.</p>
+    </div>
+
+    <h3>Deployment as Maturity Progression</h3>
+    <p>When you talk to a CIO, don't say "we're deploying your AI system." Say "we're moving you from AI-Enabled to AI-Native." Here's the maturity continuum &mdash; and today's work is the critical step:</p>
+    <div class="maturity-deploy reveal-up">
+      <div class="md-stage">
+        <div class="md-label">AI-Ready</div>
+        <div class="md-title">Infrastructure Done</div>
+        <div class="md-desc">Cloud/on-prem ready. Budget approved. Exec sponsor. But no production AI yet. <strong>Weeks 1&ndash;3 of this course.</strong></div>
+      </div>
+      <div class="md-stage">
+        <div class="md-label">AI-Enabled</div>
+        <div class="md-title">First System Live</div>
+        <div class="md-desc">One use case in production. Measurable ROI. Human oversight active. <strong>Today &mdash; Day 21.</strong> Your deployment artifact makes this real.</div>
+      </div>
+      <div class="md-stage">
+        <div class="md-label">AI-Native</div>
+        <div class="md-title">AI Embedded in Operations</div>
+        <div class="md-desc">Multiple agents, autonomous workflows, continuous optimization. <strong>Phase 2+ &mdash; where managed services contracts live.</strong></div>
+      </div>
+    </div>
+    <div class="info-box reveal-up">
+      <div class="box-label">The Value Proposition You're Building Today</div>
+      <p class="m-0i">Kyndryl's agentic AI value rests on four pillars: <strong>Unified Platform</strong> (one framework, not 12 point solutions), <strong>Optimized Task Management</strong> (right model at right cost), <strong>Centralized Coordination</strong> (7 roles, 1 deployment pipeline), and <strong>Cost-Aware Execution</strong> (Phase 1 at &euro;200K, not &euro;555K). Your deployment artifacts today prove all four to the client. A smooth go-live is the most powerful sales pitch you'll ever make.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 12: Takeaways
+       ══════════════════════════════════════════════ -->
+  <section id="takeaways">
+    <h2><span class="section-number">12</span> Takeaways</h2>
+
+    <p class="reveal-fade">You just completed the hardest transition in the AI project lifecycle: from "works on my laptop" to "ready for production." Here is what you should carry forward.</p>
+
+    <div class="step-guide reveal-up">
+      <div class="step-guide-item done">
+        <div class="step-guide-title">Understood the Agent Lifecycle</div>
+        <div class="step-guide-desc">Six stages from Design to Retire &mdash; you have lived through five and deployed the sixth today.</div>
+      </div>
+      <div class="step-guide-item done">
+        <div class="step-guide-title">Identified the Deployment Gap</div>
+        <div class="step-guide-desc">Eight differences between "works on my machine" and "runs in production" &mdash; each one requiring specific engineering work.</div>
+      </div>
+      <div class="step-guide-item done">
+        <div class="step-guide-title">Mastered Four Core Concepts</div>
+        <div class="step-guide-desc">Docker containerization, CI/CD pipelines, blue-green deployment, and runbooks &mdash; the minimum vocabulary for production work.</div>
+      </div>
+      <div class="step-guide-item done">
+        <div class="step-guide-title">Built Your Deployment Artifact</div>
+        <div class="step-guide-desc">Role-specific deliverable with documented dependencies, validated against anti-patterns, reviewed by a peer.</div>
+      </div>
+      <div class="step-guide-item active">
+        <div class="step-guide-title">Tomorrow: Stress Test Everything</div>
+        <div class="step-guide-desc">Day 22 is the incident response drill. Your runbook, dashboard, and rollback plan will be tested under pressure.</div>
+      </div>
+    </div>
+
+    <ul class="takeaway-list reveal-stagger">
+      <li>
+        <span class="takeaway-icon">&#9889;</span>
+        <span class="takeaway-text"><strong>The Agent Lifecycle is real.</strong> DESIGN, BIRTH, OPERATE, OBSERVE, CORRECT, RETIRE &mdash; you have lived through five stages. Today you proved the lifecycle works by deploying what you built.</span>
+      </li>
+      <li>
+        <span class="takeaway-icon">&#128230;</span>
+        <span class="takeaway-text"><strong>Containers eliminate "works on my machine."</strong> Docker packages your app, its dependencies, and its runtime into one artifact. Same image, same behavior, every time.</span>
+      </li>
+      <li>
+        <span class="takeaway-icon">&#128736;</span>
+        <span class="takeaway-text"><strong>CI/CD is the gatekeeper.</strong> Automated pipelines run tests, evaluations, and security scans on every change. No manual deploy steps. No "I forgot to test."</span>
+      </li>
+      <li>
+        <span class="takeaway-icon">&#128220;</span>
+        <span class="takeaway-text"><strong>A runbook means anyone can operate it.</strong> If the knowledge lives only in the developer's head, you do not have a production system. You have a single point of failure.</span>
+      </li>
+      <li>
+        <span class="takeaway-icon">&#128274;</span>
+        <span class="takeaway-text"><strong>Deployment is a team sport.</strong> Seven roles, seven artifacts, dozens of dependencies. Coordination is not optional &mdash; it is the core skill of Week 6.</span>
+      </li>
+      <li>
+        <span class="takeaway-icon">&#128176;</span>
+        <span class="takeaway-text"><strong>Deployment rigor is commercial value.</strong> A smooth go-live builds client trust. Client trust funds Phase 2. The runbook and dashboard are not overhead &mdash; they are recurring revenue enablers.</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 10: Next Preview — Day 22
+       ══════════════════════════════════════════════ -->
+  <div class="next-preview reveal-up">
+    <div class="next-icon">&#9654;</div>
+    <div>
+      <div class="next-label">Up Next &mdash; Day 22</div>
+      <div class="next-title">Day 1 in Production &mdash; Incident Response Drill</div>
+      <p class="next-desc">Tomorrow is the production drill. We simulate: deploy, break, diagnose, fix, roll back. Your runbook will be tested. Your dashboard will be tested. Your rollback plan will be tested. Everything you built today gets stress-tested tomorrow. Come ready.</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer>
+  <p>AI Academy 2026 &mdash; Day 21 &bull; Monday, March 9, 2026 &bull; Deployment &mdash; From &lsquo;It Works on My Machine&rsquo; to Production</p>
+  <p class="is-485">Week 6, Day 1 &bull; Instructor: Your Lecturer</p>
+</footer>
+
+<!-- ── Back to Top ── -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">&#8593;</button>
+
+<!-- ── JavaScript ── -->
+<script>
+(function() {
+  'use strict';
+
+  /* Theme toggle */
+  var html = document.documentElement;
+  var lightBtn = document.getElementById('theme-light');
+  var darkBtn = document.getElementById('theme-dark');
+  var isInIframe = window !== window.parent;
+  if (isInIframe) html.classList.add('in-iframe');
+  setTheme(localStorage.getItem('theme') || 'dark');
+  function setTheme(t) {
+    html.setAttribute('data-theme', t);
+    if (!isInIframe) localStorage.setItem('theme', t);
+    if (t === 'light') { lightBtn.classList.add('active'); darkBtn.classList.remove('active'); }
+    else { darkBtn.classList.add('active'); lightBtn.classList.remove('active'); }
+  }
+  lightBtn.addEventListener('click', function() { setTheme('light'); });
+  darkBtn.addEventListener('click', function() { setTheme('dark'); });
+  if (isInIframe) {
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'theme-change') setTheme(e.data.theme);
+    });
+  }
+
+  /* Smooth scroll for nav links */
+  document.querySelectorAll('nav .nav-links a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var href = this.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        var target = document.querySelector(href);
+        if (target) {
+          var offset = 72;
+          var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+          window.scrollTo({ top: top, behavior: 'smooth' });
+        }
+      }
+    });
+  });
+
+  /* Active section tracking */
+  var sections = document.querySelectorAll('section[id]');
+  var navLinks = document.querySelectorAll('nav .nav-links a');
+  function updateActiveNav() {
+    var scrollPos = window.scrollY + 100;
+    sections.forEach(function(section) {
+      var top = section.offsetTop;
+      var height = section.offsetHeight;
+      var id = section.getAttribute('id');
+      if (scrollPos >= top && scrollPos < top + height) {
+        navLinks.forEach(function(link) {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + id) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+
+  /* Back to Top */
+  var backToTop = document.getElementById('backToTop');
+  function handleScroll() {
+    if (window.scrollY > 400) {
+      backToTop.classList.add('visible');
+    } else {
+      backToTop.classList.remove('visible');
+    }
+  }
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  backToTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* Deep Dive Toggle */
+  window.toggleDeepDive = function(btn) {
+    var content = btn.nextElementSibling;
+    btn.classList.toggle('active');
+    content.classList.toggle('show');
+  };
+
+  /* Instructor mode and section progress */
+  (function() { var p = new URLSearchParams(window.location.search); if (p.get('mode') === 'instructor') document.body.classList.add('instructor-mode'); })();
+  (function() { var dots = document.querySelectorAll('.section-progress .progress-dot'); if (!dots.length) return; var ts = []; dots.forEach(function(d) { var id = d.getAttribute('data-section'); if (id) { var el = document.getElementById(id); if (el) ts.push({dot:d,el:el}); } }); function up() { var s = window.scrollY + window.innerHeight*0.4; ts.forEach(function(i) { var t=i.el.offsetTop, b=t+i.el.offsetHeight; if(s>=b){i.dot.classList.add('completed');i.dot.classList.remove('active');}else if(s>=t){i.dot.classList.add('active');i.dot.classList.remove('completed');}else{i.dot.classList.remove('active','completed');}}); } window.addEventListener('scroll',up); up(); })();
+
+  /* Copy code functionality */
+  document.querySelectorAll('.code-block').forEach(function(block) {
+    var header = block.querySelector('.code-header');
+    if (!header) return;
+    var copyBtn = document.createElement('button');
+    copyBtn.textContent = 'Copy';
+    copyBtn.style.cssText = 'margin-left:auto;background:none;border:1px solid var(--border-color);color:var(--text-muted);padding:3px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;font-family:var(--font-mono);';
+    copyBtn.addEventListener('click', function() {
+      var code = block.querySelector('.code-body pre') || block.querySelector('.code-body');
+      if (code) {
+        var text = code.innerText || code.textContent;
+        navigator.clipboard.writeText(text).then(function() {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(function() { copyBtn.textContent = 'Copy'; }, 2000);
+        });
+      }
+    });
+    header.appendChild(copyBtn);
+  });
+
+  /* Scroll Reveal — IntersectionObserver */
+  (function() {
+    var reveals = document.querySelectorAll('.reveal, .reveal-fade, .reveal-up, .reveal-left, .reveal-right, .reveal-scale, .reveal-stagger');
+    if (!reveals.length) return;
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function(el) { observer.observe(el); });
+  })();
+
+  /* Smooth Collapsible Toggle */
+  document.querySelectorAll('.smooth-collapse-toggle').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var content = btn.nextElementSibling;
+      if (!content || !content.classList.contains('smooth-collapse')) return;
+      var isOpen = content.classList.contains('is-open');
+      if (isOpen) {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        requestAnimationFrame(function() {
+          content.style.maxHeight = '0';
+        });
+        content.classList.remove('is-open');
+        btn.classList.remove('is-open');
+      } else {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        content.classList.add('is-open');
+        btn.classList.add('is-open');
+        content.addEventListener('transitionend', function handler() {
+          if (content.classList.contains('is-open')) content.style.maxHeight = 'none';
+          content.removeEventListener('transitionend', handler);
+        });
+      }
+    });
+  });
+
+})();
+</script>
+
+
+    <!-- AI Mentor Widget — change data-role per student role: FDE, AI-SE, AI-DS, AI-DA, AI-PM, AI-FE, AI-SEC -->
+    <script>
+    (function () {
+        var VALID_ROLES = ['FDE', 'AI-SE', 'AI-DS', 'AI-DA', 'AI-PM', 'AI-FE', 'AI-SEC', 'AI-DX'];
+        var role = 'FDE';
+        try {
+            var pageRole = (localStorage.getItem('aa-role') || '').toUpperCase();
+            if (VALID_ROLES.indexOf(pageRole) !== -1) {
+                role = pageRole;
+                localStorage.setItem('mentor-widget-selected-role', role);
+            }
+        } catch (e) {}
+
+        var s = document.createElement('script');
+        s.src = '/js/mentor-widget.js';
+        s.setAttribute('data-role', role);
+        s.setAttribute('data-lesson', 'Day 21 - Deployment');
+        s.setAttribute('data-day', '21');
+        document.body.appendChild(s);
+    })();
+    </script>
+    <script>
+    // ── Role Filter ──────────────────────────────────────────────────────
+    (function () {
+        var stored = localStorage.getItem('aa-role') || 'all';
+        var btns = document.querySelectorAll('.role-btn');
+        var sections = document.querySelectorAll('[data-role-section]');
+
+        function applyRole(role) {
+            btns.forEach(function (b) {
+                b.classList.toggle('active', b.dataset.role === role);
+            });
+            sections.forEach(function (el) {
+                if (role === 'all') {
+                    el.classList.remove('role-hidden');
+                } else {
+                    var roles = el.dataset.roleSection.split(',');
+                    el.classList.toggle('role-hidden', roles.indexOf(role) === -1);
+                }
+            });
+            localStorage.setItem('aa-role', role);
+            if (role !== 'all') {
+                localStorage.setItem('mentor-widget-selected-role', role);
+            }
+        }
+
+        btns.forEach(function (btn) {
+            btn.addEventListener('click', function () { applyRole(btn.dataset.role); });
+        });
+
+        applyRole(stored);
+    })();
+    </script>
+</body>
+</html>

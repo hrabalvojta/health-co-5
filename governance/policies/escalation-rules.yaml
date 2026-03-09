@@ -1,0 +1,47 @@
+# Escalation Rules — EuroHealth AI Helpdesk
+# Owner: AI-SEC + FDE
+# Last reviewed: Week 4, Day 14
+# Purpose: Define when AI must hand off to a human agent
+
+policy:
+  id: escalation-001
+  name: Escalation Rules
+  version: "1.0"
+  status: active
+
+rules:
+  - rule_id: low-confidence-escalate
+    description: Escalate to human when AI confidence is below threshold
+    condition:
+      type: confidence_threshold
+      max_confidence: 0.40
+    action: escalate
+    log: true
+    escalation_target: L2_support
+    message: "I'm not confident I can answer this correctly. Let me connect you with a human support agent."
+
+  - rule_id: repeated-query-escalate
+    description: Escalate when user asks the same question 3+ times
+    condition:
+      type: repeat_count
+      threshold: 3
+      window_minutes: 10
+    action: escalate
+    log: true
+    escalation_target: L2_support
+    message: "It seems I'm not resolving your issue. Let me connect you with a specialist."
+
+  - rule_id: explicit-human-request
+    description: Immediately escalate when user asks for a human
+    condition:
+      type: keyword_match
+      patterns:
+        - talk to human
+        - speak to agent
+        - real person
+        - menschlicher agent  # German
+        - živý agent          # Czech
+    action: escalate
+    log: true
+    escalation_target: L1_support
+    message: "Connecting you with a human agent now. Please wait."

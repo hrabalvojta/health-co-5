@@ -1,0 +1,31 @@
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (review before committing)
+*.log
+logs/
+
+# Vector store local data
+chroma_db/
+*.faiss

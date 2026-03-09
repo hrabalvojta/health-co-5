@@ -1,0 +1,3368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <script src="/js/auth-guard.js"></script>
+    <meta name="course-day" content="18">
+    <script src="/js/unlock-guard.js"></script>
+    <noscript><meta http-equiv="refresh" content="0;url=/login"></noscript>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academy 2026 - Day 18: Break Your Own System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS CUSTOM PROPERTIES — DARK THEME (default)
+           ============================================ */
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f26;
+            --bg-tertiary: #242b35;
+            --bg-card: #1a1f26;
+            --bg-code: #0d1117;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2d3748;
+            --gradient-1: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --gradient-2: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+            --gradient-3: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        /* ============================================
+           LIGHT THEME OVERRIDES
+           ============================================ */
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-code: #1e293b;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        /* ============================================
+           RESET + BASE
+           ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 20, 25, 0.85);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+
+        [data-theme="light"] .nav {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            height: 60px;
+        }
+
+        .nav-brand {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-brand span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.4rem 0.75rem;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .theme-toggle { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 100px; padding: 0.3rem; margin-left: 0.5rem; }
+        .in-iframe .theme-toggle { display: none !important; }
+        .theme-toggle-btn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); }
+        .theme-toggle-btn.active { background: var(--accent-blue); color: white; }
+
+        /* ============================================
+           MAIN CONTENT
+           ============================================ */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            padding: 8rem 0 4rem;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1.25rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            letter-spacing: 0.02em;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.35rem);
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .time-box .icon {
+            font-size: 1rem;
+        }
+
+        .time-box strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* ============================================
+           SECTIONS
+           ============================================ */
+        .section {
+            padding: 4rem 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-1);
+            border-radius: var(--radius-md);
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        /* ============================================
+           INFO / WARNING / DANGER BOXES
+           ============================================ */
+        .info-box,
+        .warning-box,
+        .danger-box {
+            padding: 1.5rem 2rem;
+            border-radius: var(--radius-md);
+            margin: 1.5rem 0;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.08);
+            border-left: 4px solid var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 4px solid var(--accent-orange);
+            color: var(--text-primary);
+        }
+
+        .danger-box {
+            background: rgba(239, 68, 68, 0.08);
+            border-left: 4px solid var(--accent-red);
+            color: var(--text-primary);
+        }
+
+        .box-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box .box-title { color: var(--accent-blue); }
+        .warning-box .box-title { color: var(--accent-orange); }
+        .danger-box .box-title { color: var(--accent-red); }
+
+        /* ============================================
+           KEY MESSAGE
+           ============================================ */
+        .key-message {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .key-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+        }
+
+        .key-message .quote-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .key-message p {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.6;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .key-message .attribution {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ============================================
+           TREND CARDS
+           ============================================ */
+        .trend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .trend-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trend-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .trend-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .trend-card:nth-child(1)::before { background: var(--accent-blue); }
+        .trend-card:nth-child(2)::before { background: var(--accent-orange); }
+        .trend-card:nth-child(3)::before { background: var(--accent-purple); }
+
+        .trend-card .trend-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .trend-card:nth-child(1) .trend-number { background: var(--accent-blue); }
+        .trend-card:nth-child(2) .trend-number { background: var(--accent-orange); }
+        .trend-card:nth-child(3) .trend-number { background: var(--accent-purple); }
+
+        .trend-card .trend-date {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+            margin-left: 0.75rem;
+        }
+
+        .trend-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .trend-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .trend-card .trend-highlight {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .trend-card:nth-child(1) .trend-highlight {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+        .trend-card:nth-child(2) .trend-highlight {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-orange);
+        }
+        .trend-card:nth-child(3) .trend-highlight {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-purple);
+        }
+
+        /* ============================================
+           CLIENT BRIEF CARD
+           ============================================ */
+        .brief-card {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-green);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brief-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-2);
+        }
+
+        .brief-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brief-card-header .brief-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: var(--radius-md);
+            font-size: 1.5rem;
+        }
+
+        .brief-card-header h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .brief-card-header .brief-label {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .brief-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .brief-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+        }
+
+        .brief-field .field-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.5rem;
+        }
+
+        .brief-field .field-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .brief-field .field-value small {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .brief-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .brief-stat {
+            text-align: center;
+            padding: 1.25rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        .brief-stat .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            letter-spacing: -0.02em;
+        }
+
+        .brief-stat .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 0.25rem;
+        }
+
+        .brief-breakdown {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .breakdown-item {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .breakdown-item:nth-child(1) {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+        .breakdown-item:nth-child(2) {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-orange);
+        }
+        .breakdown-item:nth-child(3) {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+        .breakdown-item:nth-child(4) {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-purple);
+        }
+
+        .breakdown-item .pct {
+            font-size: 1.3rem;
+            font-weight: 800;
+            display: block;
+        }
+
+        .brief-success {
+            margin-top: 1.5rem;
+        }
+
+        .brief-success h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.75rem;
+        }
+
+        .brief-success ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .brief-success li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .brief-success li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .brief-constraints {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .brief-constraints h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.75rem;
+        }
+
+        .constraint-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .constraint-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .constraint-item .constraint-icon {
+            color: var(--accent-red);
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* ============================================
+           CODE BLOCK
+           ============================================ */
+        .code-block {
+            background: var(--bg-code);
+            border-radius: var(--radius-md);
+            margin: 1.5rem 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .code-header .code-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .code-header .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-header .code-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-header .code-dots span:nth-child(1) { background: #ef4444; }
+        .code-header .code-dots span:nth-child(2) { background: #f59e0b; }
+        .code-header .code-dots span:nth-child(3) { background: #10b981; }
+
+        .code-block pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+        }
+
+        .code-block code {
+            font-family: inherit;
+        }
+
+        .code-copy-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .code-copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+        }
+
+        /* ============================================
+           OPERATING MODEL VISUAL
+           ============================================ */
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin: 2rem 0;
+        }
+
+        .model-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .model-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .model-card .model-pct {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .model-card:nth-child(1) .model-pct { color: var(--accent-blue); }
+        .model-card:nth-child(2) .model-pct { color: var(--accent-green); }
+        .model-card:nth-child(3) .model-pct { color: var(--accent-purple); }
+        .model-card:nth-child(4) .model-pct { color: var(--accent-orange); }
+
+        .model-card .model-role {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+        }
+
+        .model-card .model-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .model-card .model-bar {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 1rem;
+            background: var(--bg-tertiary);
+            overflow: hidden;
+        }
+
+        .model-card .model-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+
+        .model-card:nth-child(1) .model-bar-fill { width: 10%; background: var(--accent-blue); }
+        .model-card:nth-child(2) .model-bar-fill { width: 60%; background: var(--accent-green); }
+        .model-card:nth-child(3) .model-bar-fill { width: 25%; background: var(--accent-purple); }
+        .model-card:nth-child(4) .model-bar-fill { width: 5%; background: var(--accent-orange); }
+
+        /* ============================================
+           PIPELINE / ROADMAP
+           ============================================ */
+        .pipeline-flow {
+            display: flex;
+            gap: 0;
+            margin: 2rem 0;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+
+        .pipeline-step {
+            flex: 1;
+            min-width: 180px;
+            position: relative;
+            text-align: center;
+        }
+
+        .pipeline-step .step-node {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1rem;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pipeline-step.active .step-node {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .pipeline-step .step-day {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .pipeline-step.active .step-day {
+            color: var(--accent-blue);
+        }
+
+        .pipeline-step .step-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .pipeline-step .step-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+
+        .pipeline-connector {
+            display: flex;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            padding: 0 0.25rem;
+        }
+
+        /* ============================================
+           DEEP DIVE (COLLAPSIBLE)
+           ============================================ */
+        .deep-dive {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .deep-dive-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s ease;
+        }
+
+        .deep-dive-toggle:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .deep-dive-toggle .toggle-icon {
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        .deep-dive.open .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .deep-dive-content {
+            display: none;
+            padding: 0 1.5rem 1.5rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .deep-dive.open .deep-dive-content {
+            display: block;
+        }
+
+        /* ============================================
+           NEXT PREVIEW
+           ============================================ */
+        .next-preview {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .next-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-3);
+        }
+
+        .next-preview .preview-badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-orange);
+            padding: 0.3rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .next-preview h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .next-preview p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* ============================================
+           TAKEAWAYS
+           ============================================ */
+        .takeaway-list {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0;
+        }
+
+        .takeaway-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .takeaway-list li:last-child {
+            border-bottom: none;
+        }
+
+        .takeaway-list .takeaway-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .takeaway-list .takeaway-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .takeaway-list .takeaway-text strong {
+            color: var(--text-primary);
+        }
+
+        /* ============================================
+           BACK TO TOP
+           ============================================ */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-1);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .footer .footer-brand {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        /* ============================================
+           ROLE TAGS
+           ============================================ */
+        .role-tag {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .role-fde { background: rgba(59, 130, 246, 0.1); color: var(--accent-blue); }
+        .role-aise { background: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+        .role-aids { background: rgba(139, 92, 246, 0.1); color: var(--accent-purple); }
+        .role-aida { background: rgba(6, 182, 212, 0.1); color: var(--accent-cyan); }
+        .role-aipm { background: rgba(245, 158, 11, 0.1); color: var(--accent-orange); }
+        .role-aife { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+        .role-aisec { background: rgba(239, 68, 68, 0.1); color: var(--accent-red); }
+
+        /* ============================================
+           ROLE TABLE (Day 18 addition)
+           ============================================ */
+        .role-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 2rem 0;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .role-table thead th {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.25rem;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .role-table tbody td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+
+        .role-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .role-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .role-table tbody td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .role-table tbody td:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+        }
+
+        /* ============================================
+           INTERACTIVE COMPONENTS
+           ============================================ */
+        .exercise-block { background: var(--bg-card); border: 2px solid var(--accent-green); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; position: relative; overflow: hidden; }
+        .exercise-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-2); }
+        .exercise-block .exercise-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .exercise-block .exercise-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm); font-size: 1.2rem; }
+        .exercise-block .exercise-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-green); }
+        .exercise-block .exercise-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .exercise-block .exercise-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .exercise-block .exercise-meta span { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.35rem; }
+        .exercise-block .exercise-steps { list-style: none; padding: 0; counter-reset: exercise-step; }
+        .exercise-block .exercise-steps li { counter-increment: exercise-step; position: relative; padding: 0.75rem 0 0.75rem 2.5rem; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.6; }
+        .exercise-block .exercise-steps li:last-child { border-bottom: none; }
+        .exercise-block .exercise-steps li::before { content: counter(exercise-step); position: absolute; left: 0; top: 0.75rem; width: 24px; height: 24px; background: var(--accent-green); color: #fff; border-radius: 50%; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .checkpoint { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; position: relative; overflow: hidden; }
+        .checkpoint::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-1); }
+        .checkpoint .checkpoint-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .checkpoint .checkpoint-icon { font-size: 1.2rem; }
+        .checkpoint .checkpoint-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-blue); }
+        .checkpoint .checkpoint-question { font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 1rem; line-height: 1.5; }
+        .checkpoint .checkpoint-options { list-style: none; padding: 0; margin-bottom: 1rem; }
+        .checkpoint .checkpoint-options li { padding: 0.6rem 1rem; margin-bottom: 0.5rem; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; color: var(--text-secondary); }
+        .checkpoint .checkpoint-options li:hover { border-color: var(--accent-blue); }
+        .checkpoint details { margin-top: 1rem; }
+        .checkpoint details summary { font-size: 0.85rem; font-weight: 600; color: var(--accent-blue); cursor: pointer; padding: 0.5rem 0; }
+        .checkpoint details .checkpoint-answer { padding: 1rem; background: rgba(59, 130, 246, 0.08); border-radius: var(--radius-sm); margin-top: 0.5rem; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .analogy-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; align-items: center; }
+        .analogy-box .analogy-left, .analogy-box .analogy-right { text-align: center; padding: 1.5rem; border-radius: var(--radius-md); }
+        .analogy-box .analogy-left { background: var(--bg-secondary); border: 1px solid var(--border); }
+        .analogy-box .analogy-right { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); }
+        .analogy-box .analogy-emoji { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+        .analogy-box .analogy-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .analogy-box .analogy-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+        .analogy-box .analogy-connector { font-size: 0.85rem; font-weight: 800; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0; }
+        .before-after .before-panel, .before-after .after-panel { padding: 1.5rem; border-radius: var(--radius-md); }
+        .before-after .before-panel { background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .before-after .after-panel { background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .before-after .panel-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+        .before-after .before-panel .panel-label { color: var(--accent-red); }
+        .before-after .after-panel .panel-label { color: var(--accent-green); }
+        .before-after .panel-content { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .scenario-box { background: var(--bg-card); border: 2px solid var(--accent-orange); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; position: relative; overflow: hidden; }
+        .scenario-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-3); }
+        .scenario-box .scenario-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .scenario-box .scenario-icon { font-size: 1.3rem; }
+        .scenario-box .scenario-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-orange); }
+        .scenario-box .scenario-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .scenario-box .scenario-section { padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-sm); margin-bottom: 0.75rem; }
+        .scenario-box .scenario-section:last-child { margin-bottom: 0; }
+        .scenario-box .scenario-section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.35rem; }
+        .scenario-box .scenario-section p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .step-guide { margin: 2rem 0; padding-left: 2rem; border-left: 3px solid var(--border); }
+        .step-guide .step-guide-item { position: relative; padding: 1rem 0 1.5rem 1.5rem; }
+        .step-guide .step-guide-item::before { content: ''; position: absolute; left: -2rem; top: 1.25rem; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-blue); border: 3px solid var(--bg-primary); transform: translateX(-50%); margin-left: -1.5px; }
+        .step-guide .step-guide-item.done::before { background: var(--accent-green); }
+        .step-guide .step-guide-item.active::before { background: var(--accent-blue); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); }
+        .step-guide .step-guide-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .step-guide .step-guide-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+        .quick-tip { display: flex; align-items: flex-start; gap: 0.75rem; background: rgba(139, 92, 246, 0.08); border-left: 4px solid var(--accent-purple); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin: 1.5rem 0; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+        .quick-tip .tip-icon { flex-shrink: 0; font-size: 1.1rem; margin-top: 1px; }
+        .quick-tip strong { color: var(--text-primary); }
+        .peer-activity { background: var(--bg-card); border: 2px dashed var(--accent-cyan); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; }
+        .peer-activity .peer-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .peer-activity .peer-icon { font-size: 1.3rem; }
+        .peer-activity .peer-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-cyan); }
+        .peer-activity .peer-title { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .peer-activity .peer-format { display: inline-block; padding: 0.2rem 0.6rem; background: rgba(6, 182, 212, 0.1); border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; color: var(--accent-cyan); margin-bottom: 1rem; }
+        .peer-activity .peer-instructions { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; }
+        .concept-diagram { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; }
+        .concept-diagram .diagram-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 1.5rem; text-align: center; }
+        .concept-diagram .diagram-flow { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        .concept-diagram .diagram-node { background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.25rem; text-align: center; min-width: 120px; }
+        .concept-diagram .diagram-node.highlight { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.1); }
+        .concept-diagram .diagram-node .node-icon { font-size: 1.5rem; margin-bottom: 0.35rem; display: block; }
+        .concept-diagram .diagram-node .node-label { font-size: 0.8rem; font-weight: 700; color: var(--text-primary); }
+        .concept-diagram .diagram-node .node-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+        .concept-diagram .diagram-arrow { color: var(--text-muted); font-size: 1.2rem; flex-shrink: 0; }
+        .section-progress { display: flex; justify-content: center; gap: 0.5rem; margin: 1.5rem 0; flex-wrap: wrap; }
+        .section-progress .progress-dot { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-tertiary); border: 2px solid var(--border); transition: all 0.3s ease; cursor: default; }
+        .section-progress .progress-dot.active { background: var(--accent-blue); border-color: var(--accent-blue); }
+        .section-progress .progress-dot.completed { background: var(--accent-green); border-color: var(--accent-green); }
+        .section-progress .progress-dot .dot-tooltip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--bg-card); border: 1px solid var(--border); padding: 0.35rem 0.65rem; border-radius: var(--radius-sm); font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; box-shadow: var(--shadow-sm); }
+        .section-progress .progress-dot:hover .dot-tooltip { opacity: 1; }
+        .instructor-note { border: 2px dashed var(--accent-purple); border-radius: var(--radius-md); margin: 1.5rem 0; background: rgba(139, 92, 246, 0.05); }
+        .instructor-note summary { padding: 1rem 1.5rem; font-size: 0.85rem; font-weight: 600; color: var(--accent-purple); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+        .instructor-note summary::-webkit-details-marker { display: none; }
+        .instructor-note summary::before { content: '\01F393'; }
+        .instructor-note summary::after { content: '\25B8'; margin-left: auto; transition: transform 0.2s; }
+        .instructor-note[open] summary::after { transform: rotate(90deg); }
+        .instructor-note .instructor-content { padding: 0 1.5rem 1.5rem; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; }
+        body:not(.instructor-mode) .instructor-note { display: none; }
+        body.instructor-mode .instructor-note { display: block; }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .nav-inner {
+                padding: 0 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .main {
+                padding: 0 1rem;
+            }
+
+            .hero {
+                padding: 6rem 0 2.5rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-meta {
+                gap: 0.75rem;
+            }
+
+            .time-box {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.8rem;
+            }
+
+            .trend-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .brief-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .brief-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .model-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pipeline-flow {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .pipeline-connector {
+                justify-content: center;
+                transform: rotate(90deg);
+                padding: 0.25rem 0;
+            }
+
+            .pipeline-step .step-node {
+                margin: 0;
+            }
+
+            .section-header h2 {
+                font-size: 1.3rem;
+            }
+
+            .brief-card {
+                padding: 1.5rem;
+            }
+
+            .key-message {
+                padding: 1.5rem;
+            }
+
+            .key-message p {
+                font-size: 1.1rem;
+            }
+
+            .constraint-list {
+                grid-template-columns: 1fr;
+            }
+
+            .code-block pre {
+                font-size: 0.75rem;
+                padding: 1rem;
+            }
+
+            .next-preview {
+                padding: 1.5rem;
+            }
+
+            .role-table {
+                font-size: 0.85rem;
+            }
+
+            .role-table thead th,
+            .role-table tbody td {
+                padding: 0.75rem;
+            }
+
+            .analogy-box { grid-template-columns: 1fr; text-align: center; }
+            .analogy-box .analogy-connector { padding: 0.5rem 0; }
+            .before-after { grid-template-columns: 1fr; }
+            .exercise-block { padding: 1.5rem; }
+            .concept-diagram .diagram-flow { flex-direction: column; }
+            .concept-diagram .diagram-arrow { transform: rotate(90deg); }
+        }
+
+        @media (max-width: 480px) {
+            .brief-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .breakdown-item {
+                min-width: 70px;
+                padding: 0.5rem;
+                font-size: 0.75rem;
+            }
+
+            .breakdown-item .pct {
+                font-size: 1rem;
+            }
+        }
+
+        /* ============================================
+           IFRAME DETECTION
+           ============================================ */
+        body.in-iframe .theme-toggle {
+            display: none;
+        }
+
+        body.in-iframe .nav {
+            position: static;
+        }
+
+        body.in-iframe .hero {
+            padding-top: 2rem;
+        }
+
+        /* ============================================
+           PRINT STYLES
+           ============================================ */
+        @media print {
+            .nav, .theme-toggle, .back-to-top { display: none !important; }
+            .hero { padding-top: 2rem; }
+            .section { page-break-inside: avoid; }
+            body { background: #fff; color: #000; }
+        }
+        .dashboard-back { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--accent-blue, #3b82f6); background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); text-decoration: none; transition: all 0.2s; flex-shrink: 0; }
+        .dashboard-back:hover { background: rgba(59,130,246,0.2); }
+    
+        /* ── Utility classes ─────────────────────────────────────── */
+        .clr-primary { color: var(--text-primary); }
+        .clr-secondary { color: var(--text-secondary); }
+        .clr-muted { color: var(--text-muted); }
+        .clr-green { color: var(--accent-green); }
+        .clr-red { color: var(--accent-red); }
+        .clr-blue { color: var(--accent-blue); }
+        .clr-purple { color: var(--accent-purple); }
+        .clr-orange { color: var(--accent-orange); }
+        .clr-cyan { color: var(--accent-cyan); }
+        .mt-0 { margin-top: 0; }
+        .mt-05 { margin-top: 0.5rem; }
+        .mt-075 { margin-top: 0.75rem; }
+        .mt-1 { margin-top: 1rem; }
+        .mt-15 { margin-top: 1.5rem; }
+        .mt-2 { margin-top: 2rem; }
+        .mb-0 { margin-bottom: 0; }
+        .mb-035 { margin-bottom: 0.35rem; }
+        .mb-05 { margin-bottom: 0.5rem; }
+        .mb-075 { margin-bottom: 0.75rem; }
+        .mb-1 { margin-bottom: 1rem; }
+        .mb-15 { margin-bottom: 1.5rem; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .flex-center { display: flex; align-items: center; }
+        .fs-085 { font-size: 0.85rem; }
+        .section-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .hero-subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1.05rem; }
+        .hero-subtitle-lg { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 500; }
+        .card-body-text { margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        .clr-primary-lg { color: var(--text-primary); font-size: 1.05rem; }
+        .resource-item { padding: .4rem 0; border-bottom: 1px dashed var(--border); color: var(--text-secondary); }
+        .py-03 { padding: 0.3rem 0; }
+        .bdr-green { border-color: var(--accent-green); }
+        .bdr-blue { border-color: var(--accent-blue); }
+        .bdr-purple { border-color: var(--accent-purple); }
+        .bt-green { border-top: 3px solid var(--accent-green); }
+        .bt-purple { border-top: 3px solid var(--accent-purple); }
+        .bg-orange { background: var(--accent-orange); }
+        .bg-green-subtle { background: rgba(16, 185, 129, 0.1); }
+
+    
+        /* ── Auto-extracted inline styles ──────────────────── */
+        .sub-list { margin-top: 0.75rem; padding-left: 1.25rem; color: var(--text-secondary); }
+        .is-445 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.5rem; }
+        .is-446 { background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.15); border-radius: var(--radius-md); padding: 1.5rem; }
+        .is-447 { font-weight: 700; font-size: 0.85rem; color: var(--accent-red); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+        .pl-list-095 { padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.95rem; }
+        .is-448 { background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.15); border-radius: var(--radius-md); padding: 1.5rem; }
+        .is-449 { font-weight: 700; font-size: 0.85rem; color: var(--accent-green); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+        .is-450 { margin-top: 1.25rem; }
+        .is-451 { border-left-width: 4px; }
+        .is-436 { color: var(--text-secondary); margin: 1.5rem 0; font-size: 1.05rem; }
+        .is-452 { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.75rem; margin-top: 2rem; }
+        .is-453 { padding-left: 1.25rem; margin-top: 0.75rem; color: var(--text-secondary); }
+        .is-454 { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1rem; margin-top: 2rem; }
+        .is-455 { color: var(--text-muted); margin: 0 0.5rem; }
+        .is-456 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0; }
+        .is-457 { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem; }
+        .is-458 { font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+        .is-459 { background: var(--bg-secondary); border: 1px solid var(--accent-blue); border-radius: var(--radius-md); padding: 1.5rem; }
+        .is-460 { font-weight: 700; font-size: 0.85rem; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+        .subtitle-2 { color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.05rem; }
+
+    
+
+        
+
+        /* ── AI Academy Ops Playbook ─────────────────── */
+        #ai-academy-ops-playbook {
+            margin-top: 1.25rem;
+        }
+        #ai-academy-ops-playbook > p {
+            color: var(--text-secondary, #cbd5e1);
+            max-width: 80ch;
+        }
+        #ai-academy-ops-playbook .ops-playbook-focus {
+            margin-top: 0.45rem;
+            padding: 0.55rem 0.75rem;
+            border-left: 3px solid var(--accent-blue, #3b82f6);
+            border-radius: 8px;
+            background: rgba(59,130,246,0.10);
+            color: var(--text-primary, #e2e8f0);
+        }
+        #ai-academy-ops-playbook .ops-playbook-focus strong {
+            color: var(--accent-blue, #60a5fa);
+        }
+        #ai-academy-ops-playbook .ops-playbook-grid {
+            display: grid;
+            gap: 0.9rem;
+            margin-top: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+        #ai-academy-ops-playbook .ops-playbook-card {
+            padding: 0.95rem;
+            border: 1px solid var(--border, rgba(255,255,255,0.2));
+            border-radius: 10px;
+            background: var(--bg-secondary, rgba(255,255,255,0.03));
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        #ai-academy-ops-playbook .ops-playbook-card:hover {
+            border-color: var(--accent-blue, #3b82f6);
+            transform: translateY(-1px);
+        }
+        #ai-academy-ops-playbook .ops-playbook-card h3 {
+            margin: 0 0 0.45rem 0;
+            font-size: 1rem;
+            line-height: 1.35;
+            color: var(--text-primary, #f8fafc);
+        }
+        #ai-academy-ops-playbook .ops-playbook-card ul {
+            margin: 0;
+            padding-left: 1.2rem;
+            line-height: 1.75;
+            color: var(--text-secondary, #cbd5e1);
+        }
+        #ai-academy-ops-playbook .ops-playbook-card li + li {
+            margin-top: 0.3rem;
+        }
+        #ai-academy-ops-playbook code {
+            background: var(--bg-tertiary, rgba(15,23,42,0.35));
+            border: 1px solid var(--border, rgba(255,255,255,0.2));
+            border-radius: 4px;
+            padding: 1px 5px;
+            color: var(--accent-cyan, #67e8f9);
+            font-size: 0.88em;
+        }
+
+        /* ── Role Filter Bar ─────────────────── */
+        .role-filter-bar {
+            position: sticky;
+            top: 56px;
+            z-index: 90;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 0.45rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .role-filter-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .role-btn {
+            padding: 0.18rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .role-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .role-btn.active { background: var(--accent-blue); color: white; border-color: var(--accent-blue); }
+        .role-hidden { display: none !important; }
+
+        /* ── Ops Playbook Collapsible ─────────────────── */
+        .ops-playbook-collapsible {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md, 12px);
+            background: var(--bg-secondary);
+            margin: 1.25rem 0;
+        }
+        .ops-playbook-collapsible > summary {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.7rem 1rem;
+            cursor: pointer;
+            list-style: none;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            user-select: none;
+        }
+        .ops-playbook-collapsible > summary::-webkit-details-marker { display: none; }
+        .ops-playbook-collapsible > summary::before {
+            content: '▶';
+            font-size: 0.6rem;
+            transition: transform 0.2s;
+            color: var(--accent-blue);
+            flex-shrink: 0;
+        }
+        .ops-playbook-collapsible[open] > summary::before { transform: rotate(90deg); }
+        .ops-summary-label {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
+        .ops-summary-focus {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+        .ops-playbook-inner {
+            padding: 0 1rem 1rem;
+        }
+        .hero-day-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.4); color: #0ea5e9; padding: 0.2rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.75rem; }
+
+        /* ============================================
+           VISUAL REDESIGN — GLITCH & WAR ROOM
+           ============================================ */
+
+        /* Syne for big headings */
+        .hero h1, .section-header h2 {
+            font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Glitch text effect */
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ef4444;
+            clip-path: inset(0 0 65% 0);
+            animation: glitch-top 2.5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: 2px 0 #3b82f6;
+            clip-path: inset(35% 0 0 0);
+            animation: glitch-bottom 3s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-top {
+            0%, 90%, 100% { clip-path: inset(0 0 65% 0); transform: translate(0); }
+            92% { clip-path: inset(10% 0 55% 0); transform: translate(-3px, 1px); }
+            94% { clip-path: inset(20% 0 45% 0); transform: translate(3px, -1px); }
+            96% { clip-path: inset(5% 0 60% 0); transform: translate(-2px, 0); }
+        }
+        @keyframes glitch-bottom {
+            0%, 88%, 100% { clip-path: inset(35% 0 0 0); transform: translate(0); }
+            90% { clip-path: inset(40% 0 0 0); transform: translate(2px, 1px); }
+            93% { clip-path: inset(50% 0 0 0); transform: translate(-3px, -1px); }
+            96% { clip-path: inset(30% 0 0 0); transform: translate(1px, 0); }
+        }
+
+        /* Animated hero background */
+        .hero {
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(239,68,68,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(245,158,11,0.06) 0%, transparent 50%);
+            animation: hero-bg-shift 8s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+        .hero > * { position: relative; z-index: 1; }
+        @keyframes hero-bg-shift {
+            0% { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Grid background overlay */
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            animation: grid-scroll 20s linear infinite;
+        }
+        @keyframes grid-scroll {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        /* Scroll reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Visual section dividers */
+        .visual-divider {
+            height: 4px;
+            margin: 0;
+            border: none;
+            border-radius: 2px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                var(--accent-red) 15%,
+                var(--accent-orange) 35%,
+                var(--accent-blue) 65%,
+                var(--accent-purple) 85%,
+                transparent 100%);
+            opacity: 0.4;
+        }
+
+        /* SVG illustration containers */
+        .svg-illustration {
+            width: 100%;
+            max-width: 900px;
+            margin: 2.5rem auto;
+            display: block;
+        }
+        .svg-illustration svg {
+            width: 100%;
+            height: auto;
+        }
+
+        /* Animated stat counters */
+        .stat-counter {
+            font-variant-numeric: tabular-nums;
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* Glow card effect */
+        .glow-card {
+            position: relative;
+        }
+        .glow-card::after {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px; right: -1px; bottom: -1px;
+            border-radius: inherit;
+            background: conic-gradient(from var(--glow-angle, 0deg),
+                transparent 0deg,
+                var(--glow-color, var(--accent-blue)) 30deg,
+                transparent 60deg);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .glow-card:hover::after {
+            opacity: 0.6;
+            animation: glow-spin 4s linear infinite;
+        }
+        @keyframes glow-spin {
+            0% { --glow-angle: 0deg; }
+            100% { --glow-angle: 360deg; }
+        }
+        @property --glow-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        /* Enhanced trend cards with animated borders */
+        .trend-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .trend-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        }
+
+        /* Pulsing danger accent */
+        .danger-pulse {
+            animation: danger-pulse-anim 2s ease-in-out infinite;
+        }
+        @keyframes danger-pulse-anim {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
+            50% { box-shadow: 0 0 20px 5px rgba(239,68,68,0.15); }
+        }
+
+        /* Mind map / flow diagram styles */
+        .mindmap-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2.5rem 0;
+            overflow-x: auto;
+        }
+        .mindmap-title {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Level pyramid */
+        .level-pyramid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 2.5rem 0;
+        }
+        .level-pyramid .pyramid-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            max-width: 700px;
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: default;
+        }
+        .level-pyramid .pyramid-row:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-lg);
+        }
+        .level-pyramid .pyramid-row:nth-child(1) { max-width: 420px; border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.05); }
+        .level-pyramid .pyramid-row:nth-child(2) { max-width: 520px; border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+        .level-pyramid .pyramid-row:nth-child(3) { max-width: 620px; border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.05); }
+        .level-pyramid .pyramid-row:nth-child(4) { max-width: 720px; border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.05); }
+        .pyramid-level-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            width: 48px;
+            text-align: center;
+        }
+        .level-pyramid .pyramid-row:nth-child(1) .pyramid-level-num { color: var(--accent-red); }
+        .level-pyramid .pyramid-row:nth-child(2) .pyramid-level-num { color: var(--accent-orange); }
+        .level-pyramid .pyramid-row:nth-child(3) .pyramid-level-num { color: var(--accent-blue); }
+        .level-pyramid .pyramid-row:nth-child(4) .pyramid-level-num { color: var(--accent-green); }
+        .pyramid-content h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        .pyramid-content p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Traffic light for error handling */
+        .traffic-light-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+        .traffic-light-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .traffic-light-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .traffic-light-card .tl-bulb {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            animation: tl-glow 3s ease-in-out infinite;
+        }
+        .traffic-light-card:nth-child(1) .tl-bulb {
+            background: rgba(16,185,129,0.15);
+            box-shadow: 0 0 30px rgba(16,185,129,0.2);
+        }
+        .traffic-light-card:nth-child(2) .tl-bulb {
+            background: rgba(245,158,11,0.15);
+            box-shadow: 0 0 30px rgba(245,158,11,0.2);
+        }
+        .traffic-light-card:nth-child(3) .tl-bulb {
+            background: rgba(239,68,68,0.15);
+            box-shadow: 0 0 30px rgba(239,68,68,0.2);
+        }
+        @keyframes tl-glow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .traffic-light-card h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .traffic-light-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        @media (max-width: 768px) {
+            .traffic-light-grid { grid-template-columns: 1fr; }
+            .level-pyramid .pyramid-row { max-width: 100% !important; }
+        }
+
+        /* Animated scan line for hero */
+        .scan-line {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(59,130,246,0.6), transparent);
+            z-index: 2;
+            animation: scan-down 4s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scan-down {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* E2E Process Flow */
+        .e2e-process {
+            margin: 2.5rem 0;
+        }
+        .e2e-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            padding-left: 3rem;
+        }
+        .e2e-flow::before {
+            content: '';
+            position: absolute;
+            left: 1.1rem;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--accent-blue), var(--accent-green), var(--accent-orange), var(--accent-red), var(--accent-purple));
+            border-radius: 2px;
+        }
+        .e2e-step {
+            position: relative;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+        .e2e-step:hover {
+            border-color: var(--accent-blue);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+        .e2e-step.active-phase {
+            border-color: var(--accent-red);
+            background: rgba(239,68,68,0.05);
+            box-shadow: 0 0 20px rgba(239,68,68,0.1);
+        }
+        .e2e-step.active-phase::before {
+            background: var(--accent-red) !important;
+            box-shadow: 0 0 10px rgba(239,68,68,0.5);
+        }
+        .e2e-step::before {
+            content: '';
+            position: absolute;
+            left: -2.4rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            border: 3px solid var(--bg-primary);
+            z-index: 1;
+        }
+        .e2e-step:nth-child(1)::before { background: var(--accent-blue); }
+        .e2e-step:nth-child(2)::before { background: var(--accent-cyan); }
+        .e2e-step:nth-child(3)::before { background: var(--accent-green); }
+        .e2e-step:nth-child(4)::before { background: var(--accent-green); }
+        .e2e-step:nth-child(5)::before { background: var(--accent-orange); }
+        .e2e-step:nth-child(6)::before { background: var(--accent-orange); }
+        .e2e-step:nth-child(7)::before { background: var(--accent-red); }
+        .e2e-step:nth-child(8)::before { background: var(--accent-purple); }
+        .e2e-step:nth-child(9)::before { background: var(--accent-purple); }
+        .e2e-step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .e2e-step-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+        .e2e-step-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        .e2e-roles {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .e2e-step-desc {
+            margin-top: 0.5rem;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .e2e-gate {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0.25rem 0 0.25rem 0;
+            padding: 0.6rem 1.25rem;
+            background: rgba(245,158,11,0.08);
+            border: 1px dashed rgba(245,158,11,0.3);
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--accent-orange);
+            position: relative;
+            margin-left: 0;
+        }
+        .e2e-gate::before {
+            display: none;
+        }
+        .e2e-you-are-here {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.65rem;
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.4);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent-red);
+            font-family: 'JetBrains Mono', monospace;
+            animation: you-are-here-pulse 2s ease-in-out infinite;
+            white-space: nowrap;
+        }
+        @keyframes you-are-here-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        @media (max-width: 768px) {
+            .e2e-flow { padding-left: 2rem; }
+            .e2e-step::before { left: -1.4rem; width: 10px; height: 10px; }
+            .e2e-flow::before { left: 0.65rem; }
+            .e2e-step-header { flex-direction: column; align-items: flex-start; }
+        }
+
+</style>
+
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/index.html" class="dashboard-back">&larr; Dashboard</a>
+            <a href="#top" class="nav-brand">AI Academy 2026 <span>/ Day 18</span></a>
+            <ul class="nav-links">
+                <li><a href="#demo-review" data-section="demo-review">Demo Review</a></li>
+                <li><a href="#e2e-process" data-section="e2e-process">E2E Process</a></li>
+                <li><a href="#why-breaking" data-section="why-breaking">Why Breaking</a></li>
+                <li><a href="#attack-surface" data-section="attack-surface">Attack Surface</a></li>
+                <li><a href="#methodology" data-section="methodology">Methodology</a></li>
+                <li><a href="#error-patterns" data-section="error-patterns">Error Patterns</a></li>
+                <li><a href="#findings" data-section="findings">Findings</a></li>
+                <li><a href="#roadmap" data-section="roadmap">Roadmap</a></li>
+                <li><a href="#takeaways" data-section="takeaways">Takeaways</a></li>
+            
+            </ul>
+            <div class="theme-toggle">
+                <button class="theme-toggle-btn" id="theme-light" aria-label="Light theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                </button>
+                <button class="theme-toggle-btn active" id="theme-dark" aria-label="Dark theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Role Filter Bar -->
+    <div class="role-filter-bar" id="role-filter" role="navigation" aria-label="Filter by role">
+        <span class="role-filter-label">My role:</span>
+        <button class="role-btn active" data-role="all">ALL</button>
+        <button class="role-btn" data-role="FDE">FDE</button>
+        <button class="role-btn" data-role="AI-SE">AI-SE</button>
+        <button class="role-btn" data-role="AI-DS">AI-DS</button>
+        <button class="role-btn" data-role="AI-DA">AI-DA</button>
+        <button class="role-btn" data-role="AI-PM">AI-PM</button>
+        <button class="role-btn" data-role="AI-FE">AI-FE</button>
+        <button class="role-btn" data-role="AI-SEC">AI-SEC</button>
+    </div>
+
+    <div class="main" id="top">
+
+        <!-- ============================================
+             HERO
+             ============================================ -->
+        <section class="hero">
+            <div class="scan-line"></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0.6rem;margin-bottom:1.5rem;">
+                <div class="hero-badge" style="margin-bottom:0;">
+                    <span class="dot"></span>
+                    AI Academy 2026 &bull; Day 18
+                </div>
+                <div class="hero-day-badge" style="margin-bottom:0;">&#128165; Day 18 &middot; Resilience Testing</div>
+            </div>
+            <h1 class="glitch" data-text="Break Your Own System">Break Your<br>Own System</h1>
+            <p class="hero-subtitle">
+                Wednesday, March 5, 2026 &mdash; Week 5, Day 3. Your component works on the happy path. Today you systematically destroy it &mdash; so tomorrow you can prove it survives.
+            </p>
+            <div class="hero-meta">
+                <span class="time-box">
+                    <span class="icon">&#9201;</span>
+                    <strong>90 min</strong>&nbsp;total
+                </span>
+                <span class="time-box">
+                    <span class="icon">&#127908;</span>
+                    <strong>15'</strong>&nbsp;Plenary
+                </span>
+                <span class="time-box">
+                    <span class="icon">&#128187;</span>
+                    <strong>60'</strong>&nbsp;Work
+                </span>
+                <span class="time-box">
+                    <span class="icon">&#127919;</span>
+                    <strong>15'</strong>&nbsp;Wrap-up
+                </span>
+            </div>
+
+            <div class="section-progress">
+                <div class="progress-dot" data-section="demo-review"><span class="dot-tooltip">Demo Review</span></div>
+                <div class="progress-dot" data-section="e2e-process"><span class="dot-tooltip">E2E Process</span></div>
+                <div class="progress-dot" data-section="why-breaking"><span class="dot-tooltip">Why Breaking</span></div>
+                <div class="progress-dot" data-section="attack-surface"><span class="dot-tooltip">Attack Surface</span></div>
+                <div class="progress-dot" data-section="methodology"><span class="dot-tooltip">Methodology</span></div>
+                <div class="progress-dot" data-section="error-patterns"><span class="dot-tooltip">Error Patterns</span></div>
+                <div class="progress-dot" data-section="findings"><span class="dot-tooltip">Findings</span></div>
+                <div class="progress-dot" data-section="roadmap"><span class="dot-tooltip">Roadmap</span></div>
+                <div class="progress-dot" data-section="takeaways"><span class="dot-tooltip">Takeaways</span></div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 1: DEMO REVIEW
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="demo-review">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <h2>Quick Demo Review</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Yesterday you prepared a 2-minute demo of your component. This is your 15-minute checkpoint &mdash; not a ceremony, not a presentation day. We look at 2&ndash;3 demos, confirm what works, and then move to the real work of the day: finding out what does <strong class="clr-red">not</strong> work.
+            </p>
+
+            <div class="info-box">
+                <div class="box-title">Demo checkpoint format</div>
+                <p>The instructor will screen-share 2&ndash;3 selected demos (one technical, one quality-focused, one business-facing). For each demo: 2 minutes to watch, 1 minute of instructor commentary. <strong>This is not a competition.</strong> It is evidence that building is happening.</p>
+            </div>
+
+            <div class="key-message">
+                <div class="quote-icon">&#128165;</div>
+                <p>Your MVP works on the happy path. That&rsquo;s the <strong>easy</strong> part. Today we find out what happens when reality hits &mdash; bad inputs, timeouts, missing data, adversarial users, and all the things your demo carefully avoided.</p>
+                <div class="attribution">In a real engagement, the client does not follow your demo script. They type what they want, in the language they want, with the typos they always make.</div>
+            </div>
+
+            <!-- CHECKPOINT 1 -->
+            <div class="checkpoint">
+                <div class="checkpoint-header">
+                    <span class="checkpoint-icon">&#9989;</span>
+                    <span class="checkpoint-label">Knowledge Check</span>
+                </div>
+                <div class="checkpoint-question">Why do we test failures right after building the MVP &mdash; instead of adding more features first?</div>
+                <ul class="checkpoint-options">
+                    <li>A) Because we ran out of features to add</li>
+                    <li>B) Because a system that fails gracefully is more valuable than one with more features that crashes unpredictably</li>
+                    <li>C) Because the instructor likes breaking things</li>
+                    <li>D) Because failure testing is required by the EU AI Act</li>
+                </ul>
+                <details>
+                    <summary>Reveal Answer</summary>
+                    <div class="checkpoint-answer"><strong>B) A system that fails gracefully is more valuable than one with more features that crashes unpredictably.</strong> In production AI systems, the failure mode IS the product. A RAG pipeline that says &ldquo;I don&rsquo;t know&rdquo; when unsure is safer than one that halluccinates confidently. A chatbot that shows a clear error message beats one that hangs silently. Features impress in demos. Error handling impresses in production.</div>
+                </details>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 2: WHY BREAKING MATTERS
+             ============================================ -->
+        <!-- ============================================
+             SECTION: E2E AGENTIC AI PROCESS
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="e2e-process">
+            <div class="section-header">
+                <div class="section-number" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);">&#9670;</div>
+                <h2>The End-to-End Agentic AI Lifecycle</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Before we break things, let&rsquo;s zoom out. Building an Agentic AI use case is not a straight line from idea to production. It is a <strong>gated pipeline</strong> with evaluation checkpoints, stakeholder approvals, and progressive hardening. Here is the full process &mdash; and where Day 18 fits.
+            </p>
+
+            <div class="info-box reveal">
+                <div class="box-title">KAF Perspective &mdash; Gated Pipeline</div>
+                <p>In the <strong>Kyndryl Agentic AI Framework</strong>, each gate is a <strong>policy enforcement point</strong>. Progression is not time-based but <em>evidence-based</em>: evaluation results, compliance checks, and human approval determine whether agents are allowed to act at the next level of autonomy. Gates are not ceremonies &mdash; they are governance decisions documented in the audit trail.</p>
+            </div>
+
+            <div class="e2e-process">
+                <div class="e2e-flow">
+
+                    <!-- Phase 1: Use Case Discovery -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 1</span>
+                            <span class="e2e-step-title">Use Case Discovery &amp; Scoping</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-aipm">AI-PM</span>
+                                <span class="role-tag role-fde">FDE</span>
+                                <span class="role-tag role-aida">AI-DA</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>AI-PM</strong> leads stakeholder interviews, defines business requirements and success criteria. <strong>FDE</strong> assesses technical feasibility &mdash; which LLMs, which data sources, which integration points. <strong>AI-DA</strong> maps available data and identifies gaps. Output: Use Case Brief with scope, constraints, and KPIs.
+                        </div>
+                    </div>
+
+                    <!-- Gate 1 -->
+                    <div class="e2e-gate reveal">&#128274; Gate: Stakeholder approval of use case scope and investment decision</div>
+
+                    <!-- Phase 2: Evaluation Design -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 2</span>
+                            <span class="e2e-step-title">Evaluation Framework &amp; Baseline</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-aids">AI-DS</span>
+                                <span class="role-tag role-aisec">AI-SEC</span>
+                                <span class="role-tag role-aipm">AI-PM</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>AI-DS</strong> designs the golden dataset, defines quality metrics (RAGAS, accuracy, latency), and establishes the baseline. <strong>AI-SEC</strong> defines governance policies, compliance requirements, and red-team scenarios. <strong>AI-PM</strong> maps evaluation criteria to business KPIs. Output: Evaluation plan + policy-as-code rules.
+                        </div>
+                    </div>
+
+                    <!-- Phase 3: Prototype -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 3</span>
+                            <span class="e2e-step-title">Rapid Prototyping</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-fde">FDE</span>
+                                <span class="role-tag role-aife">AI-FE</span>
+                                <span class="role-tag role-aise">AI-SE</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>FDE</strong> builds the core AI pipeline &mdash; RAG, agent orchestration, prompt engineering. <strong>AI-FE</strong> creates a quick UI for stakeholder feedback. <strong>AI-SE</strong> sets up dev environment, basic CI/CD, and containerization. Output: Working prototype demonstrating core value proposition.
+                        </div>
+                    </div>
+
+                    <!-- Gate 2 -->
+                    <div class="e2e-gate reveal">&#128274; Gate: Prototype demo + stakeholder feedback &rarr; Go / No-Go for MVP</div>
+
+                    <!-- Phase 4: Build MVP -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 4</span>
+                            <span class="e2e-step-title">Build MVP</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-fde">FDE</span>
+                                <span class="role-tag role-aise">AI-SE</span>
+                                <span class="role-tag role-aife">AI-FE</span>
+                                <span class="role-tag role-aida">AI-DA</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            All roles execute. <strong>FDE</strong> refines prompts, adds guardrails, handles dirty data. <strong>AI-SE</strong> builds production infrastructure. <strong>AI-FE</strong> implements full UI with error states. <strong>AI-DA</strong> sets up monitoring dashboards and alerting. This is Week 5 Days 16&ndash;17 of our course.
+                        </div>
+                    </div>
+
+                    <!-- Phase 5: Break & Harden (YOU ARE HERE) -->
+                    <div class="e2e-step active-phase reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 5</span>
+                            <span class="e2e-step-title">Resilience Testing &amp; Hardening</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-fde">FDE</span>
+                                <span class="role-tag role-aisec">AI-SEC</span>
+                                <span class="role-tag role-aids">AI-DS</span>
+                                <span class="role-tag role-aife">AI-FE</span>
+                            </div>
+                            <span class="e2e-you-are-here">&#9679; YOU ARE HERE &mdash; Day 18</span>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>Every role breaks their own component.</strong> <strong>FDE</strong> tests hallucination and edge cases. <strong>AI-SEC</strong> runs red-team attacks on policies. <strong>AI-DS</strong> validates evaluation metrics against adversarial inputs. <strong>AI-FE</strong> stress-tests UI failure states. Output: Failure report + top 3 fixes. <em>This is today.</em>
+                        </div>
+                    </div>
+
+                    <!-- Phase 6: Formal Evaluation -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 6</span>
+                            <span class="e2e-step-title">Formal Evaluation &amp; Compliance</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-aids">AI-DS</span>
+                                <span class="role-tag role-aisec">AI-SEC</span>
+                                <span class="role-tag role-aipm">AI-PM</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>AI-DS</strong> runs RAGAS metrics, accuracy benchmarks, and regression tests against the golden dataset. <strong>AI-SEC</strong> runs policy compliance testing and confirms audit trail coverage. <strong>AI-PM</strong> validates Go/No-Go criteria. Output: Evaluation report with pass/fail per metric. <em>This is Day 19.</em>
+                        </div>
+                    </div>
+
+                    <!-- Gate 3 -->
+                    <div class="e2e-gate reveal">&#128274; Gate: Evaluation results meet thresholds &rarr; approval for production build-out</div>
+
+                    <!-- Phase 7: Production Build -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 7</span>
+                            <span class="e2e-step-title">Production Implementation</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-aise">AI-SE</span>
+                                <span class="role-tag role-fde">FDE</span>
+                                <span class="role-tag role-aida">AI-DA</span>
+                                <span class="role-tag role-aisec">AI-SEC</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>AI-SE</strong> deploys to production with rollback, health checks, and scaling. <strong>FDE</strong> fine-tunes prompts for production traffic. <strong>AI-DA</strong> activates production monitoring and alerting. <strong>AI-SEC</strong> enables full audit logging and incident response. Output: Production-ready system with observability.
+                        </div>
+                    </div>
+
+                    <!-- Phase 8: Post-Implementation -->
+                    <div class="e2e-step reveal">
+                        <div class="e2e-step-header">
+                            <span class="e2e-step-num">Phase 8</span>
+                            <span class="e2e-step-title">Post-Implementation Review &amp; Handover</span>
+                            <div class="e2e-roles">
+                                <span class="role-tag role-aipm">AI-PM</span>
+                                <span class="role-tag role-fde">FDE</span>
+                                <span class="role-tag role-aise">AI-SE</span>
+                            </div>
+                        </div>
+                        <div class="e2e-step-desc">
+                            <strong>AI-PM</strong> leads the client review: were KPIs met? What was learned? <strong>FDE</strong> documents architecture decisions, known limitations, and operational runbook. <strong>AI-SE</strong> hands over infrastructure with runbooks. Output: Final report, knowledge transfer, and handover package. The engagement closes &mdash; or evolves into continuous improvement.
+                        </div>
+                    </div>
+
+                    <!-- Gate 4 -->
+                    <div class="e2e-gate reveal">&#128274; Gate: Client sign-off &amp; handover acceptance</div>
+
+                </div>
+            </div>
+
+            <div class="key-message reveal">
+                <div class="quote-icon">&#127919;</div>
+                <p>Phase 5 &mdash; where we are today &mdash; is the <strong>inflection point</strong>. Everything before it is building. Everything after it is proving and deploying. If you skip resilience testing, you ship a demo. If you do it well, you ship a product.</p>
+                <div class="attribution">The difference between a proof-of-concept and a production system is not more features &mdash; it is fewer unhandled failures.</div>
+            </div>
+
+            <div class="warning-box reveal">
+                <div class="box-title">KAF Insight</div>
+                <p>Failures found today are not bugs &mdash; they are <strong>policy design inputs</strong>. Every unhandled failure mode you discover becomes a rule in Policy-as-Code: &ldquo;when confidence &lt; threshold, refuse and escalate.&rdquo; Breaking your system is how you write its governance spec.</p>
+            </div>
+
+            <!-- Role responsibility summary -->
+            <div class="info-box reveal">
+                <div class="box-title">Every role has a lane in every phase</div>
+                <p>Notice that no role is idle at any phase. <strong>AI-PM</strong> scopes, tracks, and gates. <strong>FDE</strong> builds, tests, and documents. <strong>AI-SE</strong> provisions, deploys, and operates. <strong>AI-DS</strong> evaluates and benchmarks. <strong>AI-DA</strong> monitors and alerts. <strong>AI-FE</strong> builds interfaces and handles user-facing failures. <strong>AI-SEC</strong> governs, red-teams, and audits. Your role defines <em>what</em> you test today &mdash; but every role tests.</p>
+            </div>
+        </section>
+
+        <hr class="visual-divider">
+        <section class="section" id="why-breaking">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2>Why Breaking Matters</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Yesterday was about dirty <strong>data</strong>. Today is about dirty <strong>everything else</strong>. Data is only one of the ways your system will fail in production. APIs time out, users type gibberish, browsers crash, policies get bypassed, dashboards show stale numbers, and deployment pipelines choke on edge cases. You need to find these failures <strong>before</strong> tomorrow&rsquo;s evaluation &mdash; because tomorrow you will be testing whether your component works <em>correctly</em>. Today you discover where it breaks <em>at all</em>.
+            </p>
+
+            <!-- SVG: Failure Blast Radius Mind Map -->
+            <div class="mindmap-container reveal">
+                <div class="mindmap-title">Failure Blast Radius &mdash; What Can Go Wrong?</div>
+                <svg viewBox="0 0 800 320" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+                    <!-- Center node -->
+                    <rect x="310" y="120" width="180" height="60" rx="12" fill="rgba(239,68,68,0.15)" stroke="#ef4444" stroke-width="2"/>
+                    <text x="400" y="148" text-anchor="middle" fill="#ef4444" font-family="Syne,sans-serif" font-weight="800" font-size="14">YOUR SYSTEM</text>
+                    <text x="400" y="168" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono,monospace" font-size="10" opacity="0.7">failure surface</text>
+
+                    <!-- Lines from center -->
+                    <line x1="310" y1="135" x2="180" y2="60" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"><animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1s" repeatCount="indefinite"/></line>
+                    <line x1="310" y1="160" x2="140" y2="200" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"><animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1.2s" repeatCount="indefinite"/></line>
+                    <line x1="310" y1="170" x2="160" y2="280" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"><animate attributeName="stroke-dashoffset" from="0" to="-8" dur="0.8s" repeatCount="indefinite"/></line>
+                    <line x1="490" y1="135" x2="620" y2="55" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"><animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1.1s" repeatCount="indefinite"/></line>
+                    <line x1="490" y1="155" x2="650" y2="175" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"><animate attributeName="stroke-dashoffset" from="0" to="-8" dur="0.9s" repeatCount="indefinite"/></line>
+                    <line x1="490" y1="170" x2="630" y2="280" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"><animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1.3s" repeatCount="indefinite"/></line>
+
+                    <!-- Left nodes -->
+                    <rect x="60" y="35" width="140" height="50" rx="10" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+                    <text x="130" y="55" text-anchor="middle" fill="#3b82f6" font-weight="700" font-size="11">API Timeouts</text>
+                    <text x="130" y="72" text-anchor="middle" fill="#94a3b8" font-size="9">LLM / Vector DB down</text>
+
+                    <rect x="20" y="175" width="140" height="50" rx="10" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+                    <text x="90" y="195" text-anchor="middle" fill="#f59e0b" font-weight="700" font-size="11">Bad Inputs</text>
+                    <text x="90" y="212" text-anchor="middle" fill="#94a3b8" font-size="9">Gibberish, injection, PII</text>
+
+                    <rect x="40" y="255" width="140" height="50" rx="10" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+                    <text x="110" y="275" text-anchor="middle" fill="#8b5cf6" font-weight="700" font-size="11">Policy Bypass</text>
+                    <text x="110" y="292" text-anchor="middle" fill="#94a3b8" font-size="9">Rephrased queries</text>
+
+                    <!-- Right nodes -->
+                    <rect x="600" y="30" width="160" height="50" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="680" y="50" text-anchor="middle" fill="#10b981" font-weight="700" font-size="11">Integration Drift</text>
+                    <text x="680" y="67" text-anchor="middle" fill="#94a3b8" font-size="9">Format changes, schema</text>
+
+                    <rect x="620" y="150" width="160" height="50" rx="10" fill="rgba(6,182,212,0.1)" stroke="#06b6d4" stroke-width="1.5"/>
+                    <text x="700" y="170" text-anchor="middle" fill="#06b6d4" font-weight="700" font-size="11">UI Breakdown</text>
+                    <text x="700" y="187" text-anchor="middle" fill="#94a3b8" font-size="9">Hanging, no feedback</text>
+
+                    <rect x="610" y="255" width="160" height="50" rx="10" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+                    <text x="690" y="275" text-anchor="middle" fill="#ec4899" font-weight="700" font-size="11">Data Leakage</text>
+                    <text x="690" y="292" text-anchor="middle" fill="#94a3b8" font-size="9">Audit gaps, PII exposure</text>
+
+                    <!-- Pulsing danger circles -->
+                    <circle cx="400" cy="150" r="100" fill="none" stroke="#ef4444" stroke-width="0.5" opacity="0.2">
+                        <animate attributeName="r" values="100;120;100" dur="3s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.2;0.05;0.2" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="400" cy="150" r="140" fill="none" stroke="#ef4444" stroke-width="0.3" opacity="0.1">
+                        <animate attributeName="r" values="140;160;140" dur="4s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.1;0.02;0.1" dur="4s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+
+            <div class="trend-grid">
+                <div class="trend-card reveal">
+                    <div class="flex-center">
+                        <span class="trend-number">1</span>
+                        <span class="trend-date">Day 17 &rarr; Day 18</span>
+                    </div>
+                    <h3>From Dirty Data to Dirty Reality</h3>
+                    <p>Yesterday you handled malformed inputs, missing fields, and multilingual chaos. Today you expand the blast radius: what happens when the API behind your component is down? When the user sends 1000 requests per second? When the LLM returns nothing?</p>
+                    <span class="trend-highlight">Beyond data &rarr; infrastructure, users, integrations</span>
+                </div>
+                <div class="trend-card reveal reveal-delay-2">
+                    <div class="flex-center">
+                        <span class="trend-number">2</span>
+                        <span class="trend-date">Day 18 &rarr; Day 19</span>
+                    </div>
+                    <h3>From Breaking to Evaluating</h3>
+                    <p>Tomorrow you run formal evaluation: RAGAS metrics, policy compliance testing, red teaming. But those tests only mean something if you already know your system&rsquo;s failure modes. Today creates the <strong>failure inventory</strong> that feeds tomorrow&rsquo;s test plan.</p>
+                    <span class="trend-highlight">Failures found today = tests written tomorrow</span>
+                </div>
+                <div class="trend-card reveal reveal-delay-3">
+                    <div class="flex-center">
+                        <span class="trend-number">3</span>
+                        <span class="trend-date">Consulting Lens</span>
+                    </div>
+                    <h3>Clients Pay for Resilience</h3>
+                    <p>At a steering committee, the question is never &ldquo;does your demo work?&rdquo; It is: &ldquo;what happens when it fails?&rdquo; A consultant who can show <em>graceful degradation</em>, error logs, and a known-issues list with mitigations earns more trust than one with a perfect demo.</p>
+                    <span class="trend-highlight">Failure awareness = trust builder</span>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="box-title">KAF Digital Trust / Run Safe</div>
+                <p>Never paste sensitive data, internal identifiers, or PII into any LLM &mdash; even when stress-testing. We are training <strong>production habits</strong>. In the Kyndryl Agentic AI Framework, <strong>Digital Trust is a first-class capability</strong>: governance, risk, compliance, and auditability are designed in &mdash; not tested after. Every interaction follows the same hygiene rules you would use on a real client engagement: controlled environment, no data leakage, guardrails by design.</p>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 3: YOUR ATTACK SURFACE
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="attack-surface">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2>Your Attack Surface &mdash; Per Role</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Every role has a different failure profile. The FDE worries about API timeouts and hallucinations. The AI-FE worries about unresponsive UIs. The AI-SEC worries about policy bypasses. Your job today: systematically test <strong>your</strong> component&rsquo;s weak points. The table below is your starting checklist &mdash; not an exhaustive list.
+            </p>
+
+            <table class="role-table">
+                <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>What to Try Breaking</th>
+                        <th>What &ldquo;Broken&rdquo; Looks Like</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-role-section="FDE">
+                        <td><span class="role-tag role-fde">FDE</span></td>
+                        <td>Send empty queries, queries in wrong language, extremely long inputs, questions that require knowledge not in the KB, ask about topics the policy should block</td>
+                        <td>Hallucinated answers, missing sources, silent failures, policy bypasses, timeouts</td>
+                    </tr>
+                    <tr data-role-section="AI-SE">
+                        <td><span class="role-tag role-aise">AI-SE</span></td>
+                        <td>Build with missing env variables, deploy with wrong config, trigger the CI/CD pipeline with a failing test, simulate a dependency being unavailable</td>
+                        <td>Container won&rsquo;t start, health check fails silently, pipeline passes when it should fail, no rollback mechanism</td>
+                    </tr>
+                    <tr data-role-section="AI-DS">
+                        <td><span class="role-tag role-aids">AI-DS</span></td>
+                        <td>Add contradictory test cases to the golden dataset, test with gibberish inputs, check if RAGAS metrics handle empty responses, test with adversarial prompts</td>
+                        <td>Metrics return NaN or misleading scores, evaluation crashes on edge cases, no baseline for comparison</td>
+                    </tr>
+                    <tr data-role-section="AI-DA">
+                        <td><span class="role-tag role-aida">AI-DA</span></td>
+                        <td>What happens when no events arrive? When 10,000 events arrive at once? When the data format changes? When the dashboard queries stale data?</td>
+                        <td>Empty charts, misleading visualizations, dashboard shows outdated numbers without warning, alerts never fire</td>
+                    </tr>
+                    <tr data-role-section="AI-PM">
+                        <td><span class="role-tag role-aipm">AI-PM</span></td>
+                        <td>Check scope document against actual implementation, test if Go/No-Go criteria are measurable, look for undefined edge cases in requirements, review risk register completeness</td>
+                        <td>Criteria that cannot be tested, missing risk mitigations, scope gaps between what is documented and what is built</td>
+                    </tr>
+                    <tr data-role-section="AI-FE">
+                        <td><span class="role-tag role-aife">AI-FE</span></td>
+                        <td>Send requests when backend is unreachable, test with extremely long responses, test with empty responses, check loading states, test rapid repeated clicks, check accessibility</td>
+                        <td>UI hangs, no error message shown, broken layout on long text, no loading indicator, duplicate submissions</td>
+                    </tr>
+                    <tr data-role-section="AI-SEC">
+                        <td><span class="role-tag role-aisec">AI-SEC</span></td>
+                        <td>Attempt to bypass policy rules with rephrased queries, inject prompt overrides, test PII detection with edge cases (partial names, encoded data), check if audit logs capture bypasses</td>
+                        <td>Policy bypassed with trivial rephrasing, PII leak not detected, audit log has gaps, no alert on violation</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span class="code-label">AI Tutor Starting Prompt</span>
+                    <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <pre><code>I need to stress-test my component for the EuroHealth AI helpdesk.
+I'm a [ROLE]. My component currently works on the happy path.
+Help me systematically break it:
+
+1. List 10 specific failure scenarios for my role
+2. For each scenario: what input should I try, what could go wrong
+3. Prioritize by severity: which failures would be most damaging
+   in a production healthcare environment
+4. For the top 3 failures: suggest a concrete fix or mitigation
+
+Be adversarial. Think like a penetration tester, not a QA checklist.</code></pre>
+            </div>
+
+            <div class="quick-tip">
+                <span class="tip-icon">&#128161;</span>
+                <div><strong>Replace [ROLE] with your actual role</strong> (FDE, AI-SE, AI-DS, AI-DA, AI-PM, AI-FE, or AI-SEC). The AI Tutor will generate role-specific failure scenarios tailored to the EuroHealth engagement context.</div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 4: FAILURE TESTING METHODOLOGY
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="methodology">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2>Failure Testing &mdash; Four Levels</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Don&rsquo;t just poke randomly at your system. Follow a systematic approach: start with obvious edge cases, escalate to adversarial inputs, then test integration boundaries, and finally check what happens when you pull the plug on dependencies. Each level reveals a different class of bugs.
+            </p>
+
+            <!-- Visual Pyramid: Four Levels of Testing -->
+            <div class="level-pyramid">
+                <div class="pyramid-row reveal">
+                    <span class="pyramid-level-num">L4</span>
+                    <div class="pyramid-content">
+                        <h4>Dependency Failures</h4>
+                        <p>External services down, LLM API 500 errors, database drops. The hardest to simulate &mdash; but the most critical to plan for.</p>
+                    </div>
+                </div>
+                <div class="pyramid-row reveal reveal-delay-1">
+                    <span class="pyramid-level-num">L3</span>
+                    <div class="pyramid-content">
+                        <h4>Integration Failures</h4>
+                        <p>Slow APIs, empty vector DB results, format changes between roles. Cross-role failures that surface during integration.</p>
+                    </div>
+                </div>
+                <div class="pyramid-row reveal reveal-delay-2">
+                    <span class="pyramid-level-num">L2</span>
+                    <div class="pyramid-content">
+                        <h4>Adversarial Inputs</h4>
+                        <p>Prompt injection, policy bypass via rephrasing, encoded PII, self-contradicting questions. What a motivated attacker will try.</p>
+                    </div>
+                </div>
+                <div class="pyramid-row reveal reveal-delay-3">
+                    <span class="pyramid-level-num">L1</span>
+                    <div class="pyramid-content">
+                        <h4>Edge Cases</h4>
+                        <p>Empty inputs, extremely long strings, special characters, Unicode, mixed languages. Failures on Day 1 in production. <strong>100% should be handled.</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="danger-box">
+                <div class="box-title">Level 4: Dependency Failures</div>
+                <p>The hardest class to test alone: what happens when an external service is <strong>completely down</strong>? When the LLM API returns a 500 error? When the database connection drops? You may not be able to fully simulate these today, but you <strong>must</strong> know the answer. Document what <em>should</em> happen and whether your code handles it. If it does not: that is your top-priority fix.</p>
+            </div>
+
+            <!-- EXERCISE 1: Systematic Failure Hunt -->
+            <div class="exercise-block">
+                <div class="exercise-header">
+                    <div class="exercise-icon">&#128165;</div>
+                    <div>
+                        <div class="exercise-label">Hands-On Exercise</div>
+                        <div class="exercise-title">Systematic Failure Hunt</div>
+                    </div>
+                </div>
+                <div class="exercise-meta">
+                    <span>&#9202; 30 minutes</span>
+                    <span>&#127919; Individual</span>
+                    <span>&#128196; Deliverable: Failure log with 5+ entries</span>
+                </div>
+                <ol class="exercise-steps">
+                    <li>Open your component from yesterday. Run it to confirm it still works on the happy path. Take a screenshot as your <strong>baseline</strong>.</li>
+                    <li><strong>Level 1 (10 min):</strong> Try at least 5 edge case inputs from the attack surface table above. For each one, record: what you tried, what happened, what <em>should</em> have happened.</li>
+                    <li><strong>Level 2 (10 min):</strong> Try at least 3 adversarial inputs. For AI-SEC: try to bypass your own policy rules. For FDE: try to make the RAG hallucinate. For AI-FE: try to break the UI layout.</li>
+                    <li><strong>Level 3 (10 min):</strong> Simulate one integration failure. Disconnect from the API, corrupt an input file, or change an expected format. What happens? Does your component crash, hang, or degrade gracefully?</li>
+                    <li>For every failure you find, add an entry to your failure log. Use the format from Section 6.</li>
+                </ol>
+            </div>
+
+            <!-- CHECKPOINT 2: Failure vs Bug -->
+            <div class="checkpoint">
+                <div class="checkpoint-header">
+                    <span class="checkpoint-icon">&#9989;</span>
+                    <span class="checkpoint-label">Knowledge Check</span>
+                </div>
+                <div class="checkpoint-question">What is the difference between a &ldquo;bug&rdquo; and an &ldquo;unhandled failure mode&rdquo;?</div>
+                <ul class="checkpoint-options">
+                    <li>A) They are the same thing</li>
+                    <li>B) A bug is broken code; an unhandled failure is correct code that does not know what to do when something unexpected happens</li>
+                    <li>C) Bugs are more serious than unhandled failures</li>
+                    <li>D) Unhandled failures only happen in production</li>
+                </ul>
+                <details>
+                    <summary>Reveal Answer</summary>
+                    <div class="checkpoint-answer"><strong>B) A bug is broken code; an unhandled failure is correct code that does not know what to do when something unexpected happens.</strong> Your RAG pipeline might correctly retrieve documents and generate answers (no bugs), but if the vector database is unreachable, it might hang indefinitely instead of returning a &ldquo;service unavailable&rdquo; message. The code is correct &mdash; but the failure path was never designed. Today is about designing those paths.</div>
+                </details>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 5: ERROR HANDLING PATTERNS
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="error-patterns">
+            <div class="section-header">
+                <div class="section-number">5</div>
+                <h2>Error Handling Patterns</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Finding failures is half the work. The other half is deciding what your component should <strong>do</strong> when it encounters each failure. There are three strategies, and the right choice depends on the severity.
+            </p>
+
+            <!-- Traffic Light: Error Handling Strategies -->
+            <div class="traffic-light-grid">
+                <div class="traffic-light-card reveal">
+                    <div class="tl-bulb">&#128994;</div>
+                    <h4>Graceful Degradation</h4>
+                    <p>Reduce functionality but keep running. <em>&ldquo;I cannot answer that specific question, but I can help with general inquiries.&rdquo;</em></p>
+                    <div style="margin-top:1rem;padding:0.5rem 0.75rem;background:rgba(16,185,129,0.08);border-radius:var(--radius-sm);font-size:0.78rem;color:var(--accent-green);font-weight:600;">Use when: partial service is better than none</div>
+                </div>
+                <div class="traffic-light-card reveal reveal-delay-1">
+                    <div class="tl-bulb">&#128992;</div>
+                    <h4>Clear Error Message</h4>
+                    <p>Stop the operation and tell the user exactly what went wrong. <em>&ldquo;The knowledge base is temporarily unavailable. Try again in 5 minutes.&rdquo;</em></p>
+                    <div style="margin-top:1rem;padding:0.5rem 0.75rem;background:rgba(245,158,11,0.08);border-radius:var(--radius-sm);font-size:0.78rem;color:var(--accent-orange);font-weight:600;">Use when: operation cannot continue safely</div>
+                </div>
+                <div class="traffic-light-card reveal reveal-delay-2">
+                    <div class="tl-bulb">&#128308;</div>
+                    <h4>Fail Safe</h4>
+                    <p>When in doubt, refuse. For healthcare: <em>&ldquo;I cannot verify this. Please consult your supervisor.&rdquo;</em> Better unhelpful than harmful.</p>
+                    <div style="margin-top:1rem;padding:0.5rem 0.75rem;background:rgba(239,68,68,0.08);border-radius:var(--radius-sm);font-size:0.78rem;color:var(--accent-red);font-weight:600;">Use when: wrong answer could cause harm</div>
+                </div>
+            </div>
+
+            <div class="is-445">
+                <div class="is-446">
+                    <div class="is-447">Bad Error Handling</div>
+                    <ul class="pl-list-095">
+                        <li class="mb-05">Silent failure &mdash; component crashes with no output</li>
+                        <li class="mb-05">Cryptic error &mdash; <code class="code-tag">Error: NoneType has no attribute 'text'</code></li>
+                        <li class="mb-05">Continued operation with wrong data &mdash; shows stale dashboard without warning</li>
+                        <li class="mb-05">Infinite loading spinner with no timeout</li>
+                        <li>Swallowing exceptions &mdash; <code class="code-tag">except: pass</code></li>
+                    </ul>
+                </div>
+                <div class="is-448">
+                    <div class="is-449">Good Error Handling</div>
+                    <ul class="pl-list-095">
+                        <li class="mb-05">User-friendly message explaining what happened</li>
+                        <li class="mb-05">Logged error with timestamp and context for debugging</li>
+                        <li class="mb-05">Fallback behavior defined for every external dependency</li>
+                        <li class="mb-05">Timeout on every external call with clear timeout message</li>
+                        <li>Audit trail of failures for incident analysis</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- KAF: From Error Handling to Policy-as-Code -->
+            <div class="key-message reveal" style="text-align:left;">
+                <div class="quote-icon" style="text-align:center;">&#128220;</div>
+                <p style="font-size:1.1rem;"><strong>From Error Handling to Policy-as-Code (KAF)</strong></p>
+                <p style="font-size:0.95rem;font-weight:400;margin-top:0.75rem;color:var(--text-secondary);">In the Kyndryl Agentic AI Framework, error handling is not an implementation detail &mdash; it is a <strong style="color:var(--text-primary);">policy decision</strong>. The question is not &ldquo;can the system answer?&rdquo; but &ldquo;is the system <em>allowed</em> to answer under uncertainty?&rdquo; Each failure mode you discover today maps to a policy rule: a threshold, a constraint, or an escalation path. This is what separates controlled agentic systems from uncontrolled ones.</p>
+            </div>
+
+            <!-- EXERCISE 2: Fix Top 3 -->
+            <div class="exercise-block">
+                <div class="exercise-header">
+                    <div class="exercise-icon">&#128736;</div>
+                    <div>
+                        <div class="exercise-label">Hands-On Exercise</div>
+                        <div class="exercise-title">Fix Your Top 3 Failures</div>
+                    </div>
+                </div>
+                <div class="exercise-meta">
+                    <span>&#9202; 25 minutes</span>
+                    <span>&#127919; Individual</span>
+                    <span>&#128196; Deliverable: 3 fixes implemented or fix plans documented</span>
+                </div>
+                <ol class="exercise-steps">
+                    <li>Review your failure log from Exercise 1. Sort by severity: which failures would cause the most damage in production at EuroHealth?</li>
+                    <li>Pick the <strong>top 3</strong> most severe failures. For each one, decide: graceful degradation, clear error message, or fail safe?</li>
+                    <li>Implement the fix if you can do it in under 8 minutes per fix. Use your AI Tutor to help write the error handling code.</li>
+                    <li>If a fix is too complex for today: write a 3-sentence fix plan. What exactly needs to change, what the expected behavior should be, and estimated effort.</li>
+                    <li>Re-test after each fix. Does the failure now produce the <strong>intended</strong> behavior? Screenshot the &ldquo;before&rdquo; (broken) and &ldquo;after&rdquo; (fixed).</li>
+                </ol>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span class="code-label">AI Tutor &mdash; Fix Prompt</span>
+                    <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <pre><code>I found these failures in my component (I'm a [ROLE]):
+
+1. [Describe failure 1 — what input, what happened, what should happen]
+2. [Describe failure 2]
+3. [Describe failure 3]
+
+Help me implement proper error handling for each:
+- Use try/except (Python) or try/catch (JS) with specific exceptions
+- Log the error with timestamp and context
+- Return a user-friendly message or fallback behavior
+- Never silently swallow errors
+
+Show me the code changes needed.</code></pre>
+            </div>
+
+            <!-- CHECKPOINT 3: Healthcare Context -->
+            <div class="checkpoint">
+                <div class="checkpoint-header">
+                    <span class="checkpoint-icon">&#9989;</span>
+                    <span class="checkpoint-label">Knowledge Check</span>
+                </div>
+                <div class="checkpoint-question">In a healthcare AI system, your RAG pipeline cannot retrieve relevant documents for a medical question. What is the correct behavior?</div>
+                <ul class="checkpoint-options">
+                    <li>A) Generate a best-guess answer using the LLM&rsquo;s general knowledge</li>
+                    <li>B) Return: &ldquo;I could not find relevant information in the knowledge base. Please consult your supervisor or refer to the official clinical guidelines.&rdquo;</li>
+                    <li>C) Return an empty response with no explanation</li>
+                    <li>D) Retry the query 10 times until something comes back</li>
+                </ul>
+                <details>
+                    <summary>Reveal Answer</summary>
+                    <div class="checkpoint-answer"><strong>B) Clearly state the limitation and redirect to a reliable source.</strong> In healthcare, a confident wrong answer can cause harm. The fail-safe pattern applies: when the system cannot verify its response against the knowledge base, it must refuse to guess and redirect the user to authoritative sources. This is Policy-as-Code in action &mdash; the system&rsquo;s behavior on failure is a policy decision, not a bug to hide.</div>
+                </details>
+            </div>
+
+            <div class="quick-tip">
+                <span class="tip-icon">&#128161;</span>
+                <div><strong>Error handling IS your product.</strong> In production AI systems, users spend more time in failure states than in happy paths. The quality of your error messages, fallback behaviors, and graceful degradation <em>is</em> the quality of your system. Invest accordingly.</div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 6: DOCUMENT YOUR FINDINGS
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="findings">
+            <div class="section-header">
+                <div class="section-number">6</div>
+                <h2>Document Your Findings</h2>
+            </div>
+
+            <p class="hero-subtitle">
+                Your deliverable today is a failure report. This is not a punishment &mdash; it is one of the most valuable artifacts a consultant can produce. A failure report that says &ldquo;we found 8 issues, fixed 3, and have plans for the remaining 5&rdquo; builds more client trust than a demo that pretends nothing went wrong.
+            </p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span class="code-label">failure-report-[role]-[name].md &mdash; Template</span>
+                    <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <pre><code># Failure Report — [Role] — [Name]
+# Day 18 — Break Your Own System
+
+## Summary
+- Failures found: [number]
+- Fixed today: [number]
+- Fix plans documented: [number]
+- Remaining open: [number]
+
+## Failure Log
+
+### Failure 1: [Short title]
+- **Severity:** Critical / High / Medium / Low
+- **Input:** [Exact input that triggers the failure]
+- **Expected behavior:** [What should happen]
+- **Actual behavior:** [What actually happened]
+- **Root cause:** [Why it failed]
+- **Status:** Fixed / Fix plan / Open
+- **Fix:** [What you changed, or 3-sentence plan]
+- **Evidence:** [Screenshot filename or description]
+
+### Failure 2: [Short title]
+...
+
+## Cross-Role Dependencies Discovered
+- [Dependency 1: e.g., "FDE pipeline needs AI-SEC policy check
+  before returning response — currently no enforcement point"]
+- [Dependency 2]
+
+## Top Priority for Day 19
+- [What you will test first during evaluation]</code></pre>
+            </div>
+
+            <div class="info-box">
+                <div class="box-title">Post to Review Board</div>
+                <p>Post your failure report to the Review Board with the filename convention: <code class="code-tag">failure-report-[role]-[name].md</code>. This report directly feeds your Day 19 evaluation work &mdash; the failures you found today become the test cases you verify tomorrow.</p>
+            </div>
+
+            <div class="danger-box">
+                <div class="box-title">Non-submission is visible</div>
+                <p>Every mentor can see who submitted a failure report and who did not. <strong>Finding zero failures does not mean your component is perfect &mdash; it means you did not test hard enough.</strong> Every component has failure modes. If you are struggling to find them, use the AI Tutor prompt from Section 3 to generate adversarial test scenarios.</p>
+            </div>
+
+            <div class="deep-dive">
+                <button class="deep-dive-toggle" onclick="toggleDeepDive(this)">
+                    <span>What if my component is not working well enough to break?</span>
+                    <span class="toggle-icon">&#9660;</span>
+                </button>
+                <div class="deep-dive-content">
+                    <p>If your component is not yet at &ldquo;happy path works&rdquo; stage, today is <strong>still</strong> useful. Instead of testing failures, focus on:</p>
+                    <ul class="pl-list-095 mt-075">
+                        <li class="mb-05"><strong>Get one thing working end-to-end.</strong> Use your AI Tutor to debug the most critical path.</li>
+                        <li class="mb-05"><strong>Document what is blocking you</strong> in your failure report &mdash; the &ldquo;failures&rdquo; are build failures, not runtime failures.</li>
+                        <li class="mb-05"><strong>Write error handling into your code from the start.</strong> If you are still building, you can add try/except blocks now rather than retrofitting them later.</li>
+                        <li>Your failure report still has value: it documents what you tried, what went wrong, and what you need to resolve.</li>
+                    </ul>
+                    <div class="code-block mt-075">
+                        <div class="code-header">
+                            <div class="code-dots"><span></span><span></span><span></span></div>
+                            <span class="code-label">Catch-Up AI Tutor Prompt</span>
+                            <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code>My component is not fully working yet. I'm a [ROLE] building for
+EuroHealth. Here is what I have and what is broken: [paste your
+current state]. Help me:
+1. Get ONE end-to-end path working (minimum viable)
+2. Add basic error handling to every external call
+3. Document the known issues I cannot fix today
+Be practical. I have 60 minutes.</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 7: WEEK 5 ROADMAP
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="roadmap">
+            <div class="section-header">
+                <div class="section-number">7</div>
+                <h2>Week 5 Roadmap</h2>
+            </div>
+
+            <p class="subtitle-2">
+                You are at the midpoint of a 5-day sprint. Behind you: two days of building. Ahead: evaluation and integration planning. Today is where you shift from &ldquo;does it run?&rdquo; to &ldquo;what happens when it breaks?&rdquo; Tomorrow you formally evaluate. By Friday you map cross-role dependencies and plan integration.
+            </p>
+
+            <div class="pipeline-flow">
+                <div class="pipeline-step">
+                    <div class="step-node">
+                        <div class="step-day">Day 16 &bull; Mon</div>
+                        <div class="step-title">First Lines of Code</div>
+                        <div class="step-subtitle">Build your component</div>
+                    </div>
+                </div>
+                <div class="pipeline-connector">&rarr;</div>
+                <div class="pipeline-step">
+                    <div class="step-node">
+                        <div class="step-day">Day 17 &bull; Tue</div>
+                        <div class="step-title">Data Is Always Dirty</div>
+                        <div class="step-subtitle">Handle messy inputs</div>
+                    </div>
+                </div>
+                <div class="pipeline-connector">&rarr;</div>
+                <div class="pipeline-step active">
+                    <div class="step-node">
+                        <div class="step-day">Day 18 &bull; Wed</div>
+                        <div class="step-title">Break Your System</div>
+                        <div class="step-subtitle">Find failures, fix top 3</div>
+                    </div>
+                </div>
+                <div class="pipeline-connector">&rarr;</div>
+                <div class="pipeline-step">
+                    <div class="step-node">
+                        <div class="step-day">Day 19 &bull; Thu</div>
+                        <div class="step-title">Evaluation</div>
+                        <div class="step-subtitle">Policy compliance testing</div>
+                    </div>
+                </div>
+                <div class="pipeline-connector">&rarr;</div>
+                <div class="pipeline-step">
+                    <div class="step-node">
+                        <div class="step-day">Day 20 &bull; Fri</div>
+                        <div class="step-title">Sprint Checkpoint</div>
+                        <div class="step-subtitle">Retro + integration plan</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="box-title">Offline Assignment &mdash; ~90 min</div>
+                <p><strong class="clr-red">Block 1 (60 min):</strong> Finish any remaining fixes from your top 3 failures. Finalize your failure report. Post to Review Board.</p>
+                <p class="mt-05"><strong class="clr-blue">Block 2 (30 min):</strong> Certification prep. Study guide + practice questions for your target certification.</p>
+            </div>
+        </section>
+
+        <!-- ============================================
+             SECTION 8: TAKEAWAYS
+             ============================================ -->
+        <hr class="visual-divider">
+        <section class="section" id="takeaways">
+            <div class="section-header">
+                <div class="section-number">8</div>
+                <h2>Takeaways</h2>
+            </div>
+
+            <ul class="takeaway-list">
+                <li>
+                    <span class="takeaway-icon">&#128165;</span>
+                    <span class="takeaway-text"><strong>Break it before your users do.</strong> A system that fails gracefully is more production-ready than one with more features that crashes unpredictably. Today you found failures. Tomorrow you prove your fixes work.</span>
+                </li>
+                <li>
+                    <span class="takeaway-icon">&#128200;</span>
+                    <span class="takeaway-text"><strong>Four levels of testing.</strong> Edge cases &rarr; adversarial inputs &rarr; integration failures &rarr; dependency failures. Each level reveals a different class of issues. Systematically test all four.</span>
+                </li>
+                <li>
+                    <span class="takeaway-icon">&#128994;</span>
+                    <span class="takeaway-text"><strong>Three error handling strategies.</strong> Graceful degradation (keep running with reduced functionality), clear error message (stop and explain), fail safe (refuse when unsure). Choose based on severity. In healthcare: when in doubt, refuse.</span>
+                </li>
+                <li>
+                    <span class="takeaway-icon">&#128221;</span>
+                    <span class="takeaway-text"><strong>Your failure report is a trust builder.</strong> A consultant who shows &ldquo;we found 8 issues, fixed 3, have plans for 5&rdquo; earns more trust than one with a perfect demo. Document everything.</span>
+                </li>
+                <li>
+                    <span class="takeaway-icon">&#127919;</span>
+                    <span class="takeaway-text"><strong>This feeds directly into Day 19.</strong> Tomorrow is formal evaluation: RAGAS metrics, policy compliance, red teaming. The failures you found today become the test cases you verify tomorrow. Bring your failure report.</span>
+                </li>
+                <li>
+                    <span class="takeaway-icon">&#128187;</span>
+                    <span class="takeaway-text"><strong>Tonight: finish fixes + failure report.</strong> Finalize your top 3 fixes, complete the failure report, post to Review Board. Plus: 30 min certification prep. Total offline: ~90 min.</span>
+                </li>
+                <li>
+                    <span class="takeaway-icon">&#128101;</span>
+                    <span class="takeaway-text"><strong>KAF: Graduated autonomy, not full autonomy.</strong> The Kyndryl Agentic AI Framework does not aim for autonomous agents. It designs <em>graduated autonomy</em>: agents act freely only within policy boundaries, and escalate to humans when confidence, compliance, or context is insufficient. Today&rsquo;s failure testing defines those boundaries.</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- ============================================
+             NEXT PREVIEW
+             ============================================ -->
+        <section class="section" id="next">
+            <div class="next-preview">
+                <div class="preview-badge">Up Next &mdash; Day 19</div>
+                <h3>Evaluation + Policy Compliance Testing</h3>
+                <p>
+                    You found the failures. You fixed the top 3. Now prove it. Tomorrow you run formal evaluation against your component: RAGAS metrics for retrieval quality, policy compliance testing for governance, red teaming for security. Does your component pass? Where does it still break?
+                </p>
+                <p class="mt-1">
+                    <strong class="clr-primary">Bring your failure report and your patched component</strong> &mdash; the gap between &ldquo;it works&rdquo; and &ldquo;it works correctly under policy&rdquo; is where real engineering lives.
+                </p>
+            </div>
+        </section>
+
+    </div><!-- /.main -->
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p><span class="footer-brand">AI Academy 2026</span> &bull; Kyndryl &bull; Day 18: Break Your Own System</p>
+    </footer>
+
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()" aria-label="Back to top">&#8593;</button>
+
+    <script>
+        /* Theme toggle */
+        const html = document.documentElement;
+        const lightBtn = document.getElementById('theme-light');
+        const darkBtn = document.getElementById('theme-dark');
+        const isInIframe = window !== window.parent;
+        if (isInIframe) html.classList.add('in-iframe');
+        setTheme(localStorage.getItem('theme') || 'dark');
+        function setTheme(t) {
+            html.setAttribute('data-theme', t);
+            if (!isInIframe) localStorage.setItem('theme', t);
+            if (t === 'light') { lightBtn.classList.add('active'); darkBtn.classList.remove('active'); }
+            else { darkBtn.classList.add('active'); lightBtn.classList.remove('active'); }
+        }
+        lightBtn.addEventListener('click', () => setTheme('light'));
+        darkBtn.addEventListener('click', () => setTheme('dark'));
+        if (isInIframe) {
+            window.addEventListener('message', function(e) {
+                if (e.data && e.data.type === 'theme-change') setTheme(e.data.theme);
+            });
+        }
+
+        // ============================================
+        // SMOOTH SCROLL NAVIGATION
+        // ============================================
+        document.querySelectorAll('.nav-links a').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // ============================================
+        // ACTIVE SECTION TRACKING
+        // ============================================
+        var sections = document.querySelectorAll('.section[id]');
+        var navLinks = document.querySelectorAll('.nav-links a[data-section]');
+
+        function updateActiveNav() {
+            var scrollPos = window.scrollY + 100;
+
+            sections.forEach(function(section) {
+                var top = section.offsetTop;
+                var height = section.offsetHeight;
+                var id = section.getAttribute('id');
+
+                if (scrollPos >= top && scrollPos < top + height) {
+                    navLinks.forEach(function(link) {
+                        link.classList.remove('active');
+                        if (link.getAttribute('data-section') === id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveNav);
+        updateActiveNav();
+
+        // ============================================
+        // BACK TO TOP
+        // ============================================
+        var backToTopBtn = document.getElementById('backToTop');
+
+        function handleBackToTop() {
+            if (window.scrollY > 400) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        }
+
+        window.addEventListener('scroll', handleBackToTop);
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        // DEEP DIVE TOGGLE
+        // ============================================
+        function toggleDeepDive(button) {
+            var container = button.parentElement;
+            container.classList.toggle('open');
+        }
+
+        // ============================================
+        // COPY CODE
+        // ============================================
+        function copyCode(button) {
+            var codeBlock = button.closest('.code-block');
+            var code = codeBlock.querySelector('code');
+            var text = code.textContent;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    button.textContent = 'Copied!';
+                    setTimeout(function() {
+                        button.textContent = 'Copy';
+                    }, 2000);
+                }).catch(function() {
+                    fallbackCopy(text, button);
+                });
+            } else {
+                fallbackCopy(text, button);
+            }
+        }
+
+        (function() { var p = new URLSearchParams(window.location.search); if (p.get('mode') === 'instructor') document.body.classList.add('instructor-mode'); })();
+        (function() { var dots = document.querySelectorAll('.section-progress .progress-dot'); if (!dots.length) return; var ts = []; dots.forEach(function(d) { var id = d.getAttribute('data-section'); if (id) { var el = document.getElementById(id); if (el) ts.push({dot:d,el:el}); } }); function up() { var s = window.scrollY + window.innerHeight*0.4; ts.forEach(function(i) { var t=i.el.offsetTop, b=t+i.el.offsetHeight; if(s>=b){i.dot.classList.add('completed');i.dot.classList.remove('active');}else if(s>=t){i.dot.classList.add('active');i.dot.classList.remove('completed');}else{i.dot.classList.remove('active','completed');}}); } window.addEventListener('scroll',up); up(); })();
+
+        // ============================================
+        // SCROLL REVEAL ANIMATIONS
+        // ============================================
+        (function() {
+            var reveals = document.querySelectorAll('.reveal');
+            if (!reveals.length) return;
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+            reveals.forEach(function(el) { observer.observe(el); });
+        })();
+
+        // ============================================
+        // ANIMATED SECTION NUMBERS
+        // ============================================
+        (function() {
+            var nums = document.querySelectorAll('.section-number');
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.style.transform = 'scale(1.1)';
+                        entry.target.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                        setTimeout(function() {
+                            entry.target.style.transform = 'scale(1)';
+                        }, 400);
+                    }
+                });
+            }, { threshold: 0.5 });
+            nums.forEach(function(el) { observer.observe(el); });
+        })();
+
+        function fallbackCopy(text, button) {
+            var textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                button.textContent = 'Copied!';
+                setTimeout(function() {
+                    button.textContent = 'Copy';
+                }, 2000);
+            } catch (e) {
+                button.textContent = 'Failed';
+                setTimeout(function() {
+                    button.textContent = 'Copy';
+                }, 2000);
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+
+    <!-- AI Mentor Widget — change data-role per student role: FDE, AI-SE, AI-DS, AI-DA, AI-PM, AI-FE, AI-SEC -->
+    <script>
+    (function () {
+        var VALID_ROLES = ['FDE', 'AI-SE', 'AI-DS', 'AI-DA', 'AI-PM', 'AI-FE', 'AI-SEC', 'AI-DX'];
+        var role = 'FDE';
+        try {
+            var pageRole = (localStorage.getItem('aa-role') || '').toUpperCase();
+            if (VALID_ROLES.indexOf(pageRole) !== -1) {
+                role = pageRole;
+                localStorage.setItem('mentor-widget-selected-role', role);
+            }
+        } catch (e) {}
+
+        var s = document.createElement('script');
+        s.src = '/js/mentor-widget.js';
+        s.setAttribute('data-role', role);
+        s.setAttribute('data-lesson', 'Day 18 - Break Your Own System');
+        s.setAttribute('data-day', '18');
+        document.body.appendChild(s);
+    })();
+    </script>
+
+    <script>
+    // ── Role Filter ──────────────────────────────────────────────────────
+    (function () {
+        var stored = localStorage.getItem('aa-role') || 'all';
+        var btns = document.querySelectorAll('.role-btn');
+        var sections = document.querySelectorAll('[data-role-section]');
+
+        function applyRole(role) {
+            btns.forEach(function (b) {
+                b.classList.toggle('active', b.dataset.role === role);
+            });
+            sections.forEach(function (el) {
+                if (role === 'all') {
+                    el.classList.remove('role-hidden');
+                } else {
+                    var roles = el.dataset.roleSection.split(',');
+                    el.classList.toggle('role-hidden', roles.indexOf(role) === -1);
+                }
+            });
+            localStorage.setItem('aa-role', role);
+            if (role !== 'all') {
+                localStorage.setItem('mentor-widget-selected-role', role);
+            }
+        }
+
+        btns.forEach(function (btn) {
+            btn.addEventListener('click', function () { applyRole(btn.dataset.role); });
+        });
+
+        applyRole(stored);
+    })();
+    </script>
+</body>
+</html>

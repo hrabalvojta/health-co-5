@@ -1,0 +1,4 @@
+# AI-SE dependencies (Python 3.12)
+pyyaml==6.0.2
+pytest==9.0.2
+flake8==7.1.1

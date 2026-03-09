@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <script src="/js/auth-guard.js"></script>
+    <meta name="course-day" content="20">
+    <script src="/js/unlock-guard.js"></script>
+    <noscript><meta http-equiv="refresh" content="0;url=/login"></noscript>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Academy 2026 - Day 20: Mission Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+/* ═══ MISSION CONTROL THEME ═══ */
+:root {
+    --mc-void: #060a14;
+    --mc-deep: #0a0e1a;
+    --mc-panel: #0f1520;
+    --mc-panel-light: #141c2b;
+    --mc-border: #1e2d45;
+    --mc-border-glow: #1a3a5c;
+    --mc-green: #00ff88;
+    --mc-green-dim: #00cc6a;
+    --mc-blue: #3b9dff;
+    --mc-blue-dim: #2563eb;
+    --mc-cyan: #00e5ff;
+    --mc-orange: #ff9500;
+    --mc-red: #ff3b30;
+    --mc-yellow: #ffd60a;
+    --mc-purple: #a78bfa;
+    --mc-text: #e8edf5;
+    --mc-text-dim: #8899b0;
+    --mc-text-muted: #4a5d7a;
+    --mc-font: 'JetBrains Mono', monospace;
+    --mc-font-body: 'Plus Jakarta Sans', sans-serif;
+    --mc-radius: 8px;
+    --mc-glow-green: 0 0 20px rgba(0,255,136,0.15);
+    --mc-glow-blue: 0 0 20px rgba(59,157,255,0.15);
+    --mc-glow-red: 0 0 20px rgba(255,59,48,0.2);
+}
+[data-theme="light"] {
+    --mc-void: #f0f4f8;
+    --mc-deep: #f8fafc;
+    --mc-panel: #ffffff;
+    --mc-panel-light: #f1f5f9;
+    --mc-border: #d0d9e6;
+    --mc-border-glow: #b0c4de;
+    --mc-green: #059669;
+    --mc-green-dim: #047857;
+    --mc-blue: #2563eb;
+    --mc-blue-dim: #1d4ed8;
+    --mc-cyan: #0891b2;
+    --mc-orange: #d97706;
+    --mc-red: #dc2626;
+    --mc-yellow: #ca8a04;
+    --mc-purple: #7c3aed;
+    --mc-text: #0f172a;
+    --mc-text-dim: #475569;
+    --mc-text-muted: #94a3b8;
+    --mc-glow-green: 0 0 12px rgba(5,150,105,0.1);
+    --mc-glow-blue: 0 0 12px rgba(37,99,235,0.1);
+    --mc-glow-red: 0 0 12px rgba(220,38,38,0.1);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:80px; }
+body {
+    font-family: var(--mc-font-body);
+    background: var(--mc-void);
+    color: var(--mc-text);
+    line-height:1.7;
+    font-size:16px;
+    overflow-x:hidden;
+}
+
+/* ═══ STARFIELD ═══ */
+.starfield {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events:none; z-index:0; overflow:hidden;
+}
+.starfield .star {
+    position:absolute; background:#fff; border-radius:50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+}
+@keyframes twinkle {
+    0%,100% { opacity: var(--o1); }
+    50% { opacity: var(--o2); }
+}
+[data-theme="light"] .starfield { display:none; }
+
+/* ═══ NAV ═══ */
+.nav {
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    background:rgba(6,10,20,0.92); backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--mc-border);
+}
+[data-theme="light"] .nav { background:rgba(248,250,252,0.92); }
+.nav-inner {
+    max-width:1200px; margin:0 auto; padding:0 2rem;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem; height:56px;
+}
+.nav-brand { font:700 0.85rem var(--mc-font); color:var(--mc-green); text-decoration:none; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap; }
+.nav-links { display:flex; gap:0.2rem; list-style:none; flex-wrap:wrap; align-items:center; }
+.nav-links a { color:var(--mc-text-muted); text-decoration:none; font:500 0.72rem var(--mc-font); padding:0.3rem 0.6rem; border-radius:4px; transition:all 0.2s; white-space:nowrap; text-transform:uppercase; letter-spacing:0.04em; }
+.nav-links a:hover, .nav-links a.active { color:var(--mc-green); background:rgba(0,255,136,0.08); }
+.dashboard-back { display:inline-flex; align-items:center; gap:0.3rem; padding:0.3rem 0.6rem; border-radius:4px; font:600 0.75rem var(--mc-font); color:var(--mc-blue); background:rgba(59,157,255,0.1); border:1px solid rgba(59,157,255,0.2); text-decoration:none; transition:all 0.2s; flex-shrink:0; }
+.dashboard-back:hover { background:rgba(59,157,255,0.2); }
+.theme-toggle { display:flex; align-items:center; background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:100px; padding:0.2rem; margin-left:0.5rem; }
+.in-iframe .theme-toggle { display:none !important; }
+.theme-toggle-btn { display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; border:none; background:transparent; cursor:pointer; transition:all 0.2s; color:var(--mc-text-dim); }
+.theme-toggle-btn.active { background:var(--mc-blue); color:#fff; }
+
+/* ═══ MAIN CONTENT ═══ */
+.main { max-width:1200px; margin:0 auto; padding:0 2rem; position:relative; z-index:1; }
+
+/* ═══ HERO — MISSION CONTROL ═══ */
+.hero { padding:7rem 0 3rem; text-align:center; position:relative; }
+.hero-flight-badge {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.3);
+    padding:0.3rem 1rem; border-radius:100px;
+    font:700 0.7rem var(--mc-font); color:var(--mc-green);
+    text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem;
+}
+.hero-flight-badge .pulse-dot {
+    width:8px; height:8px; background:var(--mc-green); border-radius:50%;
+    animation: pulseDot 2s infinite;
+}
+@keyframes pulseDot { 0%,100%{opacity:1;box-shadow:0 0 4px var(--mc-green)} 50%{opacity:0.4;box-shadow:none} }
+.hero h1 {
+    font:800 clamp(2.5rem,6vw,4.2rem) var(--mc-font-body);
+    letter-spacing:-0.03em; line-height:1.05; margin-bottom:0.75rem;
+    background:linear-gradient(135deg, var(--mc-green) 0%, var(--mc-cyan) 50%, var(--mc-blue) 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero-subtitle { font-size:1.1rem; color:var(--mc-text-dim); max-width:680px; margin:0 auto 2rem; line-height:1.6; }
+.hero-subtitle em { color:var(--mc-green); font-style:normal; font-weight:600; }
+
+/* ═══ COUNTDOWN ═══ */
+.countdown-bar {
+    display:flex; justify-content:center; gap:1.5rem; flex-wrap:wrap; margin:2rem auto;
+    background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:12px;
+    padding:1.25rem 2rem; max-width:700px; box-shadow:var(--mc-glow-green);
+}
+.countdown-unit { text-align:center; min-width:70px; }
+.countdown-unit .cd-val {
+    font:800 2rem var(--mc-font); color:var(--mc-green);
+    line-height:1; margin-bottom:0.25rem;
+    text-shadow:0 0 12px rgba(0,255,136,0.4);
+}
+.countdown-unit .cd-label { font:600 0.65rem var(--mc-font); color:var(--mc-text-muted); text-transform:uppercase; letter-spacing:0.1em; }
+.countdown-separator { font:700 1.8rem var(--mc-font); color:var(--mc-text-muted); line-height:1; padding-top:0.1rem; animation:blink 1s steps(1) infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* ═══ SESSION META ═══ */
+.session-meta { display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin-top:1.5rem; }
+.meta-chip {
+    display:inline-flex; align-items:center; gap:0.4rem;
+    background:var(--mc-panel); border:1px solid var(--mc-border);
+    padding:0.4rem 0.9rem; border-radius:6px;
+    font:500 0.8rem var(--mc-font); color:var(--mc-text-dim);
+}
+.meta-chip strong { color:var(--mc-text); }
+
+/* ═══ MISSION PHASES (sections) ═══ */
+.phase { padding:3.5rem 0; border-top:1px solid var(--mc-border); }
+.phase-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+.phase-badge {
+    display:flex; align-items:center; justify-content:center;
+    min-width:48px; height:48px; padding:0 0.75rem;
+    background:linear-gradient(135deg, var(--mc-green), var(--mc-cyan));
+    border-radius:8px; font:800 0.7rem var(--mc-font); color:#000;
+    text-transform:uppercase; letter-spacing:0.06em;
+}
+.phase-header h2 { font:700 clamp(1.4rem,3vw,1.8rem) var(--mc-font-body); color:var(--mc-text); letter-spacing:-0.02em; }
+
+/* ═══ CONSOLE PANELS ═══ */
+.console {
+    background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:10px;
+    padding:1.75rem; margin:1.5rem 0; position:relative; overflow:hidden;
+}
+.console::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, var(--mc-green), var(--mc-cyan), var(--mc-blue)); }
+.console-nominal::before { background:var(--mc-green); }
+.console-caution::before { background:var(--mc-orange); }
+.console-warning::before { background:var(--mc-red); }
+.console-label {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font:700 0.7rem var(--mc-font); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.75rem;
+}
+.console-nominal .console-label { color:var(--mc-green); }
+.console-caution .console-label { color:var(--mc-orange); }
+.console-warning .console-label { color:var(--mc-red); }
+.console p, .console li { color:var(--mc-text-dim); font-size:0.95rem; line-height:1.7; }
+.console p strong, .console li strong { color:var(--mc-text); }
+.console ul, .console ol { padding-left:1.25rem; }
+.console li { margin-bottom:0.35rem; }
+
+/* LED indicator */
+.led { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:0.4rem; vertical-align:middle; }
+.led-green { background:var(--mc-green); box-shadow:0 0 6px var(--mc-green); }
+.led-orange { background:var(--mc-orange); box-shadow:0 0 6px var(--mc-orange); animation:ledBlink 1.5s infinite; }
+.led-red { background:var(--mc-red); box-shadow:0 0 8px var(--mc-red); animation:ledBlink 0.8s infinite; }
+@keyframes ledBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ═══ KEY MESSAGE ═══ */
+.transmission {
+    background:var(--mc-panel); border:1px solid var(--mc-border-glow); border-radius:12px;
+    padding:2.5rem; text-align:center; margin:2rem 0; position:relative; overflow:hidden;
+}
+.transmission::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--mc-green),var(--mc-blue)); }
+.transmission .tx-icon { font-size:2rem; margin-bottom:0.75rem; opacity:0.6; }
+.transmission p { font:600 1.2rem var(--mc-font-body); color:var(--mc-text); line-height:1.6; max-width:700px; margin:0 auto; }
+.transmission .tx-attr { margin-top:0.75rem; font:400 0.85rem var(--mc-font-body); color:var(--mc-text-muted); }
+
+/* ═══ TELEMETRY GAUGES ═══ */
+.gauge-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:1.25rem; margin:2rem 0; }
+.gauge-card {
+    background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:10px;
+    padding:1.25rem; text-align:center; transition:transform 0.2s, box-shadow 0.2s;
+}
+.gauge-card:hover { transform:translateY(-2px); box-shadow:var(--mc-glow-blue); }
+.gauge-svg { width:100px; height:100px; margin:0 auto 0.5rem; }
+.gauge-card .gauge-label { font:700 0.75rem var(--mc-font); color:var(--mc-text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.25rem; }
+.gauge-card .gauge-value { font:800 1.6rem var(--mc-font); }
+
+/* ═══ MISSION TIMELINE (orbit) ═══ */
+.orbit-timeline { display:flex; align-items:center; gap:0; margin:2rem 0; overflow-x:auto; padding:1rem 0; }
+.orbit-node {
+    flex:0 0 auto; text-align:center; position:relative; min-width:140px;
+}
+.orbit-dot {
+    width:44px; height:44px; border-radius:50%; margin:0 auto 0.5rem;
+    display:flex; align-items:center; justify-content:center;
+    font:700 0.75rem var(--mc-font); color:#fff;
+    background:var(--mc-panel); border:2px solid var(--mc-border);
+    transition:all 0.3s;
+}
+.orbit-node.completed .orbit-dot { background:var(--mc-green); border-color:var(--mc-green); color:#000; }
+.orbit-node.active .orbit-dot { background:var(--mc-blue); border-color:var(--mc-blue); box-shadow:0 0 16px rgba(59,157,255,0.4); animation:activePulse 2s infinite; }
+@keyframes activePulse { 0%,100%{box-shadow:0 0 16px rgba(59,157,255,0.4)} 50%{box-shadow:0 0 28px rgba(59,157,255,0.6)} }
+.orbit-node .orbit-label { font:700 0.7rem var(--mc-font); color:var(--mc-text-muted); text-transform:uppercase; letter-spacing:0.04em; }
+.orbit-node .orbit-desc { font:400 0.72rem var(--mc-font-body); color:var(--mc-text-muted); margin-top:0.15rem; }
+.orbit-node.active .orbit-label { color:var(--mc-blue); }
+.orbit-connector { flex:1; min-width:20px; height:2px; background:var(--mc-border); }
+.orbit-node.completed + .orbit-connector { background:var(--mc-green); }
+
+/* ═══ SCORING TABLE ═══ */
+.scoring-table { width:100%; border-collapse:collapse; margin:1.5rem 0; font-size:0.9rem; }
+.scoring-table thead th { background:var(--mc-panel-light); padding:0.85rem 1rem; text-align:left; font:700 0.72rem var(--mc-font); text-transform:uppercase; letter-spacing:0.06em; color:var(--mc-text-muted); border-bottom:2px solid var(--mc-border); }
+.scoring-table tbody td { padding:0.85rem 1rem; border-bottom:1px solid var(--mc-border); color:var(--mc-text-dim); vertical-align:top; }
+.scoring-table tbody tr:hover { background:rgba(0,255,136,0.03); }
+.scoring-table tbody td:first-child { font-weight:700; color:var(--mc-text); }
+.weight-badge { display:inline-block; padding:0.2rem 0.55rem; border-radius:4px; font:800 0.8rem var(--mc-font); min-width:48px; text-align:center; }
+
+/* ═══ CODE BLOCKS ═══ */
+.code-block { background:#0d1117; border-radius:8px; margin:1.5rem 0; overflow:hidden; border:1px solid var(--mc-border); }
+.code-header { display:flex; align-items:center; justify-content:space-between; padding:0.6rem 1rem; background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.06); }
+.code-header .code-label { font:600 0.75rem var(--mc-font); color:#8899b0; }
+.code-dots { display:flex; gap:5px; }
+.code-dots span { width:10px; height:10px; border-radius:50%; }
+.code-dots span:nth-child(1){background:#ff3b30} .code-dots span:nth-child(2){background:#ff9500} .code-dots span:nth-child(3){background:#00ff88}
+.code-block pre { padding:1.25rem; overflow-x:auto; font:0.82rem/1.7 var(--mc-font); color:#e2e8f0; }
+.code-copy-btn { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#8899b0; padding:0.3rem 0.65rem; border-radius:4px; font:600 0.7rem var(--mc-font-body); cursor:pointer; transition:all 0.2s; }
+.code-copy-btn:hover { background:rgba(255,255,255,0.1); color:#f1f5f9; }
+
+/* ═══ KNOWLEDGE CHECK (MISSION QUIZ) ═══ */
+.mission-quiz { background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:10px; padding:1.75rem; margin:2rem 0; position:relative; overflow:hidden; }
+.mission-quiz::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--mc-blue),var(--mc-purple)); }
+.quiz-header { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.75rem; }
+.quiz-header span:first-child { font-size:1.1rem; }
+.quiz-header .quiz-label { font:700 0.7rem var(--mc-font); color:var(--mc-blue); text-transform:uppercase; letter-spacing:0.06em; }
+.quiz-question { font:600 1rem var(--mc-font-body); color:var(--mc-text); margin-bottom:0.75rem; line-height:1.5; }
+.quiz-options { list-style:none; padding:0; margin-bottom:0.75rem; }
+.quiz-options li { padding:0.55rem 0.85rem; margin-bottom:0.4rem; background:var(--mc-panel-light); border:1px solid var(--mc-border); border-radius:6px; font-size:0.9rem; color:var(--mc-text-dim); cursor:pointer; transition:border-color 0.2s; }
+.quiz-options li:hover { border-color:var(--mc-blue); }
+.mission-quiz details summary { font:600 0.8rem var(--mc-font); color:var(--mc-blue); cursor:pointer; padding:0.4rem 0; }
+.quiz-answer { padding:0.85rem; background:rgba(59,157,255,0.08); border-radius:6px; margin-top:0.4rem; font-size:0.9rem; color:var(--mc-text-dim); line-height:1.6; }
+
+/* ═══ EXERCISE BLOCK ═══ */
+.mission-exercise { background:var(--mc-panel); border:2px solid var(--mc-green); border-radius:10px; padding:1.75rem; margin:2rem 0; position:relative; overflow:hidden; }
+.mission-exercise::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--mc-green),var(--mc-cyan)); }
+.exercise-header { display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem; }
+.exercise-icon { display:flex; align-items:center; justify-content:center; width:38px; height:38px; background:rgba(0,255,136,0.1); border-radius:8px; font-size:1.1rem; }
+.exercise-label { font:700 0.7rem var(--mc-font); color:var(--mc-green); text-transform:uppercase; letter-spacing:0.06em; }
+.exercise-title { font:700 1.05rem var(--mc-font-body); color:var(--mc-text); }
+.exercise-meta { display:flex; gap:0.85rem; flex-wrap:wrap; margin-bottom:1rem; }
+.exercise-meta span { font:500 0.75rem var(--mc-font); color:var(--mc-text-muted); display:flex; align-items:center; gap:0.3rem; }
+.exercise-steps { list-style:none; padding:0; counter-reset:step; }
+.exercise-steps li { counter-increment:step; position:relative; padding:0.65rem 0 0.65rem 2.5rem; border-bottom:1px solid var(--mc-border); color:var(--mc-text-dim); line-height:1.6; font-size:0.92rem; }
+.exercise-steps li:last-child { border-bottom:none; }
+.exercise-steps li::before { content:counter(step); position:absolute; left:0; top:0.65rem; width:22px; height:22px; background:var(--mc-green); color:#000; border-radius:50%; font:700 0.7rem var(--mc-font); display:flex; align-items:center; justify-content:center; }
+
+/* ═══ TREND CARDS ═══ */
+.trend-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.25rem; margin:2rem 0; }
+.trend-card { background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:10px; padding:1.5rem; transition:transform 0.2s, box-shadow 0.2s; position:relative; overflow:hidden; }
+.trend-card:hover { transform:translateY(-2px); box-shadow:var(--mc-glow-blue); }
+.trend-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.trend-card:nth-child(1)::before{background:var(--mc-green)} .trend-card:nth-child(2)::before{background:var(--mc-blue)} .trend-card:nth-child(3)::before{background:var(--mc-orange)} .trend-card:nth-child(4)::before{background:var(--mc-purple)}
+.trend-card .trend-number { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; font:700 0.75rem var(--mc-font); color:#fff; }
+.trend-card:nth-child(1) .trend-number{background:var(--mc-green);color:#000} .trend-card:nth-child(2) .trend-number{background:var(--mc-blue)} .trend-card:nth-child(3) .trend-number{background:var(--mc-orange)} .trend-card:nth-child(4) .trend-number{background:var(--mc-purple)}
+.trend-card .trend-date { font:600 0.68rem var(--mc-font); color:var(--mc-text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-left:0.5rem; }
+.trend-card h3 { font:700 1.05rem var(--mc-font-body); color:var(--mc-text); margin:0.75rem 0 0.5rem; }
+.trend-card p { font-size:0.88rem; color:var(--mc-text-dim); line-height:1.6; }
+.trend-highlight { display:inline-block; margin-top:0.75rem; padding:0.25rem 0.6rem; border-radius:4px; font:600 0.72rem var(--mc-font); }
+.trend-card:nth-child(1) .trend-highlight{background:rgba(0,255,136,0.1);color:var(--mc-green)} .trend-card:nth-child(2) .trend-highlight{background:rgba(59,157,255,0.1);color:var(--mc-blue)} .trend-card:nth-child(3) .trend-highlight{background:rgba(255,149,0,0.1);color:var(--mc-orange)} .trend-card:nth-child(4) .trend-highlight{background:rgba(167,139,250,0.1);color:var(--mc-purple)}
+
+/* ═══ PEER ACTIVITY ═══ */
+.comms-channel { background:var(--mc-panel); border:2px dashed var(--mc-cyan); border-radius:10px; padding:1.75rem; margin:2rem 0; }
+.comms-header { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.75rem; }
+.comms-label { font:700 0.7rem var(--mc-font); color:var(--mc-cyan); text-transform:uppercase; letter-spacing:0.06em; }
+.comms-title { font:700 1.05rem var(--mc-font-body); color:var(--mc-text); }
+.comms-format { display:inline-block; padding:0.2rem 0.5rem; background:rgba(0,229,255,0.1); border-radius:4px; font:600 0.7rem var(--mc-font); color:var(--mc-cyan); margin-bottom:0.75rem; }
+
+/* ═══ DEEP DIVE ═══ */
+.deep-dive { background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:8px; margin:1.5rem 0; overflow:hidden; }
+.deep-dive-toggle { display:flex; align-items:center; justify-content:space-between; width:100%; padding:1rem 1.25rem; background:transparent; border:none; color:var(--mc-text); font:600 0.92rem var(--mc-font-body); cursor:pointer; text-align:left; transition:background 0.2s; }
+.deep-dive-toggle:hover { background:var(--mc-panel-light); }
+.deep-dive-toggle .toggle-icon { font-size:0.75rem; transition:transform 0.3s; color:var(--mc-text-muted); }
+.deep-dive.open .toggle-icon { transform:rotate(180deg); }
+.deep-dive-content { display:none; padding:0 1.25rem 1.25rem; color:var(--mc-text-dim); line-height:1.7; }
+.deep-dive.open .deep-dive-content { display:block; }
+
+/* ═══ RADAR SVG ═══ */
+.radar-container { position:relative; width:200px; height:200px; margin:0 auto 1.5rem; }
+@keyframes radarSweep { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+
+/* ═══ SCENARIO ═══ */
+.scenario-box { background:var(--mc-panel); border:2px solid var(--mc-orange); border-radius:10px; padding:1.75rem; margin:2rem 0; position:relative; overflow:hidden; }
+.scenario-box::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--mc-orange),var(--mc-red)); }
+.scenario-header { display:flex; align-items:center; gap:0.6rem; margin-bottom:1.25rem; }
+.scenario-label { font:700 0.7rem var(--mc-font); color:var(--mc-orange); text-transform:uppercase; letter-spacing:0.06em; }
+.scenario-title { font:700 1.05rem var(--mc-font-body); color:var(--mc-text); }
+.scenario-section { padding:0.85rem; background:var(--mc-panel-light); border-radius:6px; margin-bottom:0.6rem; }
+.scenario-section:last-child { margin-bottom:0; }
+.scenario-section-label { font:700 0.65rem var(--mc-font); text-transform:uppercase; letter-spacing:0.06em; color:var(--mc-text-muted); margin-bottom:0.25rem; }
+.scenario-section p { font-size:0.9rem; color:var(--mc-text-dim); line-height:1.6; }
+
+/* ═══ BEFORE / AFTER ═══ */
+.before-after { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin:2rem 0; }
+.before-panel, .after-panel { padding:1.25rem; border-radius:8px; }
+.before-panel { background:rgba(255,59,48,0.06); border:1px solid rgba(255,59,48,0.2); }
+.after-panel { background:rgba(0,255,136,0.06); border:1px solid rgba(0,255,136,0.2); }
+.panel-label { font:700 0.7rem var(--mc-font); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem; }
+.before-panel .panel-label { color:var(--mc-red); }
+.after-panel .panel-label { color:var(--mc-green); }
+
+/* ═══ ANALOGY ═══ */
+.analogy-box { background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:10px; padding:1.5rem; margin:2rem 0; display:grid; grid-template-columns:1fr auto 1fr; gap:1.25rem; align-items:center; }
+.analogy-left, .analogy-right { text-align:center; padding:1.25rem; border-radius:8px; }
+.analogy-left { background:var(--mc-panel-light); border:1px solid var(--mc-border); }
+.analogy-right { background:rgba(59,157,255,0.06); border:1px solid rgba(59,157,255,0.2); }
+.analogy-emoji { font-size:1.8rem; margin-bottom:0.4rem; display:block; }
+.analogy-title { font:700 0.95rem var(--mc-font-body); color:var(--mc-text); margin-bottom:0.2rem; }
+.analogy-desc { font-size:0.82rem; color:var(--mc-text-dim); line-height:1.5; }
+.analogy-connector { font:800 0.8rem var(--mc-font); color:var(--mc-blue); text-transform:uppercase; letter-spacing:0.06em; }
+
+/* ═══ BRIEF CARD ═══ */
+.brief-card { background:var(--mc-panel); border:2px solid var(--mc-green); border-radius:10px; padding:2rem; margin:2rem 0; position:relative; overflow:hidden; }
+.brief-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--mc-green),var(--mc-cyan)); }
+.brief-card.blue { border-color:var(--mc-blue); }
+.brief-card.blue::before { background:linear-gradient(90deg,var(--mc-blue),var(--mc-purple)); }
+.brief-card-header { display:flex; align-items:center; gap:0.75rem; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--mc-border); }
+.brief-icon { display:flex; align-items:center; justify-content:center; width:44px; height:44px; background:rgba(0,255,136,0.1); border-radius:8px; font-size:1.3rem; }
+.brief-label { font:700 0.7rem var(--mc-font); text-transform:uppercase; letter-spacing:0.06em; }
+.brief-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+.brief-field { background:var(--mc-panel-light); border:1px solid var(--mc-border); border-radius:8px; padding:1rem; }
+.field-label { font:700 0.68rem var(--mc-font); color:var(--mc-text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.35rem; }
+.field-value { font:600 0.92rem var(--mc-font-body); color:var(--mc-text); line-height:1.5; }
+.field-value small { font-size:0.82rem; color:var(--mc-text-dim); font-weight:400; display:block; margin-top:0.2rem; }
+.brief-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:0.85rem; margin:1.25rem 0; }
+.brief-stat { text-align:center; padding:1rem; background:var(--mc-panel-light); border-radius:8px; border:1px solid var(--mc-border); }
+.stat-value { font:800 1.5rem var(--mc-font); color:var(--mc-blue); }
+.stat-label { font:500 0.68rem var(--mc-font); color:var(--mc-text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-top:0.2rem; }
+
+/* ═══ NEXT PREVIEW ═══ */
+.next-preview { background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:10px; padding:2rem; margin:2rem 0; position:relative; overflow:hidden; }
+.next-preview::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--mc-orange),var(--mc-red)); }
+.preview-badge { display:inline-block; background:rgba(255,149,0,0.1); color:var(--mc-orange); padding:0.25rem 0.6rem; border-radius:4px; font:700 0.7rem var(--mc-font); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.75rem; }
+.next-preview h3 { font:700 1.3rem var(--mc-font-body); color:var(--mc-text); margin-bottom:0.5rem; }
+.next-preview p { color:var(--mc-text-dim); font-size:0.95rem; line-height:1.7; }
+
+/* ═══ TAKEAWAYS ═══ */
+.takeaway-list { list-style:none; padding:0; margin:1.5rem 0; }
+.takeaway-list li { display:flex; align-items:flex-start; gap:0.85rem; padding:0.85rem 0; border-bottom:1px solid var(--mc-border); }
+.takeaway-list li:last-child { border-bottom:none; }
+.takeaway-icon { display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:var(--mc-panel-light); border-radius:6px; font-size:0.95rem; flex-shrink:0; }
+.takeaway-text { font-size:0.92rem; color:var(--mc-text-dim); line-height:1.6; }
+.takeaway-text strong { color:var(--mc-text); }
+
+/* ═══ QUICK TIP ═══ */
+.quick-tip { display:flex; align-items:flex-start; gap:0.65rem; background:rgba(167,139,250,0.06); border-left:3px solid var(--mc-purple); border-radius:0 6px 6px 0; padding:0.85rem 1rem; margin:1.5rem 0; font-size:0.9rem; color:var(--mc-text-dim); line-height:1.6; }
+.quick-tip strong { color:var(--mc-text); }
+
+/* ═══ INSTRUCTOR NOTE ═══ */
+.instructor-note { border:2px dashed var(--mc-purple); border-radius:8px; margin:1.5rem 0; background:rgba(167,139,250,0.04); }
+.instructor-note summary { padding:0.85rem 1.25rem; font:600 0.82rem var(--mc-font-body); color:var(--mc-purple); cursor:pointer; list-style:none; display:flex; align-items:center; gap:0.4rem; }
+.instructor-note summary::-webkit-details-marker { display:none; }
+.instructor-note summary::after { content:'\25B8'; margin-left:auto; transition:transform 0.2s; }
+.instructor-note[open] summary::after { transform:rotate(90deg); }
+.instructor-content { padding:0 1.25rem 1.25rem; font-size:0.9rem; color:var(--mc-text-dim); line-height:1.7; }
+body:not(.instructor-mode) .instructor-note { display:none; }
+body.instructor-mode .instructor-note { display:block; }
+
+/* ═══ ROLE TAGS ═══ */
+.role-tag { display:inline-block; padding:0.15rem 0.4rem; border-radius:3px; font:600 0.7rem var(--mc-font); letter-spacing:0.02em; }
+.role-fde{background:rgba(59,157,255,0.1);color:var(--mc-blue)} .role-aise{background:rgba(0,255,136,0.1);color:var(--mc-green)} .role-aids{background:rgba(167,139,250,0.1);color:var(--mc-purple)} .role-aida{background:rgba(0,229,255,0.1);color:var(--mc-cyan)} .role-aipm{background:rgba(255,149,0,0.1);color:var(--mc-orange)} .role-aife{background:rgba(236,72,153,0.1);color:#ec4899} .role-aisec{background:rgba(255,59,48,0.1);color:var(--mc-red)} .role-aidx{background:rgba(168,85,247,0.12);color:#a855f7}
+
+/* ═══ MODEL GRID ═══ */
+.model-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin:1.5rem 0; }
+.model-card { background:var(--mc-panel); border:1px solid var(--mc-border); border-radius:8px; padding:1.25rem; text-align:center; }
+.model-pct { font:800 2rem var(--mc-font); line-height:1; margin-bottom:0.35rem; }
+.model-card:nth-child(1) .model-pct{color:var(--mc-blue)} .model-card:nth-child(2) .model-pct{color:var(--mc-green)} .model-card:nth-child(3) .model-pct{color:var(--mc-purple)} .model-card:nth-child(4) .model-pct{color:var(--mc-orange)}
+.model-role { font:700 0.9rem var(--mc-font-body); color:var(--mc-text); margin-bottom:0.2rem; }
+.model-desc { font-size:0.78rem; color:var(--mc-text-muted); }
+
+/* ═══ PIPELINE FLOW ═══ */
+.pipeline-flow { display:flex; gap:0; margin:2rem 0; overflow-x:auto; padding-bottom:1rem; }
+.pipeline-step { flex:1; min-width:160px; position:relative; text-align:center; }
+.step-node { background:var(--mc-panel); border:2px solid var(--mc-border); border-radius:8px; padding:1.25rem 0.75rem; margin:0 0.4rem; transition:all 0.3s; }
+.pipeline-step.active .step-node { border-color:var(--mc-blue); box-shadow:var(--mc-glow-blue); }
+.step-day { font:700 0.65rem var(--mc-font); text-transform:uppercase; letter-spacing:0.08em; color:var(--mc-text-muted); margin-bottom:0.35rem; }
+.pipeline-step.active .step-day { color:var(--mc-blue); }
+.step-title { font:700 0.85rem var(--mc-font-body); color:var(--mc-text); line-height:1.3; }
+.step-subtitle { font-size:0.72rem; color:var(--mc-text-muted); margin-top:0.2rem; }
+.pipeline-connector { display:flex; align-items:center; color:var(--mc-text-muted); font-size:1rem; flex-shrink:0; padding:0 0.15rem; }
+
+/* ═══ ROLE FILTER BAR ═══ */
+.role-filter-bar { position:sticky; top:56px; z-index:90; background:var(--mc-panel); border-bottom:1px solid var(--mc-border); padding:0.4rem 1.5rem; display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap; }
+.role-filter-label { font:700 0.65rem var(--mc-font); color:var(--mc-text-muted); margin-right:0.2rem; text-transform:uppercase; letter-spacing:0.06em; }
+.role-btn { padding:0.15rem 0.55rem; border-radius:20px; border:1px solid var(--mc-border); background:transparent; color:var(--mc-text-dim); font:700 0.65rem var(--mc-font); cursor:pointer; transition:all 0.2s; }
+.role-btn:hover { border-color:var(--mc-green); color:var(--mc-green); }
+.role-btn.active { background:var(--mc-green); color:#000; border-color:var(--mc-green); }
+.role-hidden { display:none !important; }
+
+/* ═══ FOOTER ═══ */
+.footer { text-align:center; padding:2.5rem 0; border-top:1px solid var(--mc-border); margin-top:2rem; }
+.footer p { color:var(--mc-text-muted); font-size:0.8rem; font-weight:500; }
+.footer-brand { color:var(--mc-green); font-weight:700; }
+.back-to-top { position:fixed; bottom:2rem; right:2rem; width:42px; height:42px; background:linear-gradient(135deg,var(--mc-green),var(--mc-cyan)); color:#000; border:none; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:700; box-shadow:0 4px 15px rgba(0,255,136,0.3); opacity:0; visibility:hidden; transition:all 0.3s; z-index:999; }
+.back-to-top.visible { opacity:1; visibility:visible; }
+.back-to-top:hover { transform:translateY(-3px); }
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px) {
+    .nav-links{display:none} .main{padding:0 1rem} .hero{padding:5.5rem 0 2rem}
+    .hero h1{font-size:2rem} .trend-grid,.gauge-grid{grid-template-columns:1fr} .brief-meta{grid-template-columns:1fr}
+    .model-grid{grid-template-columns:repeat(2,1fr)} .pipeline-flow{flex-direction:column} .pipeline-connector{justify-content:center;transform:rotate(90deg);padding:0.2rem 0}
+    .before-after,.analogy-box{grid-template-columns:1fr} .orbit-timeline{flex-wrap:wrap;justify-content:center} .orbit-connector{display:none}
+    .countdown-bar{gap:0.75rem;padding:1rem} .countdown-unit .cd-val{font-size:1.5rem}
+}
+@media(max-width:480px) { .model-grid{grid-template-columns:1fr} .gauge-grid{grid-template-columns:repeat(2,1fr)} }
+@media print { .nav,.theme-toggle,.back-to-top,.starfield,.role-filter-bar{display:none!important} .hero{padding-top:2rem} body{background:#fff;color:#000} }
+body.in-iframe .theme-toggle{display:none} body.in-iframe .nav{position:static} body.in-iframe .hero{padding-top:2rem}
+    </style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div class="starfield" id="starfield"></div>
+
+<!-- NAV -->
+<nav class="nav">
+    <div class="nav-inner">
+        <a href="/index.html" class="dashboard-back">&larr; Dashboard</a>
+        <a href="#top" class="nav-brand">Mission Control &middot; Day 20</a>
+        <ul class="nav-links">
+            <li><a href="#phase1" data-section="phase1">Systems</a></li>
+            <li><a href="#phase2" data-section="phase2">Telemetry</a></li>
+            <li><a href="#phase3" data-section="phase3">Comms</a></li>
+            <li><a href="#phase4" data-section="phase4">Work</a></li>
+            <li><a href="#phase5" data-section="phase5">Debris</a></li>
+            <li><a href="#phase6" data-section="phase6">Crew</a></li>
+            <li><a href="#phase7" data-section="phase7">Mission Log</a></li>
+            <li><a href="#phase8" data-section="phase8">Certs</a></li>
+            <li><a href="#phase9" data-section="phase9">Next Orbit</a></li>
+            <li><a href="#phase10" data-section="phase10">Arc</a></li>
+            <li><a href="#takeaways" data-section="takeaways">Debrief</a></li>
+        </ul>
+        <div class="theme-toggle">
+            <button class="theme-toggle-btn" id="theme-light" aria-label="Light theme">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </button>
+            <button class="theme-toggle-btn active" id="theme-dark" aria-label="Dark theme">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+    </div>
+</nav>
+<!-- Role Filter -->
+<div class="role-filter-bar" id="role-filter" role="navigation" aria-label="Filter by role">
+    <span class="role-filter-label">Crew Role:</span>
+    <button class="role-btn active" data-role="all">ALL</button>
+    <button class="role-btn" data-role="FDE">FDE</button>
+    <button class="role-btn" data-role="AI-SE">AI-SE</button>
+    <button class="role-btn" data-role="AI-DS">AI-DS</button>
+    <button class="role-btn" data-role="AI-DA">AI-DA</button>
+    <button class="role-btn" data-role="AI-PM">AI-PM</button>
+    <button class="role-btn" data-role="AI-FE">AI-FE</button>
+    <button class="role-btn" data-role="AI-SEC">AI-SEC</button>
+    <button class="role-btn" data-role="AI-DX">AI-DX</button>
+</div>
+
+<div class="main" id="top">
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+    <div class="hero-flight-badge"><span class="pulse-dot"></span> Flight Day 20 &middot; Week 5 Checkpoint</div>
+
+    <!-- RADAR SVG -->
+    <div class="radar-container">
+        <svg viewBox="0 0 200 200" width="200" height="200">
+            <circle cx="100" cy="100" r="90" fill="none" stroke="var(--mc-border)" stroke-width="1" opacity="0.5"/>
+            <circle cx="100" cy="100" r="60" fill="none" stroke="var(--mc-border)" stroke-width="1" opacity="0.3"/>
+            <circle cx="100" cy="100" r="30" fill="none" stroke="var(--mc-border)" stroke-width="1" opacity="0.2"/>
+            <line x1="100" y1="10" x2="100" y2="190" stroke="var(--mc-border)" stroke-width="0.5" opacity="0.3"/>
+            <line x1="10" y1="100" x2="190" y2="100" stroke="var(--mc-border)" stroke-width="0.5" opacity="0.3"/>
+            <line x1="100" y1="100" x2="100" y2="10" stroke="var(--mc-green)" stroke-width="2" opacity="0.8" style="transform-origin:100px 100px;animation:radarSweep 4s linear infinite"/>
+            <circle cx="100" cy="100" r="4" fill="var(--mc-green)"/>
+            <!-- blips -->
+            <circle cx="65" cy="50" r="3" fill="var(--mc-green)" opacity="0.7"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="3s" repeatCount="indefinite"/></circle>
+            <circle cx="140" cy="70" r="3" fill="var(--mc-blue)" opacity="0.6"><animate attributeName="opacity" values="0.6;0.1;0.6" dur="4s" repeatCount="indefinite"/></circle>
+            <circle cx="120" cy="140" r="3" fill="var(--mc-orange)" opacity="0.5"><animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.5s" repeatCount="indefinite"/></circle>
+        </svg>
+    </div>
+
+    <h1>Mission Control</h1>
+    <p class="hero-subtitle">
+        <em>Houston, we have status.</em> &mdash; Friday, March 6, 2026. End of the Build phase.
+        No spin. No optimism bias. Score yourself against the actual hackathon rubric.
+    </p>
+
+    <!-- COUNTDOWN -->
+    <div class="countdown-bar" id="countdown">
+        <div class="countdown-unit"><div class="cd-val" id="cd-days">5</div><div class="cd-label">Days</div></div>
+        <div class="countdown-separator">:</div>
+        <div class="countdown-unit"><div class="cd-val" id="cd-hours">0</div><div class="cd-label">Hours</div></div>
+        <div class="countdown-separator">:</div>
+        <div class="countdown-unit"><div class="cd-val" id="cd-mins">0</div><div class="cd-label">Min</div></div>
+        <div class="countdown-separator">:</div>
+        <div class="countdown-unit"><div class="cd-val" id="cd-secs">0</div><div class="cd-label">Sec</div></div>
+    </div>
+    <p style="text-align:center;font:600 0.72rem var(--mc-font);color:var(--mc-text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.5rem;">T-minus to Hackathon Day</p>
+
+    <!-- SESSION META -->
+    <div class="session-meta">
+        <span class="meta-chip"><strong>90 min</strong>&nbsp;total</span>
+        <span class="meta-chip"><strong>15'</strong>&nbsp;Plenary</span>
+        <span class="meta-chip"><strong>60'</strong>&nbsp;Team Work</span>
+        <span class="meta-chip"><strong>15'</strong>&nbsp;Debrief</span>
+    </div>
+
+    <!-- ORBIT TIMELINE -->
+    <div class="orbit-timeline" style="margin-top:2.5rem;">
+        <div class="orbit-node completed"><div class="orbit-dot">16</div><div class="orbit-label">Day 16</div><div class="orbit-desc">Scaffold</div></div>
+        <div class="orbit-connector"></div>
+        <div class="orbit-node completed"><div class="orbit-dot">17</div><div class="orbit-label">Day 17</div><div class="orbit-desc">Dirty Data</div></div>
+        <div class="orbit-connector"></div>
+        <div class="orbit-node completed"><div class="orbit-dot">18</div><div class="orbit-label">Day 18</div><div class="orbit-desc">Break It</div></div>
+        <div class="orbit-connector"></div>
+        <div class="orbit-node completed"><div class="orbit-dot">19</div><div class="orbit-label">Day 19</div><div class="orbit-desc">Prove It</div></div>
+        <div class="orbit-connector"></div>
+        <div class="orbit-node active"><div class="orbit-dot">20</div><div class="orbit-label">Day 20</div><div class="orbit-desc">Status Check</div></div>
+    </div>
+</section>
+
+<!-- ═══ KAF FRAMEWORK ALIGNMENT ═══ -->
+<div class="console console-nominal" style="margin:0 0 1.5rem">
+    <div class="console-label"><span class="led led-green"></span> Framework Alignment</div>
+    <p>This session is designed and executed in full alignment with the <strong>Kyndryl Agentic AI Framework (KAF)</strong>. Day 20 represents the <strong>Agentic Operability Gate</strong> &mdash; the final checkpoint before deployment, integration, and hackathon execution.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;margin-top:1rem">
+        <div style="padding:0.6rem 0.8rem;border:1px solid var(--mc-border);border-radius:6px;text-align:center">
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--mc-text-dim)">Design Gate</div>
+            <div style="font-size:1rem;color:var(--mc-green);margin-top:0.2rem">&#10003; Week 4</div>
+        </div>
+        <div style="padding:0.6rem 0.8rem;border:1px solid var(--mc-border);border-radius:6px;text-align:center">
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--mc-text-dim)">Build Gate</div>
+            <div style="font-size:1rem;color:var(--mc-green);margin-top:0.2rem">&#10003; Days 16&ndash;17</div>
+        </div>
+        <div style="padding:0.6rem 0.8rem;border:1px solid var(--mc-border);border-radius:6px;text-align:center">
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--mc-text-dim)">Break &amp; Prove</div>
+            <div style="font-size:1rem;color:var(--mc-green);margin-top:0.2rem">&#10003; Days 18&ndash;19</div>
+        </div>
+        <div style="padding:0.6rem 0.8rem;border:2px solid var(--mc-cyan);border-radius:6px;text-align:center;background:rgba(59,157,255,0.06)">
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--mc-cyan);font-weight:700">Operability Gate</div>
+            <div style="font-size:1rem;color:var(--mc-cyan);margin-top:0.2rem">&#9658; Day 20</div>
+        </div>
+        <div style="padding:0.6rem 0.8rem;border:1px dashed var(--mc-border);border-radius:6px;text-align:center;opacity:0.5">
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--mc-text-dim)">Continuous Improvement</div>
+            <div style="font-size:1rem;color:var(--mc-text-dim);margin-top:0.2rem">&#8594; Week 6</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ OPERATING MODEL ═══ -->
+<div class="console console-nominal" style="margin:0 0 1.5rem">
+    <div class="console-label"><span class="led led-green"></span> Operating Model &mdash; 10 / 70 / 15 / 5</div>
+    <div class="model-grid">
+        <div class="model-card"><div class="model-pct">10%</div><div class="model-role">Instructor</div><div class="model-desc">Framing, rubric, poll, debrief</div></div>
+        <div class="model-card"><div class="model-pct">70%</div><div class="model-role">AI Tutor</div><div class="model-desc">Sprint retro, gap analysis, status docs</div></div>
+        <div class="model-card"><div class="model-pct">15%</div><div class="model-role">Peers</div><div class="model-desc">Team sync, dependency mapping, reviews</div></div>
+        <div class="model-card"><div class="model-pct">5%</div><div class="model-role">Mentor</div><div class="model-desc">Escalation for blocked teams only</div></div>
+    </div>
+</div>
+
+<!-- ═══ DAY 19 INPUTS ═══ -->
+<div class="console console-caution">
+    <div class="console-label"><span class="led led-orange"></span> Pre-Flight Check &mdash; Bring Your Day 19 Outputs</div>
+    <p>Today's checkpoint builds on what you produced yesterday. Make sure you have:</p>
+    <ul>
+        <li><strong>evaluation-[role].md</strong> &mdash; RAGAS evaluation results (faithfulness, relevancy, precision, recall)</li>
+        <li><strong>Red Team Run Safe Evidence</strong> &mdash; 10-attack sprint results (PASS/FAIL)</li>
+        <li><strong>failure-report-[role].md</strong> &mdash; From Day 18: documented failures + top 3 fixes</li>
+        <li><strong>Working component</strong> &mdash; Built Days 16&ndash;17, tested Day 18, evaluated Day 19</li>
+    </ul>
+    <p style="margin-top:0.5rem"><strong>Missing any?</strong> Flag it as <span class="led led-red"></span><strong style="color:var(--mc-red)">RED</strong> in your sprint retro. That is exactly what this checkpoint surfaces.</p>
+</div>
+
+<!-- ═══ INSTRUCTOR PACING GUIDE ═══ -->
+<details class="instructor-note">
+    <summary>Instructor Pacing Guide &mdash; 200 Students, MS Teams Live</summary>
+    <div class="instructor-content">
+        <table class="scoring-table" style="font-size:0.82rem">
+            <thead><tr><th>Time</th><th>Activity</th><th>Format</th><th>Tips</th></tr></thead>
+            <tbody>
+                <tr><td>0:00&ndash;0:03</td><td>Welcome + Day 19 Recap</td><td>Plenary</td><td>Show orbit timeline. Ask: "Who ran RAGAS yesterday?"</td></tr>
+                <tr><td>0:03&ndash;0:10</td><td>Phase 1: Systems Check</td><td>Plenary + quiz</td><td>Use Teams Reactions for pulse.</td></tr>
+                <tr><td>0:10&ndash;0:18</td><td>Phase 2: Telemetry (Rubric)</td><td>Plenary</td><td>Show gauge SVGs. Let sink in.</td></tr>
+                <tr><td>0:18&ndash;0:20</td><td>Phase 3: Comms (Poll)</td><td>MS Forms</td><td>Launch link in chat. 90 sec max.</td></tr>
+                <tr><td>0:20&ndash;0:22</td><td>"Open your Mission Station"</td><td>Link in chat</td><td>Share /teams/team.html link. Students pick team if first time.</td></tr>
+                <tr><td>0:22&ndash;0:36</td><td>Role Status Cards (14 min)</td><td>Mission Station</td><td>Each member fills their card. Monitor via /teams/mission-control.html</td></tr>
+                <tr><td>0:36&ndash;0:41</td><td>Dependency Map (5 min)</td><td>Mission Station</td><td>Fill 7&times;7 grid cells. Watch counter climb.</td></tr>
+                <tr><td>0:41&ndash;0:46</td><td>AI-PM: Team Summary (5 min)</td><td>Mission Station</td><td>Generate, edit, confirm. Others verify.</td></tr>
+                <tr><td>0:46&ndash;0:48</td><td>Milestone Check (2 min)</td><td>Mission Station</td><td>"How many milestones did your team unlock?"</td></tr>
+                <tr><td>0:48&ndash;0:58</td><td>Cross-Team Review (10 min)</td><td>Transmission Log</td><td>Read assigned team&rsquo;s data, submit peer review form.</td></tr>
+                <tr><td>0:72&ndash;0:78</td><td>Phase 5+6: Debris + Crew</td><td>Plenary</td><td>Quick walkthrough. Details async.</td></tr>
+                <tr><td>0:78&ndash;0:85</td><td>Phase 9: Next Orbit</td><td>Plenary</td><td>"Monday is the LAST build day."</td></tr>
+                <tr><td>0:85&ndash;0:90</td><td>Poll Results + Debrief</td><td>Plenary</td><td>Show aggregated results. Assign weekend.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</details>
+
+<!-- ═══════════════ PHASE 1: SYSTEMS CHECK ═══════════════ -->
+<section class="phase" id="phase1">
+    <div class="phase-header">
+        <div class="phase-badge">SYS 01</div>
+        <h2>Systems Check &mdash; Honest Assessment</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">Every mission has a moment where someone says: <em style="color:var(--mc-text)">"We are not where we said we would be."</em> That moment is now. Teams that face it recover. Teams that hide it implode during delivery.</p>
+
+    <div class="transmission">
+        <div class="tx-icon">&#128225;</div>
+        <p><strong>"Behind" is data, not judgment.</strong> The PM who reports yellow early saves the project. Green-until-red gets fired.</p>
+        <div class="tx-attr">In consulting, clients forgive delays. They don't forgive surprises.</div>
+    </div>
+
+    <details class="instructor-note">
+        <summary>Instructor Note &mdash; Emotionally hard, not technically hard</summary>
+        <div class="instructor-content">Day 20 has the highest emotional load. Honestly assessing your work, admitting gaps, writing "yellow" when you want "green" &mdash; that takes discipline. Normalize "yellow" and "red" as professional. Share your own experience of reporting bad news to a client.</div>
+    </details>
+
+    <div class="analogy-box">
+        <div class="analogy-left"><span class="analogy-emoji">&#128260;</span><div class="analogy-title">Agile Sprint Review</div><div class="analogy-desc">Show what you built. Discuss blockers. Plan next sprint on real velocity, not hope.</div></div>
+        <div class="analogy-connector">is like</div>
+        <div class="analogy-right"><span class="analogy-emoji">&#128752;</span><div class="analogy-title">Mission Status Review</div><div class="analogy-desc">Review all systems. Identify anomalies. Plan next orbit on real telemetry, not optimism.</div></div>
+    </div>
+
+    <div class="before-after">
+        <div class="before-panel"><div class="panel-label"><span class="led led-red"></span> Start of Week 5</div><p style="color:var(--mc-text-dim)"><strong style="color:var(--mc-text)">Only documents.</strong> Discovery reports, architecture diagrams, governance frameworks. Everything on paper. Nothing ran.</p></div>
+        <div class="after-panel"><div class="panel-label"><span class="led led-green"></span> End of Week 5</div><p style="color:var(--mc-text-dim)"><strong style="color:var(--mc-text)">Working artifacts.</strong> RAG pipeline code, evaluation scores, policy-as-code YAML, dashboard mockups, and a demo (even if imperfect).</p></div>
+    </div>
+
+    <!-- 2026 INDUSTRY STATS -->
+    <div class="console console-nominal">
+        <div class="console-label"><span class="led led-green"></span> March 2026 &mdash; Why This Checkpoint Matters Now</div>
+        <ul>
+            <li><strong>40% of enterprise apps</strong> will include AI agents by end of 2026 (Gartner) &mdash; up from &lt;5% in 2025.</li>
+            <li><strong>Only 21% of enterprises</strong> meet AI agent readiness criteria (IDC). You are trained to close this gap.</li>
+            <li><strong>40%+ of agentic AI projects will fail</strong> by 2027 without governance (IDC). Your retro prevents this.</li>
+            <li><strong>25% of Kyndryl signings</strong> now include AI content. KAF is actively used &mdash; not academic exercise.</li>
+            <li><strong>EU AI Act full enforcement: August 2, 2026</strong> &mdash; five months away. Governance is not optional.</li>
+        </ul>
+    </div>
+
+    <div class="console console-caution">
+        <div class="console-label"><span class="led led-orange"></span> Run Safe: Tooling Discipline</div>
+        <p>Never paste sensitive data, internal IDs, or PII into any LLM. We are training <strong>production habits</strong>. KAF Digital Trust / Run Safe means every interaction follows the same hygiene rules as a real engagement.</p>
+    </div>
+
+    <div class="mission-quiz">
+        <div class="quiz-header"><span>&#9989;</span><span class="quiz-label">Mission Briefing Quiz</span></div>
+        <div class="quiz-question">Your teammate reports "green" but when asked to run it live, says "it works on my machine." What status is this?</div>
+        <ul class="quiz-options">
+            <li>A) Green &mdash; they said it works, trust them</li>
+            <li>B) Yellow &mdash; exists but not demonstrably running</li>
+            <li>C) Red &mdash; if you can't demo it, it doesn't exist</li>
+            <li>D) Depends on how close they are to finishing</li>
+        </ul>
+        <details><summary>Reveal Answer</summary><div class="quiz-answer"><strong>B or C.</strong> If code exists but needs setup = Yellow. If never tested end-to-end = Red. Key rule: <strong>if you can't demo it to the team right now, it is not Green.</strong> "Works on my machine" is the #1 phrase that precedes project failure.</div></details>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 2: TELEMETRY ═══════════════ -->
+<section class="phase" id="phase2">
+    <div class="phase-header">
+        <div class="phase-badge">TEL 02</div>
+        <h2>Telemetry &mdash; Hackathon Scoring</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">Most teams lose because they optimized for the wrong gauge. They maxed Technical Excellence and forgot Business Value is weighted equally. <strong style="color:var(--mc-text)">Read the rubric before you write another line of code.</strong></p>
+
+    <!-- TELEMETRY GAUGES -->
+    <div class="gauge-grid">
+        <div class="gauge-card">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-border)" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-blue)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="211" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dashoffset" from="264" to="211" dur="1.5s" fill="freeze"/></circle>
+                <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="var(--mc-blue)" font-family="JetBrains Mono" font-size="18" font-weight="800">20%</text>
+            </svg>
+            <div class="gauge-label">Business Value</div>
+        </div>
+        <div class="gauge-card">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-border)" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-purple)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="211" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dashoffset" from="264" to="211" dur="1.5s" fill="freeze"/></circle>
+                <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="var(--mc-purple)" font-family="JetBrains Mono" font-size="18" font-weight="800">20%</text>
+            </svg>
+            <div class="gauge-label">Technical</div>
+        </div>
+        <div class="gauge-card">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-border)" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-red)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="211" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dashoffset" from="264" to="211" dur="1.5s" fill="freeze"/></circle>
+                <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="var(--mc-red)" font-family="JetBrains Mono" font-size="18" font-weight="800">20%</text>
+            </svg>
+            <div class="gauge-label">Policy &amp; Gov</div>
+        </div>
+        <div class="gauge-card">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-border)" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-green)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="224" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dashoffset" from="264" to="224" dur="1.5s" fill="freeze"/></circle>
+                <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="var(--mc-green)" font-family="JetBrains Mono" font-size="18" font-weight="800">15%</text>
+            </svg>
+            <div class="gauge-label">Innovation</div>
+        </div>
+        <div class="gauge-card">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-border)" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-orange)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="224" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dashoffset" from="264" to="224" dur="1.5s" fill="freeze"/></circle>
+                <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="var(--mc-orange)" font-family="JetBrains Mono" font-size="18" font-weight="800">15%</text>
+            </svg>
+            <div class="gauge-label">Presentation</div>
+        </div>
+        <div class="gauge-card">
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-border)" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="var(--mc-cyan)" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="238" stroke-linecap="round" transform="rotate(-90 50 50)"><animate attributeName="stroke-dashoffset" from="264" to="238" dur="1.5s" fill="freeze"/></circle>
+                <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="var(--mc-cyan)" font-family="JetBrains Mono" font-size="18" font-weight="800">10%</text>
+            </svg>
+            <div class="gauge-label">Feasibility</div>
+        </div>
+    </div>
+
+    <table class="scoring-table">
+        <thead><tr><th>Criterion</th><th>Weight</th><th>What Judges Look For</th></tr></thead>
+        <tbody>
+            <tr><td>Business Value</td><td><span class="weight-badge" style="background:rgba(59,157,255,0.15);color:var(--mc-blue)">20%</span></td><td>Solves the real problem. ROI is realistic. Ties to EuroHealth pain points.</td></tr>
+            <tr><td>Technical Excellence</td><td><span class="weight-badge" style="background:rgba(167,139,250,0.15);color:var(--mc-purple)">20%</span></td><td>Sound architecture, appropriate tech, code quality, working demo.</td></tr>
+            <tr><td>Policy &amp; Governance</td><td><span class="weight-badge" style="background:rgba(255,59,48,0.15);color:var(--mc-red)">20%</span></td><td>Policy-as-Code implemented. EU AI Act mapped. Guardrails enforced.</td></tr>
+            <tr><td>Innovation</td><td><span class="weight-badge" style="background:rgba(0,255,136,0.15);color:var(--mc-green)">15%</span></td><td>Creative solutions for EuroHealth's constraints. Innovation within limits.</td></tr>
+            <tr><td>Presentation</td><td><span class="weight-badge" style="background:rgba(255,149,0,0.15);color:var(--mc-orange)">15%</span></td><td>Clear business story, compelling demo, honest about limitations.</td></tr>
+            <tr><td>Feasibility</td><td><span class="weight-badge" style="background:rgba(0,229,255,0.15);color:var(--mc-cyan)">10%</span></td><td>Could this be built in 6 months with &euro;180K? Realistic scope.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="quick-tip"><strong>Allocate your final week by gauge weight.</strong> If Business Value is 20% and your team hasn't mapped ROI yet, that's a bigger gap than a missing feature. Spend time where the points are.</div>
+
+    <div class="mission-quiz">
+        <div class="quiz-header"><span>&#9989;</span><span class="quiz-label">Mission Briefing Quiz</span></div>
+        <div class="quiz-question">Your team has a technically excellent RAG pipeline but no governance docs and a weak business case. What to prioritize for Week 6?</div>
+        <ul class="quiz-options">
+            <li>A) Keep improving the pipeline &mdash; Technical matters most</li>
+            <li>B) Write governance docs + business case &mdash; those total 40%</li>
+            <li>C) Focus on presentation &mdash; storytelling wins</li>
+            <li>D) Add innovative features to stand out</li>
+        </ul>
+        <details><summary>Reveal Answer</summary><div class="quiz-answer"><strong>B) Governance + business case.</strong> Policy (20%) + Business Value (20%) = 40% of total score. Technical is already strong. Spending Week 6 polishing strengths while ignoring 40% worth of gaps is a classic mistake.</div></details>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 3: COMMS ═══════════════ -->
+<section class="phase" id="phase3">
+    <div class="phase-header">
+        <div class="phase-badge">COM 03</div>
+        <h2>Comms Channel &mdash; Self-Assessment</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">Anonymous data tells the truth that egos hide. In 60 seconds you answer four questions that create the real picture. No names, no blame, just signal.</p>
+
+    <div class="console" style="border-color:var(--mc-purple)">
+        <div class="console-label" style="color:var(--mc-purple)"><span class="led" style="background:var(--mc-purple);box-shadow:0 0 6px var(--mc-purple)"></span> Anonymous Poll &mdash; Transmit Now</div>
+        <div style="margin-top:0.5rem">
+            <p style="margin-bottom:0.5rem"><strong style="color:var(--mc-text)">Q1:</strong> How ready is your component? <span style="color:var(--mc-text-muted)">(1 = nothing works &mdash; 5 = production-ready)</span></p>
+            <p style="margin-bottom:0.5rem"><strong style="color:var(--mc-text)">Q2:</strong> How well does it integrate with other roles? <span style="color:var(--mc-text-muted)">(1 = no idea &mdash; 5 = tested together)</span></p>
+            <p style="margin-bottom:0.5rem"><strong style="color:var(--mc-text)">Q3:</strong> How confident for the hackathon? <span style="color:var(--mc-text-muted)">(1 = terrified &mdash; 5 = bring it on)</span></p>
+            <p><strong style="color:var(--mc-text)">Q4:</strong> Your #1 blocker? <span style="color:var(--mc-text-muted)">(free text &mdash; be specific)</span></p>
+        </div>
+    </div>
+
+    <div class="console console-nominal">
+        <div class="console-label"><span class="led led-green"></span> How to Transmit (200 crew, 90 seconds)</div>
+        <p><strong>Option A (Recommended):</strong> Instructor posts <strong>MS Forms link</strong> in Teams chat. Click. Answer. Submit. 60 seconds.</p>
+        <p style="margin-top:0.35rem"><strong>Option B:</strong> If no Forms, use <strong>Teams Poll</strong> in meeting chat. React to each of 4 polls.</p>
+        <p style="margin-top:0.35rem"><strong>Results:</strong> Aggregated in debrief (last 5 minutes). No individual answers shared.</p>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 4: TEAM WORK ═══════════════ -->
+<section class="phase" id="phase4">
+    <div class="phase-header">
+        <div class="phase-badge">OPS 04</div>
+        <h2>Mission Operations &mdash; Team Work</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">The hardest deliverable is not code &mdash; it is a document that says <em style="color:var(--mc-text)">"here is what works, what doesn't, and what I need from you."</em> That separates a crew from individuals working in parallel.</p>
+
+    <div class="brief-stats">
+        <div class="brief-stat"><div class="stat-value" style="color:var(--mc-green)">60 min</div><div class="stat-label">Team Checkpoint</div></div>
+        <div class="brief-stat"><div class="stat-value" style="color:var(--mc-blue)">1</div><div class="stat-label">Status Doc / Role</div></div>
+    </div>
+
+    <!-- AI Tutor Prompt -->
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">AI Tutor Starting Prompt</span><button class="code-copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>I'm preparing my Day 20 Mission Control checkpoint for EuroHealth.
+My role: [ROLE]
+
+Inputs:
+- Day 18 failures + fixes: [paste summary]
+- Day 19 evaluation: [RAGAS + policy/compliance status]
+- Current build reality: [what works / partial / broken]
+- Team integration reality: [what I need from other roles / current blockers]
+
+Act as my AI Tutor and produce:
+1. Role Status Card draft:
+   - Component status (G/Y/R)
+   - Current RAGAS or quality signal
+   - Top blocker (one sentence, concrete)
+2. Cross-Role Dependency Map draft:
+   - What I HAVE ready to share
+   - What I NEED from each relevant role (from whom, by when, priority)
+3. Monday recovery plan (top 3 actions with owner + deadline)
+4. KAF Layer Check summary:
+   - Agentic Core, Ingestion, Policy, Monitoring, Orchestration, User Interface
+   - Mark each as READY / PARTIAL / MISSING and name one next action for each PARTIAL/MISSING layer
+5. 4-line Team Status Summary input for AI-PM:
+   - my status, blocker, critical dependency, confidence (1-5)
+
+Rules:
+- Be specific, no generic advice
+- Challenge optimistic status without evidence ("show me output/log/test")
+- Flag risks that can hurt hackathon scoring
+- If my input is vague, ask 3 clarifying questions first</code></pre></div>
+
+    <div class="console console-nominal" style="margin-top:1rem">
+        <div class="console-label"><span class="led led-green"></span> AI Tutor Widget Usage (Day 20)</div>
+        <p><strong>1)</strong> Select your role in the top role filter.</p>
+        <p><strong>2)</strong> Open the AI Tutor widget (bottom-right chat icon).</p>
+        <p><strong>3)</strong> Paste the prompt above with Day 18 + Day 19 evidence and iterate until you have a concrete Role Status Card, Dependency Map, and Monday plan.</p>
+    </div>
+
+    <!-- Team Sync -->
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">Team Sync Procedure</span></div>
+<pre><code>PREPARATION (before joining):
+- Have evaluation-[role].md from Day 19 open
+- Have failure-report-[role].md from Day 18 open
+- Know your RAGAS scores (or that you don't have them = RED)
+
+SYNC (on your Mission Station):
+1. Open your team's Mission Station: /teams/team.html
+2. Each person: fill your Role Status Card (G/Y/R, RAGAS, blocker)
+   All cards update in realtime — no waiting for turns
+3. Fill Dependency Map cells for your role's needs (5 min)
+4. AI-PM documents Team Status Summary (6 min)</code></pre></div>
+
+    <!-- Dependency Map Template -->
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">Cross-Role Dependency Map &mdash; [role].md</span><button class="code-copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code># Cross-Role Dependency Map — [Role Name]
+## Hackathon Team: [Number]
+
+### What I HAVE (ready to share)
+| Artifact         | Format        | Status                    |
+|------------------|---------------|---------------------------|
+| [e.g., RAG pipe] | Python + YAML | Working / Partial / Planned |
+
+### What I NEED from each role
+| From Role | What I Need | By When | Priority     |
+|-----------|-------------|---------|--------------|
+| [Role]    | [specific]  | Monday  | HIGH/MED/LOW |
+
+### Integration Risks
+- [e.g., "FDE pipeline expects JSON but AI-DS eval uses CSV"]</code></pre></div>
+
+    <!-- Team Status Summary -->
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">Team Status Summary (AI-PM produces this)</span><button class="code-copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>TEAM STATUS SUMMARY — Team [Number] | Date: March 6, 2026
+
+| Role   | Component | Status | Top Blocker  |
+|--------|-----------|--------|--------------|
+| FDE    | [what]    | G/Y/R  | [blocker]    |
+| AI-SE  | [what]    | G/Y/R  | [blocker]    |
+| AI-DS  | [what]    | G/Y/R  | [blocker]    |
+| AI-DA  | [what]    | G/Y/R  | [blocker]    |
+| AI-PM  | [what]    | G/Y/R  | [blocker]    |
+| AI-FE  | [what]    | G/Y/R  | [blocker]    |
+| AI-SEC | [what]    | G/Y/R  | [blocker]    |
+
+CRITICAL DEPENDENCIES (block hackathon if unresolved):
+1. ...
+2. ...
+
+TEAM CONFIDENCE: [1-5]</code></pre></div>
+
+    <!-- Exercises -->
+    <div class="mission-exercise">
+        <div class="exercise-header"><div class="exercise-icon">&#128101;</div><div><div class="exercise-label">Exercise B</div><div class="exercise-title">Team Dependency Mapping + Status Sync</div></div></div>
+        <div class="exercise-meta"><span>&#9201; 30 min</span><span>&#128101; Team of 7</span><span>&#128196; team-status-summary.md</span></div>
+        <ol class="exercise-steps">
+            <li><strong>Open your Mission Station:</strong> <a href="/teams/team.html" target="_blank" style="color:var(--mc-cyan)">teams/team.html</a> &mdash; pick your team (Alpha / Bravo / Charlie / Delta) and role if first time.</li>
+            <li>Fill your <strong>Role Status Card</strong> &mdash; G/Y/R, what you HAVE, what you NEED, RAGAS score, top blocker. <strong>2 min per person, realtime for all.</strong></li>
+            <li>Open the <strong>Dependency Map</strong> &mdash; click cells for roles you need something from. Describe in &le;140 chars. <strong>5 min.</strong></li>
+            <li>AI-PM: hit <strong>"Generate Summary"</strong>, edit the template, confirm. Others verify the output. <strong>6 min.</strong></li>
+            <li>Check your <strong>Mission Fuel Gauge</strong> &mdash; how many milestones did your team unlock?</li>
+        </ol>
+    </div>
+
+    <div class="mission-exercise">
+        <div class="exercise-header"><div class="exercise-icon">&#128269;</div><div><div class="exercise-label">Exercise C</div><div class="exercise-title">KAF Layer Gap Analysis</div></div></div>
+        <div class="exercise-meta"><span>&#9201; 10 min</span><span>&#128101; Team</span></div>
+        <ol class="exercise-steps">
+            <li>Walk through KAF Component Check below. Count checkboxes honestly per layer.</li>
+            <li>Any layer with ZERO = team's #1 risk. Assign owner + Monday deadline for at least one box.</li>
+            <li>Any layer with ALL = team's strength. That owner helps others in Week 6.</li>
+        </ol>
+    </div>
+
+    <div class="console console-caution">
+        <div class="console-label"><span class="led led-orange"></span> Critical: AI-PM is the single point of failure today</div>
+        <p>The Team Status Summary determines whether the team enters Week 6 with a plan or chaos. If AI-PM can't synthesize 7 dependency maps into one coherent status, name specific blockers, or assign honest G/Y/R &mdash; the team loses visibility. <strong>Mentors: check AI-PM output first.</strong></p>
+    </div>
+
+    <div class="deep-dive">
+        <button class="deep-dive-toggle" onclick="toggleDeepDive(this)"><span>KAF Layer Readiness Check (Agentic Operability Gate)</span><span class="toggle-icon">&#9660;</span></button>
+        <div class="deep-dive-content">
+            <p style="margin-bottom:0.75rem">Score your team across all KAF layers. <strong>25% of Kyndryl signings</strong> now include AI &mdash; these layers are not theoretical.</p>
+            <div class="code-block"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">KAF Component Check</span><button class="code-copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>KAF COMPONENT CHECK:
+
+AGENTIC CORE:   [ ] Agent logic exists  [ ] One query E2E
+                (Owners: FDE, AI-DS)
+
+INGESTION:      [ ] Sources connected  [ ] Data flowing  [ ] Chunking
+                (Owners: FDE, AI-DS)
+
+POLICY:         [ ] Rules in YAML/code  [ ] One rule enforced  [ ] EU AI Act mapped
+                (Owners: AI-SEC, AI-PM)
+
+MONITORING:     [ ] Metrics defined  [ ] One metric captured  [ ] Alerting designed
+                (Owners: AI-DA, AI-SE)
+
+ORCHESTRATION:  [ ] E2E flow documented  [ ] Handoffs defined  [ ] Error handling
+                (Owners: AI-SE, FDE)
+
+USER INTERFACE: [ ] One screen designed  [ ] Accessibility  [ ] Multi-lang planned
+                (Owners: AI-FE)
+
+ZERO checkmarks in any layer = your team's #1 risk.
+Zero checkmarks in any layer means the system does NOT pass
+the KAF Operability Gate.</code></pre></div>
+        </div>
+    </div>
+
+    <!-- Scenario -->
+    <div class="scenario-box">
+        <div class="scenario-header"><span style="font-size:1.2rem">&#127917;</span><div><div class="scenario-label">Mission Scenario</div><div class="scenario-title">The Triage Decision</div></div></div>
+        <div class="scenario-section"><div class="scenario-section-label">Situation</div><p>Sprint retro reveals: (1) RAGAS faithfulness at 0.52 (below 0.7 threshold). (2) 15% of ingested docs have broken formatting. (3) Demo crashed on multi-language query.</p></div>
+        <div class="scenario-section"><div class="scenario-section-label">Constraint</div><p>5 days left. Day 21 is last build day. Day 23 is code freeze. You cannot fix all three.</p></div>
+        <div class="scenario-section"><div class="scenario-section-label">Recommended</div><p><strong>Fix #2 first</strong> (data quality) &mdash; broken input poisons everything. <strong>Fix #1 second</strong> (eval scores) &mdash; clean data improves faithfulness. <strong>Accept #3</strong> (multi-lang crash) &mdash; scope out, document as known limitation. Judges reward self-awareness.</p></div>
+    </div>
+
+    <!-- Cross-Team Review -->
+    <div class="comms-channel">
+        <div class="comms-header"><span style="font-size:1.2rem">&#128101;</span><div><div class="comms-label">Comms: Peer Activity</div><div class="comms-title">Cross-Team Status Exchange</div></div></div>
+        <span class="comms-format">Pairs from different teams &middot; 10 min</span>
+        <div style="color:var(--mc-text-dim);font-size:0.92rem;line-height:1.7">
+            <p><strong style="color:var(--mc-text)">Open the "Transmission Log" tab on your <a href="/teams/team.html" target="_blank" style="color:var(--mc-cyan)">Mission Station</a>.</strong></p>
+            <p>You&rsquo;ll see a <strong>read-only view</strong> of your assigned team&rsquo;s dashboard (Alpha&rarr;Bravo&rarr;Charlie&rarr;Delta&rarr;Alpha).</p>
+            <p style="margin-top:0.5rem">Fill the <strong>Peer Review form</strong> (3 questions, 10 min):</p>
+            <ul style="padding-left:1.25rem;margin:0.5rem 0">
+                <li>Are their GREEN statuses honest? (Yes/No + comment)</li>
+                <li>Missing cross-role dependencies?</li>
+                <li>What should they do FIRST Monday?</li>
+            </ul>
+            <p>"Looks good" is not feedback. Be direct, specific, constructive.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 5: SPACE DEBRIS ═══════════════ -->
+<section class="phase" id="phase5">
+    <div class="phase-header">
+        <div class="phase-badge" style="background:linear-gradient(135deg,var(--mc-red),var(--mc-orange))">DEB 05</div>
+        <h2>Space Debris &mdash; Anti-Patterns</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">A bad retro is worse than no retro. It creates false confidence, hides problems, and wastes your one window to course-correct. These are the debris that will destroy your mission.</p>
+
+    <div class="console console-warning">
+        <div class="console-label"><span class="led led-red"></span> 5 Collision Warnings &mdash; Bad Sprint Retros</div>
+        <ul style="list-style:none;padding:0">
+            <li style="display:flex;align-items:flex-start;gap:0.6rem;margin-bottom:0.75rem"><span style="color:var(--mc-red);font-weight:700;font-size:1.1rem;flex-shrink:0">&#10007;</span><span><strong style="color:var(--mc-text)">All green when nothing runs.</strong> If you can't demo it, it's not green. "Show me the output."</span></li>
+            <li style="display:flex;align-items:flex-start;gap:0.6rem;margin-bottom:0.75rem"><span style="color:var(--mc-red);font-weight:700;font-size:1.1rem;flex-shrink:0">&#10007;</span><span><strong style="color:var(--mc-text)">Blaming the AI Tutor.</strong> "ChatGPT gave bad results" is not an explanation. You own the prompt, iteration, result.</span></li>
+            <li style="display:flex;align-items:flex-start;gap:0.6rem;margin-bottom:0.75rem"><span style="color:var(--mc-red);font-weight:700;font-size:1.1rem;flex-shrink:0">&#10007;</span><span><strong style="color:var(--mc-text)">No cross-role dependencies.</strong> "I don't need anyone" means you haven't thought about integration.</span></li>
+            <li style="display:flex;align-items:flex-start;gap:0.6rem;margin-bottom:0.75rem"><span style="color:var(--mc-red);font-weight:700;font-size:1.1rem;flex-shrink:0">&#10007;</span><span><strong style="color:var(--mc-text)">"I'll finish it over the weekend"</strong> without specifying WHAT, HOW MANY hours, and the risk if you don't.</span></li>
+            <li style="display:flex;align-items:flex-start;gap:0.6rem"><span style="color:var(--mc-red);font-weight:700;font-size:1.1rem;flex-shrink:0">&#10007;</span><span><strong style="color:var(--mc-text)">Copy-pasting AI Tutor's retro unedited.</strong> The retro must reflect YOUR understanding.</span></li>
+        </ul>
+    </div>
+
+    <div class="quick-tip"><strong>Test your retro:</strong> "What happens if I remove my component from the team's demo?" If "nothing changes" &mdash; your work isn't integrated. If "demo breaks" &mdash; you have real dependencies. Neither is bad, but the first requires immediate action.</div>
+</section>
+
+<!-- ═══════════════ PHASE 6: CREW STATUS ═══════════════ -->
+<section class="phase" id="phase6">
+    <div class="phase-header">
+        <div class="phase-badge">CRW 06</div>
+        <h2>Crew Status &mdash; Where You Land</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">A third ahead, a third on track, a third behind. Normal. The question is not WHERE you are &mdash; it is whether you <strong style="color:var(--mc-text)">KNOW</strong> and have a plan.</p>
+
+    <div class="trend-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">4-5</span><span class="trend-date">Ahead</span></div><h3>Polish + Help Others</h3><p>Component works, tested. Refine edge cases, help stuck teammates, focus on presentation narrative. Your ceiling is the story, not the code.</p><span class="trend-highlight">Focus: presentation + team uplift</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">3</span><span class="trend-date">On Track</span></div><h3>Finish + Integrate</h3><p>Core in progress. Complete what you started, test integrations, do NOT add features. Feature creep is the enemy. Make it work with team.</p><span class="trend-highlight">Focus: complete core + integrations</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">1-2</span><span class="trend-date">Behind</span></div><h3>Strip to MVP</h3><p>One feature that works beats three that don't. Behind with a plan is professional. Behind without a plan is a problem. Get ONE thing E2E.</p><span class="trend-highlight">Focus: one working feature</span></div>
+    </div>
+
+    <div class="deep-dive">
+        <button class="deep-dive-toggle" onclick="toggleDeepDive(this)"><span>Behind schedule? How to scope down for Week 6</span><span class="toggle-icon">&#9660;</span></button>
+        <div class="deep-dive-content">
+            <p style="margin-bottom:0.75rem"><strong style="color:var(--mc-orange)">Say "work SMALLER", not "work harder":</strong></p>
+            <ul style="padding-left:1.25rem;color:var(--mc-text-dim);line-height:2">
+                <li><span class="role-tag role-fde">FDE</span> One working RAG query path (not full pipeline)</li>
+                <li><span class="role-tag role-aise">AI-SE</span> One Dockerfile that runs (not full CI/CD)</li>
+                <li><span class="role-tag role-aids">AI-DS</span> One eval metric with results (not full suite)</li>
+                <li><span class="role-tag role-aida">AI-DA</span> One dashboard page with 3 metrics</li>
+                <li><span class="role-tag role-aipm">AI-PM</span> One scope document + budget table</li>
+                <li><span class="role-tag role-aife">AI-FE</span> One working screen with chat</li>
+                <li><span class="role-tag role-aisec">AI-SEC</span> One policy YAML file enforced</li>
+            </ul>
+            <div class="code-block" style="margin-top:0.75rem"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-label">Catch-Up Support Prompt</span><button class="code-copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code>I'm behind on my EuroHealth component. I'm a [ROLE].
+I have [X days] until hackathon. Help me define MINIMUM VIABLE:
+1) ONE feature I must have working
+2) What to cut and still score well
+3) Day-by-day plan for 5 days
+4) What to ask teammates for RIGHT NOW
+
+One thing that works beats three that don't.</code></pre></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 7: MISSION LOG ═══════════════ -->
+<section class="phase" id="phase7">
+    <div class="phase-header">
+        <div class="phase-badge">LOG 07</div>
+        <h2>Mission Log &mdash; Week 5 Summary</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">Five days ago: documents. Now: code. The gap between plan and reality is the most honest measure of hackathon readiness.</p>
+
+    <div class="pipeline-flow">
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 16</div><div class="step-title">Scaffold</div><div class="step-subtitle">Initial code</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 17</div><div class="step-title">Dirty Data</div><div class="step-subtitle">Enterprise chaos</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 18</div><div class="step-title">Break It</div><div class="step-subtitle">Resilience test</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 19</div><div class="step-title">Prove It</div><div class="step-subtitle">RAGAS + Red Team</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step active"><div class="step-node"><div class="step-day">Day 20</div><div class="step-title">Status Check</div><div class="step-subtitle">Retro + sync</div></div></div>
+    </div>
+
+    <div class="brief-card blue">
+        <div class="brief-card-header" style="border-bottom-color:var(--mc-border)"><div class="brief-icon" style="background:rgba(59,157,255,0.1)">&#128203;</div><div><div class="brief-label" style="color:var(--mc-blue)">Mission Checkpoint</div><h3 style="font-size:1.15rem;color:var(--mc-text)">End-of-Week-5 Artifact Checklist</h3></div></div>
+        <div class="brief-meta">
+            <div class="brief-field"><div class="field-label">Week 4 (Finalized)</div><div class="field-value">Discovery + Architecture + Governance<small>discovery-[role].md | architecture-[role].md | governance-[role].md | go-no-go slides</small></div></div>
+            <div class="brief-field"><div class="field-label">Week 5 (This Week)</div><div class="field-value">Working Component + Evaluation<small>Working code | Evaluation results | sprint-retro-[role].md | team-dependency-[role].md</small></div></div>
+            <div class="brief-field"><div class="field-label">Peer Engagement</div><div class="field-value">Reviews + Alignment<small>4+ peer reviews given | 2+ teammate reviews</small></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 8: CERTIFICATION ═══════════════ -->
+<section class="phase" id="phase8">
+    <div class="phase-header">
+        <div class="phase-badge">CRT 08</div>
+        <h2>Crew Credentials &mdash; Certification Reality</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">AI certs exploded from a dozen in 2023 to <strong style="color:var(--mc-text)">hundreds in 2026</strong>. A January 2025 "AI fundamentals" cert learned nothing about MCP, A2A, or agentic frameworks. Technically valid. Practically obsolete.</p>
+
+    <div class="transmission"><div class="tx-icon">&#128273;</div><p><strong>A certificate opens the door. Your portfolio is why they let you stay.</strong></p><div class="tx-attr">One platform cert &mdash; fast. Then build proof of real work.</div></div>
+
+    <div class="trend-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number" style="background:linear-gradient(135deg,var(--mc-green),var(--mc-cyan))">1</span><span class="trend-date">Stable</span></div><h3>Your Anchor</h3><p>Cloud infra (Azure, AWS, GCP), security, data engineering. <strong>AZ-400, SC-200, PL-300.</strong> Don't change every quarter.</p><span class="trend-highlight">Real validity: 3&ndash;5 years</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number" style="background:linear-gradient(135deg,var(--mc-blue),var(--mc-purple))">2</span><span class="trend-date">Platform</span></div><h3>Entry Gate</h3><p><strong>AI-900, AWS AI Practitioner, CompTIA AI+</strong> (40% new agentic content). Do fast. Hygiene minimum.</p><span class="trend-highlight">Real validity: 12&ndash;18 months</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number" style="background:linear-gradient(135deg,var(--mc-orange),var(--mc-red))">3</span><span class="trend-date">Cutting Edge</span></div><h3>Portfolio, Not Paper</h3><p>Agentic AI, MCP v2, A2A, RAG evaluation, EU AI Act. Exception: <strong>IAPP AIGP</strong> for governance. Otherwise: build proof.</p><span class="trend-highlight">Exception: IAPP AIGP for governance</span></div>
+    </div>
+
+    <div class="console console-nominal">
+        <div class="console-label"><span class="led led-green"></span> 2026 Certification Landscape</div>
+        <ul>
+            <li><strong>IAPP AIGP</strong> &mdash; AI Governance Professional. Emerging standard for compliance roles. Maps to EU AI Act.</li>
+            <li><strong>CompTIA AI+</strong> &mdash; 2025 update: 40% new content on agentic AI + continuous purple teaming.</li>
+            <li><strong>AWS Certified AI Practitioner</strong> &mdash; new since Aug 2024. Practical AI services.</li>
+            <li><strong>IBM GenAI Engineering Professional</strong> &mdash; foundation models, fine-tuning, AI agents.</li>
+        </ul>
+    </div>
+
+    <div class="console console-nominal">
+        <div class="console-label"><span class="led led-green"></span> Your Certification Learning Paths</div>
+        <ul>
+            <li><a href="/Certifications/cert-fde.html" style="color:var(--mc-blue);text-decoration:none">Full-stack Data Engineer (FDE)</a></li>
+            <li><a href="/Certifications/cert-ai-se.html" style="color:var(--mc-blue);text-decoration:none">AI Software Engineer (AI-SE)</a></li>
+            <li><a href="/Certifications/cert-ai-ds.html" style="color:var(--mc-blue);text-decoration:none">AI Data Scientist (AI-DS)</a></li>
+            <li><a href="/Certifications/cert-ai-da.html" style="color:var(--mc-blue);text-decoration:none">AI Data Analyst (AI-DA)</a></li>
+            <li><a href="/Certifications/cert-ai-pm.html" style="color:var(--mc-blue);text-decoration:none">AI Project Manager (AI-PM)</a></li>
+            <li><a href="/Certifications/cert-ai-fe.html" style="color:var(--mc-blue);text-decoration:none">AI Front-End Engineer (AI-FE)</a></li>
+            <li><a href="/Certifications/cert-ai-sec.html" style="color:var(--mc-blue);text-decoration:none">AI Security Specialist (AI-SEC)</a></li>
+            <li><a href="/Certifications/cert-ai-dx.html" style="color:var(--mc-blue);text-decoration:none">AI Design/UX (AI-DX)</a></li>
+        </ul>
+    </div>
+
+    <div class="analogy-box">
+        <div class="analogy-left"><span class="analogy-emoji">&#128273;</span><div class="analogy-title">Certificate</div><div class="analogy-desc">Opens the door. Signals you passed a check. Necessary but insufficient.</div></div>
+        <div class="analogy-connector">vs</div>
+        <div class="analogy-right"><span class="analogy-emoji">&#128188;</span><div class="analogy-title">Portfolio</div><div class="analogy-desc">Keeps you in the room. Shows what you built. Cannot expire.</div></div>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 9: NEXT ORBIT ═══════════════ -->
+<section class="phase" id="phase9">
+    <div class="phase-header">
+        <div class="phase-badge" style="background:linear-gradient(135deg,var(--mc-orange),var(--mc-red))">ORB 09</div>
+        <h2>Next Orbit &mdash; Week 6 Preview</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">Monday morning is not a fresh start. It is a continuation. What you <strong style="color:var(--mc-text)">actually, demonstrably, runnably</strong> have is what you work with.</p>
+
+    <div class="next-preview">
+        <div class="preview-badge">Week 6 &mdash; Days 21-25</div>
+        <h3>Deploy, Polish, Rehearse, Hack</h3>
+        <p>Planning is over. Building is almost over. This week is about making it work <strong style="color:var(--mc-text)">TOGETHER</strong>. If your component works alone but doesn't connect &mdash; it is not done.</p>
+        <p style="margin-top:0.5rem;color:var(--mc-orange);font-weight:600">What you have Monday morning is what you work with. Not what you plan to have.</p>
+    </div>
+
+    <div class="pipeline-flow">
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 21 &bull; Mon</div><div class="step-title">Deploy + Integrate</div><div class="step-subtitle">Last build day</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 22 &bull; Tue</div><div class="step-title">Rehearsal</div><div class="step-subtitle">Presentation prep</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 23 &bull; Wed</div><div class="step-title">Code Freeze</div><div class="step-subtitle">Final review</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step"><div class="step-node"><div class="step-day">Day 24 &bull; Thu</div><div class="step-title">Hackathon Prep</div><div class="step-subtitle">New brief</div></div></div>
+        <div class="pipeline-connector">&rarr;</div>
+        <div class="pipeline-step active"><div class="step-node" style="border-color:var(--mc-orange);box-shadow:0 0 20px rgba(255,149,0,0.15)"><div class="step-day" style="color:var(--mc-orange)">Day 25 &bull; Fri</div><div class="step-title">HACKATHON</div><div class="step-subtitle">8 hours &bull; 28 teams</div></div></div>
+    </div>
+
+    <div class="console console-warning">
+        <div class="console-label"><span class="led led-red"></span> Urgency Check</div>
+        <p>Day 21 is the <strong>last build day</strong>. After Monday, no new features. Tuesday rehearsal. Wednesday code freeze. Thursday brief. Friday hackathon. <strong>Five days. That is all.</strong></p>
+    </div>
+
+    <!-- Agentic AI Landscape -->
+    <div class="deep-dive">
+        <button class="deep-dive-toggle" onclick="toggleDeepDive(this)"><span>Agentic AI Landscape &mdash; March 2026 (Hackathon Context)</span><span class="toggle-icon">&#9660;</span></button>
+        <div class="deep-dive-content">
+            <p style="margin-bottom:0.75rem">Reference current state-of-the-art in your presentation &mdash; judges will notice.</p>
+            <ul style="padding-left:1.25rem;color:var(--mc-text-dim);line-height:2">
+                <li><strong>MCP v2</strong> &mdash; Streamable HTTP + OAuth 2.1. Under Linux Foundation. De facto standard for AI tool integration.</li>
+                <li><strong>A2A Protocol v0.3</strong> &mdash; Agent-to-agent interop. Under Linux Foundation. 50+ partners.</li>
+                <li><strong>Microsoft Agent Framework</strong> &mdash; replaced AutoGen (maintenance mode).</li>
+                <li><strong>VS Code 1.109</strong> &mdash; "home for multi-agent development." Copilot CLI GA.</li>
+                <li><strong>Kyndryl + AWS</strong> &mdash; AI-enabled modernization in half the time.</li>
+                <li><strong>Multi-agent adoption</strong> +67% by 2027 (Salesforce).</li>
+            </ul>
+            <p style="margin-top:0.5rem"><strong>For your hackathon:</strong> Reference MCP, A2A, KAF in your architecture = speaking 2026. "We used an LLM" = speaking 2024.</p>
+        </div>
+    </div>
+
+    <!-- CAPSTONE 4 ASSESSMENT -->
+    <div class="console console-caution" style="border-color:var(--mc-orange)">
+        <div class="console-label"><span class="led led-orange"></span> Capstone 4 Assessment &mdash; Weekend Assignment</div>
+        <p style="margin-bottom:0.75rem"><strong style="color:var(--mc-orange)">Due: Monday March 9, 09:00 CET</strong></p>
+        <p>Capstone 4 is a <strong>unified assessment for all roles</strong> &mdash; 18 open-ended questions via Microsoft Forms covering everything from the Build &amp; Verify phase (Days 16&ndash;20). This is not role-specific; everyone answers the same questions.</p>
+
+        <div style="background:rgba(59,157,255,0.06);border:1px solid var(--mc-cyan);border-radius:8px;padding:0.85rem 1rem;margin:0.75rem 0;font-size:0.88rem">
+            <strong style="color:var(--mc-cyan)">Format &amp; Rules:</strong>
+            <span style="color:var(--mc-text-dim)">18 questions &bull; 100 points total &bull; Passing: 70/100 &bull; Estimated time: 45&ndash;60 minutes &bull; Answer in your own words &mdash; AI-generated answers without personal interpretation receive reduced scores.</span>
+        </div>
+
+        <p style="font-size:0.88rem;color:var(--mc-text-dim);margin-bottom:0.5rem">The assessment covers these key areas from Week 5:</p>
+        <ul style="font-size:0.88rem;color:var(--mc-text-dim);margin:0 0 0.75rem 1.25rem;line-height:1.7">
+            <li><strong>Plan &rarr; Code transition</strong> &mdash; challenges of moving from architecture to working code</li>
+            <li><strong>KAF Role Mapping</strong> &mdash; which roles build which layers, cross-role dependencies</li>
+            <li><strong>Specification Engineering</strong> &mdash; the shift from ad-hoc prompting to formal spec contracts</li>
+            <li><strong>Policy Enforcement Points</strong> &mdash; how PEPs protect end users from non-compliant responses</li>
+            <li><strong>Dirty Data &amp; Chunking</strong> &mdash; real-world data quality problems and their user-facing impact</li>
+            <li><strong>Failure Testing &amp; Red Teaming</strong> &mdash; the 4 levels (L1&ndash;L4), breaking your own system</li>
+            <li><strong>RAGAS Evaluation &amp; Golden Datasets</strong> &mdash; measuring AI quality with enterprise metrics</li>
+            <li><strong>OWASP ASI:2026</strong> &mdash; agentic AI security risks and defenses</li>
+            <li><strong>KAF Operability Gate &amp; Commercial Framing</strong> &mdash; readiness assessment and translating metrics for business stakeholders</li>
+            <li><strong>EU AI Act compliance</strong> &mdash; connecting Week 5 artifacts to Articles 9, 12, 15</li>
+        </ul>
+
+        <div style="background:rgba(0,255,136,0.05);border:1px solid var(--mc-green);border-radius:8px;padding:0.85rem 1rem;margin:0.75rem 0;font-size:0.88rem">
+            <strong style="color:var(--mc-green)">KAF-weighted questions (34 pts):</strong>
+            <span style="color:var(--mc-text-dim)">5 questions focus specifically on KAF pillars (Role Mapping, Policy Enforcement, Agentic Ingestion &amp; Data Trust, Operability Gate, Commercial Framing) and are weighted at 6&ndash;7 pts each.</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--mc-text-dim)">The Microsoft Forms link will be shared separately. Use your deliverables from Days 16&ndash;20 (dirty data fixes, failure reports, RAGAS evaluations, sprint retro, red team evidence) as reference material when answering.</p>
+        <p style="margin-top:0.5rem"><strong style="color:var(--mc-text)">This is the last validation checkpoint before hackathon week.</strong> Monday you enter the final sprint. Make it count.</p>
+    </div>
+</section>
+
+<!-- ═══════════════ PHASE 10: BUILD ARC ═══════════════ -->
+<section class="phase" id="phase10">
+    <div class="phase-header">
+        <div class="phase-badge" style="background:linear-gradient(135deg,var(--mc-cyan),var(--mc-blue))">ARC 10</div>
+        <h2>Mission Arc &mdash; Build Phase</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">Four days. Four shifts. Each built on the last. Day 20 closes the build phase without illusions.</p>
+
+    <div class="trend-grid">
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">17</span><span class="trend-date">Tuesday</span></div><h3>Dirty Data</h3><p>Nested HTML, stale KB, duplicates, mixed languages, screenshot-only pages, PII. KAF Agentic Ingestion meets Digital Trust.</p><span class="trend-highlight">Clean lab &rarr; Enterprise chaos</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">18</span><span class="trend-date">Wednesday</span></div><h3>Break It</h3><p>API timeouts, adversarial inputs, policy bypass, integration drift. Systematic failure hunting across four levels.</p><span class="trend-highlight">Happy path &rarr; Real-world chaos</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">19</span><span class="trend-date">Thursday</span></div><h3>Prove It</h3><p>RAGAS metrics + Red Team execution. Two pillars: Run Smart (evaluation) + Run Safe (compliance).</p><span class="trend-highlight">It works &rarr; Correctly &amp; safely</span></div>
+        <div class="trend-card"><div style="display:flex;align-items:center"><span class="trend-number">20</span><span class="trend-date">Today</span></div><h3>Reality Check</h3><p>Honest assessment. Sprint retro. Team dependencies. Week 6 plan with real data, not optimism.</p><span class="trend-highlight">It works &rarr; We know what's left</span></div>
+    </div>
+</section>
+
+<!-- ═══════════════ DEBRIEF ═══════════════ -->
+<section class="phase" id="takeaways">
+    <div class="phase-header">
+        <div class="phase-badge">DBR 11</div>
+        <h2>Mission Debrief &mdash; Takeaways</h2>
+    </div>
+
+    <p style="font-size:1.05rem;color:var(--mc-text-dim);margin-bottom:1.5rem">You end this week knowing something most teams never admit until too late: exactly where you stand. That knowledge is your advantage.</p>
+
+    <ul class="takeaway-list">
+        <li><span class="takeaway-icon">&#128200;</span><span class="takeaway-text"><strong>"Behind" is data, not judgment.</strong> Honest assessment is the foundation of Week 6 planning.</span></li>
+        <li><span class="takeaway-icon">&#127919;</span><span class="takeaway-text"><strong>You know the scoring rubric.</strong> Business Value (20%), Technical (20%), Policy (20%), Innovation (15%), Presentation (15%), Feasibility (10%). Plan accordingly.</span></li>
+        <li><span class="takeaway-icon">&#128279;</span><span class="takeaway-text"><strong>Dependencies are the #1 risk.</strong> Your dependency map is the most important artifact this week.</span></li>
+        <li><span class="takeaway-icon">&#9201;</span><span class="takeaway-text"><strong>Five days remain.</strong> Monday is the last build day. What you have Monday morning is what you work with.</span></li>
+        <li><span class="takeaway-icon">&#9889;</span><span class="takeaway-text"><strong>One working feature beats three broken ones.</strong> If behind, scope down. Work smaller, not harder.</span></li>
+        <li><span class="takeaway-icon">&#128218;</span><span class="takeaway-text"><strong>Sprint retros are a professional skill.</strong> You'll write these at Kyndryl. They are billable work.</span></li>
+    </ul>
+
+    <div class="console console-nominal" style="margin-top:1.5rem">
+        <div class="console-label"><span class="led led-green"></span> KAF Operability Gate &mdash; Closing Statement</div>
+        <p style="font-size:1.05rem;line-height:1.7">Day 20 is not about finishing code. It is about proving that your agentic system can be <strong>responsibly operated, governed, and integrated</strong> &mdash; exactly as required by the Kyndryl Agentic AI Framework.</p>
+    </div>
+
+</section>
+
+</div><!-- /.main -->
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p><span class="footer-brand">Mission Control</span> &middot; AI Academy 2026 &middot; Kyndryl &middot; Day 20</p>
+</footer>
+<button class="back-to-top" id="backToTop" onclick="scrollToTop()" aria-label="Back to top">&#8593;</button>
+
+<script>
+/* ═══ STARFIELD GENERATOR ═══ */
+(function(){
+    var sf=document.getElementById('starfield');if(!sf)return;
+    for(var i=0;i<80;i++){
+        var s=document.createElement('div');s.className='star';
+        var size=Math.random()*2+0.5;
+        s.style.cssText='width:'+size+'px;height:'+size+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--dur:'+(2+Math.random()*4)+'s;--o1:'+(0.3+Math.random()*0.7)+';--o2:'+(Math.random()*0.3)+';';
+        sf.appendChild(s);
+    }
+})();
+
+/* ═══ THEME TOGGLE ═══ */
+var html=document.documentElement,lightBtn=document.getElementById('theme-light'),darkBtn=document.getElementById('theme-dark');
+var isInIframe=window!==window.parent; if(isInIframe)document.body.classList.add('in-iframe');
+setTheme(localStorage.getItem('theme')||'dark');
+function setTheme(t){html.setAttribute('data-theme',t);if(!isInIframe)localStorage.setItem('theme',t);if(t==='light'){lightBtn.classList.add('active');darkBtn.classList.remove('active')}else{darkBtn.classList.add('active');lightBtn.classList.remove('active')}}
+lightBtn.addEventListener('click',function(){setTheme('light')});darkBtn.addEventListener('click',function(){setTheme('dark')});
+if(isInIframe){window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme-change')setTheme(e.data.theme)})}
+
+/* ═══ COUNTDOWN TIMER ═══ */
+(function(){
+    var hackDay=new Date('2026-03-13T09:00:00');
+    function tick(){
+        var now=new Date(),diff=hackDay-now;
+        if(diff<0)diff=0;
+        var d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4),s=Math.floor(diff%6e4/1e3);
+        document.getElementById('cd-days').textContent=d;
+        document.getElementById('cd-hours').textContent=String(h).padStart(2,'0');
+        document.getElementById('cd-mins').textContent=String(m).padStart(2,'0');
+        document.getElementById('cd-secs').textContent=String(s).padStart(2,'0');
+    }
+    tick();setInterval(tick,1000);
+})();
+
+/* ═══ NAVIGATION ═══ */
+document.querySelectorAll('.nav-links a').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})})});
+var sections=document.querySelectorAll('.phase[id]'),navLinks=document.querySelectorAll('.nav-links a[data-section]');
+function updateActiveNav(){var s=window.scrollY+100;sections.forEach(function(sec){var t=sec.offsetTop,h=sec.offsetHeight,id=sec.getAttribute('id');if(s>=t&&s<t+h){navLinks.forEach(function(l){l.classList.remove('active');if(l.getAttribute('data-section')===id)l.classList.add('active')})}})}
+window.addEventListener('scroll',updateActiveNav);updateActiveNav();
+
+/* ═══ BACK TO TOP ═══ */
+var btt=document.getElementById('backToTop');
+window.addEventListener('scroll',function(){btt.classList.toggle('visible',window.scrollY>400)});
+function scrollToTop(){window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ═══ DEEP DIVE ═══ */
+function toggleDeepDive(btn){btn.parentElement.classList.toggle('open')}
+
+/* ═══ COPY CODE ═══ */
+function copyCode(btn){var cb=btn.closest('.code-block'),code=cb.querySelector('code'),txt=code.textContent;if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy'},2e3)}).catch(function(){fallbackCopy(txt,btn)})}else{fallbackCopy(txt,btn)}}
+function fallbackCopy(t,b){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Copied!'}catch(e){b.textContent='Failed'}setTimeout(function(){b.textContent='Copy'},2e3);document.body.removeChild(ta)}
+
+/* ═══ INSTRUCTOR MODE ═══ */
+(function(){if(new URLSearchParams(window.location.search).get('mode')==='instructor')document.body.classList.add('instructor-mode')})();
+
+/* ═══ ROLE FILTER ═══ */
+(function(){
+    var VALID_ROLES=['FDE','AI-SE','AI-DS','AI-DA','AI-PM','AI-FE','AI-SEC','AI-DX'];
+    var stored=localStorage.getItem('aa-role')||'all';
+    var btns=document.querySelectorAll('.role-btn');
+    var secs=document.querySelectorAll('[data-role-section]');
+
+    function normalizeRole(role){
+        var r=(role||'').toUpperCase();
+        if(r==='ALL') return 'all';
+        return VALID_ROLES.indexOf(r)!==-1 ? r : 'all';
+    }
+
+    function hasRoleButton(role){
+        var found=false;
+        btns.forEach(function(b){if(b.dataset.role===role)found=true});
+        return found;
+    }
+
+    function apply(role){
+        var r=normalizeRole(role);
+        if(!hasRoleButton(r)) r='all';
+
+        btns.forEach(function(b){b.classList.toggle('active',b.dataset.role===r)});
+        secs.forEach(function(el){
+            if(r==='all'){
+                el.classList.remove('role-hidden');
+            }else{
+                el.classList.toggle('role-hidden',el.dataset.roleSection.split(',').indexOf(r)===-1);
+            }
+        });
+
+        localStorage.setItem('aa-role',r);
+        if(r!=='all') localStorage.setItem('mentor-widget-selected-role',r);
+    }
+
+    btns.forEach(function(b){
+        b.addEventListener('click',function(){apply(b.dataset.role)});
+    });
+
+    apply(stored);
+})();
+</script>
+
+<!-- AI Tutor Widget -->
+<script>
+(function(){
+    var VALID_ROLES=['FDE','AI-SE','AI-DS','AI-DA','AI-PM','AI-FE','AI-SEC','AI-DX'];
+
+    function resolveRole(){
+        try{
+            var pageRole=(localStorage.getItem('aa-role')||'').toUpperCase();
+            if(VALID_ROLES.indexOf(pageRole)!==-1) return pageRole;
+
+            var widgetRole=(localStorage.getItem('mentor-widget-selected-role')||'').toUpperCase();
+            if(VALID_ROLES.indexOf(widgetRole)!==-1) return widgetRole;
+        }catch(e){}
+        return 'FDE';
+    }
+
+    var role=resolveRole();
+    try{localStorage.setItem('mentor-widget-selected-role',role)}catch(e){}
+
+    var s=document.createElement('script');
+    s.src='/js/mentor-widget.js';
+    s.onerror=function(){
+        if(s.dataset.fallbackLoaded==='1') return;
+        s.dataset.fallbackLoaded='1';
+        s.src='../../js/mentor-widget.js';
+    };
+    s.setAttribute('data-role',role);
+    s.setAttribute('data-lesson','Day 20 - Mission Control');
+    s.setAttribute('data-day','20');
+    document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

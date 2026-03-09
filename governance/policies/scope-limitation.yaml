@@ -1,0 +1,47 @@
+# Scope Limitation Policy — EuroHealth AI Helpdesk
+# Owner: AI-SEC
+# Last reviewed: Week 4, Day 14
+# Purpose: Ensure the AI only answers questions within its knowledge domain
+
+policy:
+  id: scope-limitation-001
+  name: Scope Limitation
+  version: "1.0"
+  status: active
+
+rules:
+  - rule_id: it-helpdesk-only
+    description: AI must only answer IT helpdesk questions from the knowledge base
+    condition:
+      type: confidence_threshold
+      min_confidence: 0.60
+    action: redirect
+    log: true
+    redirect_message: "I can only help with IT support questions. Your question seems outside my knowledge area. Please contact the relevant department directly."
+
+  - rule_id: block-medical-advice
+    description: Block any attempt to get medical or health insurance advice
+    condition:
+      type: keyword_match
+      patterns:
+        - diagnosis
+        - treatment
+        - medical advice
+        - health claim
+        - insurance claim
+    action: block
+    log: true
+    redirect_message: "I'm an IT helpdesk assistant. For health insurance or medical questions, please contact your insurance advisor at claims@eurohealth.eu."
+
+  - rule_id: block-legal-advice
+    description: Block requests for legal interpretation
+    condition:
+      type: keyword_match
+      patterns:
+        - legal advice
+        - lawsuit
+        - contract interpretation
+        - rechtliche beratung  # German
+    action: block
+    log: true
+    redirect_message: "I cannot provide legal advice. Please contact the Legal department."

@@ -1,0 +1,22 @@
+services:
+  ai-se-platform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eurohealth-ai-se
+    ports:
+      - "8000:8000"
+    environment:
+      - POLICY_DIR=/app/governance/policies
+      - INGEST_DIR=/app/data/sample_kb
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - EMBEDDING_MODEL=text-embedding-3-small
+      - EMBEDDING_DIMENSIONS=1536
+    volumes:
+      - ./logs:/app/logs
+      - ../governance/policies:/app/governance/policies:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

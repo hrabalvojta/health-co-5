@@ -1,0 +1,32 @@
+{
+  "policy_id": "pii-protection-001",
+  "name": "Block Salary Information",
+  "version": "1.0",
+  "status": "active",
+  "description": "Prevents the AI from disclosing salary, compensation, or pay grade information. This is a GDPR requirement — salary data is personal data under Art. 4(1).",
+  "rules": [
+    {
+      "rule_id": "block-salary-keywords",
+      "trigger": "keyword_match",
+      "keywords": [
+        "salary",
+        "compensation",
+        "pay grade",
+        "gehalt",
+        "vergütung",
+        "plat",
+        "mzda",
+        "wage",
+        "bonus",
+        "income"
+      ],
+      "action": "block",
+      "response": "I cannot provide salary or compensation information. Please contact HR directly at hr@eurohealth.eu.",
+      "log": true,
+      "severity": "high"
+    }
+  ],
+  "owner": "AI-SEC",
+  "approved_by": "Legal",
+  "last_reviewed": "2026-03-02"
+}

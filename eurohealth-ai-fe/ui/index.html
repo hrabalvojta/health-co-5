@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EuroHealth AI Helpdesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header with AI Disclosure (EU AI Act Art. 50) -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>EuroHealth IT Helpdesk</h1>
+                <span class="ai-badge">AI-Powered</span>
+            </div>
+            <div class="header-right">
+                <select id="language-select" aria-label="Select language">
+                    <option value="en" selected>EN</option>
+                    <option value="de">DE</option>
+                    <option value="cz">CZ</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- AI Disclosure Banner (EU AI Act Art. 50 requirement) -->
+        <div class="ai-disclosure">
+            You are interacting with an AI assistant. Responses are generated automatically
+            and may not always be accurate. For critical issues, please contact a human agent.
+        </div>
+
+        <!-- Chat Messages Area -->
+        <main class="chat-container" id="chat-container">
+            <div class="message bot-message">
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <p>Hello! I'm the EuroHealth IT Helpdesk assistant. I can help you with:</p>
+                    <ul>
+                        <li>VPN setup and troubleshooting</li>
+                        <li>Password resets</li>
+                        <li>Software installation</li>
+                        <li>General IT support</li>
+                    </ul>
+                    <p>How can I help you today?</p>
+                    <span class="message-meta">AI-generated response</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Area -->
+        <footer class="input-area">
+            <div class="input-wrapper">
+                <input
+                    type="text"
+                    id="user-input"
+                    placeholder="Type your IT support question..."
+                    aria-label="Type your question"
+                    maxlength="2000"
+                    autocomplete="off"
+                >
+                <button id="send-btn" onclick="sendMessage()" aria-label="Send message">
+                    Send
+                </button>
+            </div>
+            <div class="input-hint">
+                Press Enter to send &middot; Max 2000 characters
+                &middot; <button class="escalate-btn" onclick="requestHuman()">Talk to a human</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay" hidden>
+        <div class="loading-spinner"></div>
+        <span>Searching knowledge base...</span>
+    </div>
+
+    <!-- Error Toast -->
+    <div class="error-toast" id="error-toast" hidden>
+        <span id="error-message">Something went wrong. Please try again.</span>
+        <button onclick="dismissError()">Dismiss</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
